@@ -169,4 +169,36 @@ export const CARD_METADATA = {
     hook: 'Rub glass or ebonite rods, test electroscope induction vs. conduction, and ground lightning.',
     level: 'Intro',
   },
+  'class9-motion-graphs': {
+    hook: 'Drive a cart leaving 0.5 s breadcrumbs beside live x–t, v–t, a–t graphs or cut a UCM string.',
+    level: 'Intro',
+  },
+  'class9-forces-momentum': {
+    hook: 'Collide gliders with flat total momentum, test impulse Δt, bus-brake inertia, and planet weight.',
+    level: 'Intro',
+  },
+  'class9-work-energy-machines': {
+    hook: 'Track K/U/Eth on a rollercoaster, rotate work vector θ, and build levers, pulleys & ramps.',
+    level: 'Intro',
+  },
+  'class9-sound-waves': {
+    hook: 'Watch 240 air molecules & pressure ΔP shift 90°, test Vacuum, Web Audio timbre, and SONAR.',
+    level: 'Intro',
+  },
+  'class9-atomic-models': {
+    hook: 'Fire α-particles at Thomson vs. Rutherford atoms or build K/L/M/N Bohr isotopes (Z = 1–20).',
+    level: 'Intro',
+  },
+  'class9-measurements-pendulum': {
+    hook: 'Read Vernier Callipers & Screw Gauge with zero error and plot pendulum T² vs. L.',
+    level: 'Intro',
+  },
+  'class9-buoyancy-archimedes': {
+    hook: 'Lower iron or copper into oil, water, brine, or mercury and match weight loss to upthrust.',
+    level: 'Intro',
+  },
+  'class9-thermal-expansion': {
+    hook: 'Bend a bimetallic strip, test ball-and-ring expansion, and see 4 °C water save frozen lakes.',
+    level: 'Intro',
+  },
 };

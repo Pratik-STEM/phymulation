@@ -230,6 +230,54 @@ export const PRESET_EXPLANATIONS = {
     'Protected Lightning Rod': 'Sharp grounded copper spike safely channels thundercloud discharge straight to Earth.',
     'Unprotected Roof Strike': 'Without a conductor, induced (+) charge builds on the roof edge creating severe strike risk.',
   },
+  'class9-motion-graphs': {
+    'Zero Disp, 40m Distance': 'Car slows, reverses past start, and accumulates distance while displacement returns near zero.',
+    'Constant Speed Cruise': 'Zero acceleration produces uniform breadcrumb spacing and a flat horizontal v–t graph.',
+    'High-a Drag Launch': 'Constant +6 m/s² widens breadcrumb gaps quadratically while x–t curves upward steeply.',
+    'UCM Centripetal Arena': 'Velocity vector stays tangent while inward a_c turns it—cut the string to fly straight!',
+  },
+  'class9-forces-momentum': {
+    'Elastic Head-On': 'Restitution e = 1 conserves both total momentum and kinetic energy across the collision.',
+    'Sticky Inelastic Crash': 'e = 0 locks both gliders together after impact while total momentum stays perfectly conserved.',
+    'Cannon Recoil (p₀ = 0)': 'Press Fire to launch the light projectile forward while the heavy cannon recoils backward.',
+    'Moon vs Earth Weight': 'Mass stays 10 kg invariant on the beam balance while weight drops 6× on the Moon.',
+  },
+  'class9-work-energy-machines': {
+    'Frictionless Coaster Swap': 'Zero friction keeps K + U strictly constant across hills and valleys of the track.',
+    'Negative Work (θ = 140°)': 'Pulling backward past 90° makes cos θ < 0 so the force removes energy from the crate.',
+    'Class 2 Wheelbarrow Lever': 'Load sits between fulcrum and effort, giving mechanical advantage MA > 1.',
+    '6-Pulley Block & Tackle': 'VR = 6 divides required effort sharply while pulling six times more rope length.',
+  },
+  'class9-sound-waves': {
+    'Air Compression Wave': 'Watch red tracer particles oscillate back and forth in place while yellow compressions travel right.',
+    'Vacuum (Zero Sound!)': 'Removing all air molecules halts sound propagation completely (v = 0 m/s).',
+    'Too Close for Echo (10m)': 'Round-trip arrives under 100 ms so the human ear merges echo with the original shout.',
+    'Deep Ocean SONAR (240m)': 'Seawater sound travels 4.3× faster than air, measuring seafloor depth accurately via d = vt/2.',
+  },
+  'class9-atomic-models': {
+    'Head-On 180° Backscatter': 'Impact parameter b = 0 sends α-particles straight back toward the emitter off the nucleus.',
+    'Thomson Plum Pudding': 'Diffuse positive charge causes only tiny < 1° jiggles with zero backscattering.',
+    'Carbon-14 Isotope': 'Same atomic number Z = 6 (Carbon) with 2 extra neutrons raising mass number A = 14.',
+    'Sodium Ion (Na⁺)': 'Removing 1 outer M-shell electron leaves a stable octet and net +1 e charge.',
+  },
+  'class9-measurements-pendulum': {
+    'Small Angle 1 m Pendulum': 'Near 15° initial angle, T ≈ 2.01 s matches T = 2π√(L/g) closely.',
+    'Large Nonlinear Swing (70°)': 'Beyond 45°, the nonlinear sin θ restoring torque noticeably lengthens the period.',
+    'Vernier +0.1mm Zero Error': 'Subtracting positive zero error e₀ removes systematic over-reading.',
+    'Screw Gauge Thin Wire': 'Micrometer thimble resolves 0.01 mm steps for accurate wire gauge measurement.',
+  },
+  'class9-buoyancy-archimedes': {
+    'Iron Sinks in Water': 'Iron (7870 kg/m³) far exceeds water density so it sinks while shedding displaced fluid weight.',
+    'Iron Floats in Mercury!': 'Liquid mercury (13,600 kg/m³) is denser than iron, buoying the solid block cleanly.',
+    'Half-Submerged Copper': 'Half volume dipped creates half upthrust and half the maximum spring-balance drop.',
+    'Aluminum in Oil': 'Lower oil density reduces buoyant upthrust compared to fresh water or brine.',
+  },
+  'class9-thermal-expansion': {
+    'Winter Frozen Lake (-2°C)': '0°C ice floats on top while dense 4°C water rests at the bottom keeping fish alive.',
+    'Spring Mixing (4°C Peak)': 'Warming ice surface toward 4°C increases density and overturns lake layers.',
+    'Hot Brass-Steel Strip': 'Higher brass α forces the heated bimetallic strip to curve downward toward steel.',
+    'Heated Ball Stuck in Ring': 'Thermal expansion widens the heated sphere until it can no longer fit through the ring.',
+  },
 };
 
 function parseNum(str) {
@@ -577,6 +625,72 @@ export const LAB_CHALLENGES = {
       const ang = getMetricNum(telemetry, /angle/i);
       const ok = params.mode === 'electroscope' && Number.isFinite(ang) && ang >= 35;
       return { passed: ok, statusText: Number.isFinite(ang) ? `θ = ${ang.toFixed(1)}° (target ≥ 35°)` : 'Switch to Electroscope', progress: params.mode === 'electroscope' && Number.isFinite(ang) ? clamp01(ang / 35) : 0.1 };
+    },
+  },
+  'class9-motion-graphs': {
+    title: 'Cut UCM String or Test Zero Disp.',
+    goal: 'Run "Zero Disp, 40m Distance" preset or cut the string in UCM mode to watch tangent inertia.',
+    check(params, telemetry) {
+      const d = getMetricNum(telemetry, /distance/i);
+      const ok = (params.mode === 'ucm' && String(telemetry?.metrics?.[3]?.value || '').includes('CUT')) || (Number.isFinite(d) && d >= 35);
+      return { passed: ok, statusText: params.mode === 'ucm' ? 'Cut the String' : `d = ${Number.isFinite(d) ? d.toFixed(1) : 0} m`, progress: ok ? 1 : 0.3 };
+    },
+  },
+  'class9-forces-momentum': {
+    title: 'Halve Peak Force Using Δt',
+    goal: 'Increase Impact Duration Δt ≥ 0.40 s to cushion peak collision force F = Δp/Δt.',
+    check(params) {
+      const ok = params.tab === 'momentum' && Number(params.impactDt) >= 0.4;
+      return { passed: ok, statusText: `Δt = ${Number(params.impactDt).toFixed(2)} s`, progress: clamp01(Number(params.impactDt) / 0.4) };
+    },
+  },
+  'class9-work-energy-machines': {
+    title: 'Build a Class 2 Lever (MA > 1)',
+    goal: 'Switch to Lever mode and place Load between Fulcrum and Effort so it auto-detects Class 2.',
+    check(params, telemetry) {
+      const cls = String(telemetry?.metrics?.[0]?.value || '');
+      const ok = params.labMode === 'lever' && cls.includes('Class 2');
+      return { passed: ok, statusText: params.labMode === 'lever' ? cls : 'Open Lever Mode', progress: ok ? 1 : 0.25 };
+    },
+  },
+  'class9-sound-waves': {
+    title: 'Silence Sound in Vacuum',
+    goal: 'Switch Medium to Vacuum and verify Wave Speed drops to 0 m/s.',
+    check(params) {
+      const ok = params.medium === 'vacuum';
+      return { passed: ok, statusText: `Medium: ${params.medium}`, progress: ok ? 1 : 0.2 };
+    },
+  },
+  'class9-atomic-models': {
+    title: 'Achieve 180° α-Backscatter',
+    goal: 'In Rutherford mode, set |b| ≤ 0.15 u to bounce α-particles back past 90°.',
+    check(params) {
+      const ok = params.mode === 'rutherford' && params.atomModel === 'rutherford' && Math.abs(Number(params.impactB)) <= 0.15;
+      return { passed: ok, statusText: `|b| = ${Math.abs(Number(params.impactB)).toFixed(2)} u`, progress: ok ? 1 : 0.3 };
+    },
+  },
+  'class9-measurements-pendulum': {
+    title: 'Correct Positive Zero Error',
+    goal: 'Use Vernier or Screw Gauge with non-zero e₀ to verify corrected reading.',
+    check(params) {
+      const ok = params.mode !== 'pendulum' && Math.abs(Number(params.zeroErrorMm)) >= 0.04;
+      return { passed: ok, statusText: `e₀ = ${Number(params.zeroErrorMm).toFixed(2)} mm`, progress: ok ? 1 : 0.25 };
+    },
+  },
+  'class9-buoyancy-archimedes': {
+    title: 'Float Iron on Mercury',
+    goal: 'Keep Iron selected and switch liquid to Mercury (13,600 kg/m³) so it floats!',
+    check(params) {
+      const ok = params.objectMat === 'iron' && params.fluid === 'mercury';
+      return { passed: ok, statusText: `${params.objectMat} in ${params.fluid}`, progress: ok ? 1 : 0.3 };
+    },
+  },
+  'class9-thermal-expansion': {
+    title: 'Freeze Lake Top Below 0 °C',
+    goal: 'Lower air temperature below 0 °C and confirm lake bottom stays at 4 °C.',
+    check(params) {
+      const ok = params.mode === 'lake' && Number(params.surfaceTempC) <= 0;
+      return { passed: ok, statusText: `T = ${Number(params.surfaceTempC).toFixed(1)} °C`, progress: ok ? 1 : 0.35 };
     },
   },
 };
@@ -1332,6 +1446,14 @@ const SOLVER_BADGE_OVERRIDES = {
   'class8-density-floatation': ['RK4 Buoyancy ODE', 'dt ≤ 0.005 s', 'Archimedes ΔV = V_sub'],
   'class8-sound-lab': ['Harmonic + Web Audio', 'Oscillator + GainNode', 'v = 343 m/s · Muted Default'],
   'class8-electrostatics': ['RK4 Spring-Damped Leaf', 'θ ∝ |q_leaves|', 'Charge Conservation'],
+  'class9-motion-graphs': ['Analytical + SG Filter', '0.5 s Breadcrumbs', 'Distance vs Disp.'],
+  'class9-forces-momentum': ['Exact 1D Collision', 'Half-Sine Impulse F(t)', 'p₁+p₂ Conserved'],
+  'class9-work-energy-machines': ['RK4 Track + Machines', 'dt ≤ 0.004 s', 'MA = VR · η'],
+  'class9-sound-waves': ['Wave + Web Audio API', '240 Air Molecules', 'ΔP 90° Shift'],
+  'class9-atomic-models': ['RK4 Coulomb Solver', 'dt ≤ 0.005 s', '2n² Bohr Shells'],
+  'class9-measurements-pendulum': ['RK4 Nonlinear Pend.', 'LC 0.1 / 0.01 mm', 'Zero-Error Adjusted'],
+  'class9-buoyancy-archimedes': ['Exact Hydrostatic', 'F_B = ρ V_sub g', 'App. Wt Loss Match'],
+  'class9-thermal-expansion': ['Analytical Thermal Fit', 'ρ_max at 4 °C', 'α₁ ≠ α₂ Curvature'],
 };
 
 /**

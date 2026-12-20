@@ -907,6 +907,81 @@ const THUMBNAIL_DRAWERS = {
     drawGlowDot(ctx, cx - 72, cy - 2, 5, '#F43F5E');
     drawGlowDot(ctx, cx, cy, 5, '#38BDF8');
   },
+
+  'class9-motion-graphs'(ctx, w, h) {
+    ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(22, h * 0.34); ctx.lineTo(w - 22, h * 0.34); ctx.stroke();
+    for (let i = 0; i < 6; i++) drawGlowDot(ctx, 36 + i * i * 6.5, h * 0.32, 3, '#FBBF24');
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(24, h * 0.8); ctx.quadraticCurveTo(w * 0.5, h * 0.45, w - 24, h * 0.52); ctx.stroke();
+    ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(24, h * 0.62); ctx.lineTo(w - 24, h * 0.82); ctx.stroke();
+  },
+
+  'class9-forces-momentum'(ctx, w, h) {
+    ctx.strokeStyle = '#64748B'; ctx.beginPath(); ctx.moveTo(20, h * 0.64); ctx.lineTo(w - 20, h * 0.64); ctx.stroke();
+    ctx.fillStyle = '#38BDF8'; ctx.fillRect(w * 0.25 - 18, h * 0.64 - 28, 36, 28);
+    ctx.fillStyle = '#FB7185'; ctx.fillRect(w * 0.68 - 18, h * 0.64 - 28, 36, 28);
+    drawArrow(ctx, w * 0.25 + 18, h * 0.64 - 14, w * 0.44, h * 0.64 - 14, '#38BDF8', 2.4);
+    drawArrow(ctx, w * 0.68 - 18, h * 0.64 - 14, w * 0.5, h * 0.64 - 14, '#FB7185', 2.4);
+  },
+
+  'class9-work-energy-machines'(ctx, w, h) {
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(24, 34); ctx.quadraticCurveTo(w * 0.35, h - 18, w * 0.55, h * 0.58); ctx.quadraticCurveTo(w * 0.78, h - 16, w - 24, 42); ctx.stroke();
+    drawGlowDot(ctx, w * 0.35, h - 48, 7, '#FBBF24');
+  },
+
+  'class9-sound-waves'(ctx, w, h) {
+    for (let i = 0; i < 24; i++) {
+      const u = i / 23;
+      const c = Math.sin(u * Math.PI * 5);
+      drawGlowDot(ctx, 24 + u * (w - 48) + c * 6, h * 0.36, c > 0.3 ? 3.5 : 2.2, i === 8 ? '#F43F5E' : c > 0.3 ? '#FBBF24' : '#38BDF8');
+    }
+    ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const u = i / 80;
+      const px = 22 + u * (w - 44);
+      const py = h * 0.72 - Math.cos(u * Math.PI * 5) * 20;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  },
+
+  'class9-atomic-models'(ctx, w, h) {
+    const cx = w * 0.56, cy = h * 0.5;
+    drawGlowDot(ctx, cx, cy, 8, '#F43F5E');
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 1.8;
+    for (const dy of [-26, -10, 10, 26]) {
+      ctx.beginPath(); ctx.moveTo(18, cy + dy); ctx.quadraticCurveTo(cx - 8, cy + dy * 1.1, w - 20, cy + dy * 2.1); ctx.stroke();
+    }
+  },
+
+  'class9-measurements-pendulum'(ctx, w, h) {
+    const px = w * 0.34, py = 24;
+    ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + 34, py + 76); ctx.stroke();
+    drawGlowDot(ctx, px + 34, py + 76, 9, '#FBBF24');
+    ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(w * 0.56, h - 26); ctx.lineTo(w - 22, 28); ctx.stroke();
+  },
+
+  'class9-buoyancy-archimedes'(ctx, w, h) {
+    ctx.fillStyle = 'rgba(203,213,225,0.42)';
+    ctx.fillRect(w * 0.25, h * 0.44, w * 0.36, h * 0.42);
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(w * 0.38, h * 0.36, 30, 30);
+    drawArrow(ctx, w * 0.72, h * 0.65, w * 0.72, h * 0.35, '#34D399', 2.4);
+  },
+
+  'class9-thermal-expansion'(ctx, w, h) {
+    ctx.fillStyle = 'rgba(224,242,254,0.85)'; ctx.fillRect(26, 34, w - 52, 18);
+    ctx.fillStyle = 'rgba(56,189,248,0.45)'; ctx.fillRect(26, 52, w - 52, 30);
+    ctx.fillStyle = 'rgba(30,64,175,0.82)'; ctx.fillRect(26, 82, w - 52, 36);
+    ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(34, h - 24); ctx.quadraticCurveTo(w / 2, 46, w - 34, h - 32); ctx.stroke();
+  },
 };
 
 function drawFallback(ctx, w, h) {

@@ -793,4 +793,97 @@ export const THEORY_LIBRARY = {
       { title: 'Concise Physics (ICSE Class VIII)', authors: 'R. P. Goyal', level: 'Class 8', ref: 'Ch. Electricity — Static Charges & Lightning Conductor' },
     ],
   },
+
+  'class9-motion-graphs': {
+    completeTheory:
+      'Kinematics separates total path length (distance d ≥ 0) from signed displacement Δx = x − x₀. Reading graphs unlocks motion instantly: slope of x–t equals instantaneous velocity v, slope of v–t equals acceleration a, and signed area under v–t equals displacement. In uniform circular motion, velocity continually turns tangent to the circle under inward centripetal acceleration a_c = v²/r.',
+    mainMathematics: [
+      { title: 'SUVAT & Uniform Circular Motion', text: 'Constant acceleration links x, v, u, t, and a analytically:', latex: String.raw`x = x_0 + ut + \tfrac{1}{2}at^2, \quad v = u + at, \quad a_c = \frac{v^2}{r}` },
+    ],
+    books: [
+      { title: 'NCERT Science (Class IX)', authors: 'NCERT', level: 'Class 9', ref: 'Ch. Motion' },
+      { title: 'Concepts of Physics Vol. 1', authors: 'H. C. Verma', level: 'HS', ref: 'Ch. 3 (Rest & Motion: Kinematics)' },
+    ],
+  },
+
+  'class9-forces-momentum': {
+    completeTheory:
+      'Newton’s laws connect force to change in momentum (F = dp/dt). In isolated collisions or recoils, total momentum p₁ + p₂ stays strictly conserved while elasticity coefficient e determines kinetic energy retained. Widening impact time Δt lowers peak force F = Δp/Δt. Universal gravitation acts with equal and opposite force F = GM₁M₂/r² on both masses, while mass stays constant across planets as weight W = mg changes.',
+    mainMathematics: [
+      { title: '1D Restitution Collision & Gravitation', text: 'Exact post-impact velocities preserve momentum for every 0 ≤ e ≤ 1:', latex: String.raw`v_1' = \frac{m_1v_1 + m_2v_2 - m_2e(v_1-v_2)}{m_1+m_2}, \quad F = G\frac{M_1M_2}{r^2}` },
+    ],
+    books: [
+      { title: 'NCERT Science (Class IX)', authors: 'NCERT', level: 'Class 9', ref: 'Ch. Force and Laws of Motion & Ch. Gravitation' },
+      { title: 'Fundamentals of Physics', authors: 'Halliday, Resnick & Walker', level: 'HS/UG', ref: 'Ch. 9 (Linear Momentum & Collisions)' },
+    ],
+  },
+
+  'class9-work-energy-machines': {
+    completeTheory:
+      'Mechanical work W = Fs cos θ is positive when force aids motion, zero when perpendicular (θ = 90°), and negative when opposing. Kinetic energy K = ½mv² and potential energy U = mgh sum to constant E₀ without friction, draining into E_thermal with friction. Simple machines (levers, block-and-tackle pulleys, inclined planes) trade distance VR for force MA, with real efficiency η = MA/VR < 100%.',
+    mainMathematics: [
+      { title: 'Energy Balance & Simple Machine Efficiency', text: 'Work-energy and lever/pulley ratios:', latex: String.raw`W = Fs\cos\theta, \quad K + U + E_{\text{th}} = E_0, \quad \eta = \frac{\text{MA}}{\text{VR}} \times 100\%` },
+    ],
+    books: [
+      { title: 'NCERT Science (Class IX)', authors: 'NCERT', level: 'Class 9', ref: 'Ch. Work and Energy' },
+      { title: 'Concise Physics (ICSE Class X)', authors: 'Selina', level: 'Class 9–10', ref: 'Ch. Machines (Levers & Pulleys)' },
+    ],
+  },
+
+  'class9-sound-waves': {
+    completeTheory:
+      'Longitudinal sound waves propagate by oscillating medium molecules parallel to wave travel, forming alternating compressions and rarefactions shifted 90° in phase from pressure ΔP(x,t). Wave speed depends strictly on the medium (0 m/s in vacuum). Distinct echoes require t ≥ 0.1 s (persistence of hearing), enabling cliff distance and marine SONAR ranging d = vt/2.',
+    mainMathematics: [
+      { title: 'Pressure Shift & SONAR Ranging', text: 'Acoustic pressure peaks at maximum molecular compression:', latex: String.raw`\Delta P(x,t) \propto -kA\cos(kx - \omega t), \quad d = \frac{v\cdot t}{2}` },
+    ],
+    books: [
+      { title: 'NCERT Science (Class IX)', authors: 'NCERT', level: 'Class 9', ref: 'Ch. Sound' },
+      { title: 'Conceptual Physics', authors: 'Paul G. Hewitt', level: 'HS', ref: 'Ch. 20 (Sound)' },
+    ],
+  },
+
+  'class9-atomic-models': {
+    completeTheory:
+      'Rutherford’s gold-foil experiment refuted Thomson’s plum-pudding atom: nearly all α-particles passed undeflected through empty space while rare head-on collisions bounced back 180° off a tiny dense positively charged nucleus under inverse-square Coulomb repulsion. Bohr then quantized electrons into discrete shells (K=2, L=8, M=8/18, N=2) governing valency, ions, and isotopes.',
+    mainMathematics: [
+      { title: 'Rutherford Deflection & Closest Approach', text: 'Exact Coulomb hyperbola deflection angle and turning radius:', latex: String.raw`\cot\!\left(\frac{\theta}{2}\right) = \frac{bE}{k_e Ze^2}, \qquad r_0 = \frac{2k_e Ze^2}{E}` },
+    ],
+    books: [
+      { title: 'NCERT Science (Class IX)', authors: 'NCERT', level: 'Class 9', ref: 'Ch. Structure of the Atom' },
+      { title: 'Concepts of Modern Physics', authors: 'Arthur Beiser', level: 'UG', ref: 'Ch. 4 (Atomic Structure & Rutherford Scattering)' },
+    ],
+  },
+
+  'class9-measurements-pendulum': {
+    completeTheory:
+      'Precision measurement tools—Vernier Callipers (0.1 mm LC) and Micrometer Screw Gauge (0.01 mm LC)—correct systematic zero error e₀ before reading fine diameters. For a simple pendulum, small-angle motion approximates harmonic oscillation yielding T² = (4π²/g)L, while large swings (>45°) lengthen T nonlinearly.',
+    mainMathematics: [
+      { title: 'Zero-Corrected Scale & Pendulum Law', text: 'Instrument total reading and small-angle period:', latex: String.raw`R = \text{MSR} + (\text{VSR}\cdot\text{LC}) - e_0, \qquad T = 2\pi\sqrt{\frac{L}{g}}` },
+    ],
+    books: [
+      { title: 'Concise Physics (ICSE Class IX)', authors: 'Selina', level: 'Class 9', ref: 'Ch. 1 (Measurements & Experimentation)' },
+    ],
+  },
+
+  'class9-buoyancy-archimedes': {
+    completeTheory:
+      'Archimedes’ principle states any body wholly or partially immersed in a fluid experiences an upward buoyant force F_B equal to the weight of fluid displaced. On a spring balance, apparent weight drops by F_B, matching the exact displaced liquid collected on a side scale. Iron sinks in water (7870 > 1000 kg/m³) yet floats in dense liquid mercury (13,600 kg/m³).',
+    mainMathematics: [
+      { title: 'Upthrust & Apparent Weight', text: 'Exact relation verified directly on the side scale:', latex: String.raw`F_B = \rho_{\text{fluid}} V_{\text{sub}} g = W_{\text{air}} - W_{\text{app}}` },
+    ],
+    books: [
+      { title: 'Concise Physics (ICSE Class IX)', authors: 'Selina', level: 'Class 9', ref: 'Ch. Upthrust in Fluids, Archimedes’ Principle & Floatation' },
+    ],
+  },
+
+  'class9-thermal-expansion': {
+    completeTheory:
+      'Solids expand linearly with ΔL = L₀αΔT, bending bonded bimetallic strips toward the lower-α metal and preventing heated metal balls from slipping through tight rings. Liquid water uniquely contracts up to 4 °C and expands below 4 °C (anomalous expansion), letting 0 °C ice float while dense 4 °C water stays liquid at lake bottoms so aquatic life survives winter.',
+    mainMathematics: [
+      { title: 'Linear Expansion & Anomalous Density', text: 'Thermal expansion formula and water’s density peak near 4 °C:', latex: String.raw`\Delta L = L_0\,\alpha\,\Delta T, \qquad \rho_{\max}(\text{H}_2\text{O}) \approx 1000\text{ kg/m}^3 \text{ at } 4^\circ\text{C}` },
+    ],
+    books: [
+      { title: 'Concise Physics (ICSE Class IX)', authors: 'Selina', level: 'Class 9', ref: 'Ch. Heat and Energy (Anomalous Expansion of Water)' },
+    ],
+  },
 };

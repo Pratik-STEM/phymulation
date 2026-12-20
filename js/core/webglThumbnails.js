@@ -12,6 +12,14 @@ const CANVAS2D_ONLY_IDS = new Set([
   'class8-density-floatation',
   'class8-sound-lab',
   'class8-electrostatics',
+  'class9-motion-graphs',
+  'class9-forces-momentum',
+  'class9-work-energy-machines',
+  'class9-sound-waves',
+  'class9-atomic-models',
+  'class9-measurements-pendulum',
+  'class9-buoyancy-archimedes',
+  'class9-thermal-expansion',
 ]);
 
 // Tailored evolution profiles so every dynamic physics simulation advances to its
