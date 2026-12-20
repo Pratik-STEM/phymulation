@@ -76,12 +76,14 @@ export const class9BuoyancyArchimedesModule = {
   init(simRoot, context) {
     this.params = context.params;
     this.simTime = 0;
+    this.animSub = 0.2;
     this.stage = new ViewportCanvas2D({ interactive: true });
     this.reset();
   },
 
   reset() {
     this.simTime = 0;
+    this.animSub = 0;
     this._render2D();
   },
 
@@ -91,7 +93,10 @@ export const class9BuoyancyArchimedesModule = {
   },
 
   step(dt) {
-    this.simTime += Math.min(dt, 0.05);
+    const cDt = Math.min(dt, 0.05);
+    this.simTime += cDt;
+    const c = this._calc();
+    this.animSub += (c.subFrac - this.animSub) * Math.min(1, cDt * 4.5);
     this._render2D();
   },
 
@@ -113,61 +118,102 @@ export const class9BuoyancyArchimedesModule = {
     const w = this.stage.width || 900;
     const h = this.stage.height || 540;
     const c = this._calc();
+    const bob = Math.sin(this.simTime * 2.8) * (this.animSub > 0.05 ? 2.5 : 0.6);
 
-    // Spring balance housing
-    const tx = w * 0.42;
+    const tx = w * 0.38;
     const tankY = h * 0.44;
-    const tankH = h * 0.4;
-    ctx.fillStyle = '#1e293b';
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 2;
-    ctx.fillRect(tx - 24, 34, 48, 92);
-    ctx.strokeRect(tx - 24, 34, 48, 92);
-    ctx.fillStyle = '#fbbf24';
-    ctx.font = 'bold 12px ui-monospace, monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(`${c.Wapp.toFixed(1)}N`, tx, 84);
+    const tankH = h * 0.42;
 
-    // Block lowered from balance
-    const blockH = 72;
-    const waterSurf = tankY + 46;
-    const blockBottom = waterSurf + c.subFrac * blockH;
+    // Animated spring balance with coiled spring stretching with W_app
+    const stretch = Math.min(54, c.Wapp * 1.4);
+    ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(tx - 28, 30, 56, 98, 6); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(tx, 38);
+    for (let i = 1; i <= 7; i++) ctx.lineTo(tx + (i % 2 === 0 ? -9 : 9), 38 + (i / 7) * (24 + stretch));
+    ctx.stroke();
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 12px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`${c.Wapp.toFixed(1)} N`, tx, 118);
+
+    // Block + suspension string
+    const blockH = 74;
+    const waterSurf = tankY + 42 - this.animSub * 14;
+    const blockBottom = waterSurf + this.animSub * blockH + bob;
     const blockY = blockBottom - blockH;
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.beginPath(); ctx.moveTo(tx, 126); ctx.lineTo(tx, blockY); ctx.stroke();
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(tx, 128); ctx.lineTo(tx, blockY); ctx.stroke();
 
-    // Tank liquid
+    // Animated wavy liquid surface
     ctx.fillStyle = c.fl.color;
-    ctx.fillRect(tx - 96, waterSurf, 192, tankY + tankH - waterSurf);
-    ctx.strokeStyle = c.fl.surf;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(tx - 96, waterSurf); ctx.lineTo(tx + 96, waterSurf); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(tx - 98, tankY + tankH);
+    ctx.lineTo(tx - 98, waterSurf);
+    for (let i = 0; i <= 24; i++) {
+      const px = tx - 98 + (i / 24) * 196;
+      const py = waterSurf + Math.sin(i * 0.65 + this.simTime * 4) * 2.4;
+      ctx.lineTo(px, py);
+    }
+    ctx.lineTo(tx + 98, tankY + tankH);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = c.fl.surf; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let i = 0; i <= 24; i++) {
+      const px = tx - 98 + (i / 24) * 196;
+      const py = waterSurf + Math.sin(i * 0.65 + this.simTime * 4) * 2.4;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Overflow spout & pouring stream droplets into catch beaker
+    const spoutX = tx + 98, spoutY = tankY + 34;
+    const beakerX = tx + 190;
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(spoutX, spoutY); ctx.lineTo(spoutX + 36, spoutY + 12); ctx.stroke();
+    if (this.animSub > 0.08) {
+      for (let i = 0; i < 6; i++) {
+        const u = ((this.simTime * 1.3 + i / 6) % 1);
+        ctx.fillStyle = c.fl.surf;
+        ctx.beginPath();
+        ctx.arc(spoutX + 36 + u * 56, spoutY + 14 + u * u * (tankY + tankH - spoutY - 40), 3.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
 
     // Block
     ctx.fillStyle = c.obj.color;
-    ctx.fillRect(tx - 36, blockY, 72, blockH);
-    ctx.strokeStyle = '#f8fafc';
-    ctx.strokeRect(tx - 36, blockY, 72, blockH);
+    ctx.beginPath(); ctx.roundRect(tx - 36, blockY, 72, blockH, 4); ctx.fill();
+    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 10px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(c.obj.label.split(' ')[0], tx, blockY + blockH / 2 + 4);
 
     // Tank walls
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(tx - 96, tankY); ctx.lineTo(tx - 96, tankY + tankH); ctx.lineTo(tx + 96, tankY + tankH); ctx.lineTo(tx + 96, tankY);
+    ctx.moveTo(tx - 98, tankY); ctx.lineTo(tx - 98, tankY + tankH); ctx.lineTo(tx + 98, tankY + tankH); ctx.lineTo(tx + 98, tankY);
     ctx.stroke();
 
+    // Gravity W & Upthrust F_B arrows
+    drawArrow2D(ctx, tx - 52, blockY + blockH / 2, tx - 52, Math.min(tankY + tankH - 8, blockY + blockH / 2 + Math.min(72, c.Wair * 2.2)), '#f43f5e', 2.8, 'W');
     if (c.Fb > 0.1) {
-      drawArrow2D(ctx, tx + 46, blockY + blockH / 2, tx + 46, Math.max(40, blockY + blockH / 2 - Math.min(85, c.Fb * 2.5)), '#34d399', 3, 'F_B');
+      drawArrow2D(ctx, tx + 52, blockY + blockH / 2, tx + 52, Math.max(40, blockY + blockH / 2 - Math.min(78, c.Fb * 2.4)), '#34d399', 2.8, 'F_B');
     }
 
-    // Side digital scale (displaced fluid weight)
-    const sx = tx + 210, sy = tankY + tankH - 94;
-    ctx.fillStyle = 'rgba(15,23,42,0.88)';
-    ctx.strokeStyle = '#34d399';
-    ctx.beginPath(); ctx.roundRect(sx - 80, sy, 160, 92, 10); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 10px ui-monospace, monospace'; ctx.fillText('DISPLACED FLUID SCALE', sx, sy + 24);
-    ctx.fillStyle = '#34d399'; ctx.font = 'bold 20px ui-monospace, monospace'; ctx.fillText(`${c.Fb.toFixed(2)} N`, sx, sy + 56);
-    ctx.fillStyle = '#cbd5e1'; ctx.font = '11px ui-monospace, monospace'; ctx.fillText(`Loss = ${(c.Wair - c.Wapp).toFixed(2)} N`, sx, sy + 78);
+    // Catch beaker filling with displaced liquid on top of digital scale
+    const sy = tankY + tankH - 86;
+    const fillH = Math.min(54, this.animSub * 54);
+    ctx.fillStyle = c.fl.color; ctx.fillRect(beakerX - 38, sy - fillH, 76, fillH);
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(beakerX - 38, sy - 64); ctx.lineTo(beakerX - 38, sy); ctx.lineTo(beakerX + 38, sy); ctx.lineTo(beakerX + 38, sy - 64); ctx.stroke();
+
+    ctx.fillStyle = 'rgba(15,23,42,0.9)'; ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(beakerX - 80, sy + 2, 160, 84, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 10px ui-monospace, monospace'; ctx.fillText('DISPLACED FLUID SCALE', beakerX, sy + 24);
+    ctx.fillStyle = '#34d399'; ctx.font = 'bold 20px ui-monospace, monospace'; ctx.fillText(`${c.Fb.toFixed(2)} N`, beakerX, sy + 54);
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '11px ui-monospace, monospace'; ctx.fillText(`Loss = ${(c.Wair - c.Wapp).toFixed(2)} N`, beakerX, sy + 74);
+
+    ctx.fillStyle = c.floats ? '#34d399' : '#e2e8f0'; ctx.font = 'bold 14px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(c.floats ? `${c.obj.label} FLOATS in ${c.fl.label.split(' ')[0]}! (ρ_obj < ρ_fluid)` : `${c.obj.label} in ${c.fl.label.split(' ')[0]} · Upthrust = Weight Displaced`, w / 2, 26);
 
     this.stage.endFrame();
   },

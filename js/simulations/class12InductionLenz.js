@@ -34,7 +34,7 @@ export const class12InductionLenzModule = {
     { name: 'High-Turn Solenoid', values: { coilTurns: 24, magnetSpeed: 2.5, eddyDamp: true } },
     { name: 'Plastic Tube Free Drop', values: { coilTurns: 10, magnetSpeed: 3.5, eddyDamp: false } },
   ],
-  cameraDefaults: { iso: { pos: [7, 5, 9], target: [0, 1.4, 0] } },
+  cameraDefaults: { iso: { pos: [7, 5, 9], target: [0, 1.5, 0] } },
 
   init(simRoot, context) {
     this.params = context.params;
@@ -43,21 +43,38 @@ export const class12InductionLenzModule = {
     this.curEmf = 0;
     simRoot.add(createStudioGrid(14, 14));
     simRoot.add(new THREE.AmbientLight(0xffffff, 0.55));
-    const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(6, 10, 6); simRoot.add(key);
+    const key = new THREE.DirectionalLight(0xffffff, 1.25); key.position.set(6, 10, 6); simRoot.add(key);
 
-    this.coil = new THREE.Mesh(
-      new THREE.TorusGeometry(1.4, 0.14, 14, 36),
-      new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.78, roughness: 0.25 }),
-    );
-    this.coil.position.y = 1.6;
-    simRoot.add(this.coil);
+    // Multi-turn copper solenoid coils
+    this.coilGroup = new THREE.Group();
+    this.coilGroup.position.y = 1.6;
+    this.coilMat = new THREE.MeshStandardMaterial({
+      color: 0xd97706, emissive: 0x0ea5e9, emissiveIntensity: 0.0, metalness: 0.8, roughness: 0.25,
+    });
+    for (let i = -2; i <= 2; i++) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.1, 14, 40), this.coilMat);
+      ring.position.z = i * 0.34;
+      this.coilGroup.add(ring);
+    }
+    simRoot.add(this.coilGroup);
 
-    this.magnet = new THREE.Mesh(
-      new THREE.BoxGeometry(0.65, 0.65, 2.2),
-      new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x4c0519 }),
+    // Glowing induced current ring pulsing around the solenoid
+    this.eddyGlow = new THREE.Mesh(
+      new THREE.TorusGeometry(1.65, 0.045, 10, 48),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.2 }),
     );
-    this.magnet.position.y = 1.6;
-    simRoot.add(this.magnet);
+    this.eddyGlow.position.y = 1.6;
+    simRoot.add(this.eddyGlow);
+
+    // Split N (red) / S (blue) bar magnet!
+    this.magnetGroup = new THREE.Group();
+    this.magnetGroup.position.y = 1.6;
+    const north = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.68, 1.15), new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x4c0519 }));
+    north.position.z = 0.575;
+    const south = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.68, 1.15), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0c4a6e }));
+    south.position.z = -0.575;
+    this.magnetGroup.add(north, south);
+    simRoot.add(this.magnetGroup);
     this.reset();
   },
 
@@ -72,11 +89,20 @@ export const class12InductionLenzModule = {
     this.simTime += cDt;
     const w = Number(this.params.magnetSpeed) || 2.2;
     const N = Number(this.params.coilTurns) || 12;
-    const z = Math.sin(this.simTime * w) * 3.0;
-    this.magnet.position.z = z;
+    const effW = this.params.eddyDamp ? w * 0.65 : w;
+    const z = Math.sin(this.simTime * effW) * 3.1;
+    this.magnetGroup.position.z = z;
     const flux = 1 / Math.pow(1 + z * z * 0.45, 1.5);
     this.curEmf = (-N * (flux - this.prevFlux)) / Math.max(1e-4, cDt);
     this.prevFlux = flux;
+
+    // Glow coils & spin induced current ring proportional to |ε|
+    const intensity = Math.min(1.0, Math.abs(this.curEmf) / 14);
+    this.coilMat.emissive.setHex(this.curEmf >= 0 ? 0x34d399 : 0xf43f5e);
+    this.coilMat.emissiveIntensity = intensity * 0.85;
+    this.eddyGlow.material.color.setHex(this.curEmf >= 0 ? 0x34d399 : 0xf43f5e);
+    this.eddyGlow.material.opacity = 0.15 + intensity * 0.75;
+    this.eddyGlow.scale.setScalar(1 + intensity * 0.14);
   },
 
   getTelemetry() {

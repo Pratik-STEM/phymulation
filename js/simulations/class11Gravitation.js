@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Trail3D, createStudioGrid } from '../core/threeHelpers.js';
+import { Trail3D, VectorArrow3D, createStudioGrid } from '../core/threeHelpers.js';
 import { verletStep } from '../utils/rk4Solver.js';
 
 export const class11GravitationModule = {
@@ -40,23 +40,41 @@ export const class11GravitationModule = {
     this.GM = 28.0;
     this.Rplanet = 1.4;
     simRoot.add(createStudioGrid(22, 22));
-    simRoot.add(new THREE.AmbientLight(0xffffff, 0.5));
-    const key = new THREE.DirectionalLight(0xffffff, 1.2);
+    simRoot.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const key = new THREE.DirectionalLight(0xffffff, 1.25);
     key.position.set(10, 12, 8); simRoot.add(key);
 
     this.earth = new THREE.Mesh(
-      new THREE.SphereGeometry(this.Rplanet, 28, 28),
-      new THREE.MeshStandardMaterial({ color: 0x2563eb, emissive: 0x0f172a, roughness: 0.55 }),
+      new THREE.SphereGeometry(this.Rplanet, 32, 32),
+      new THREE.MeshStandardMaterial({ color: 0x2563eb, emissive: 0x0c1e4a, roughness: 0.45, metalness: 0.1 }),
     );
     simRoot.add(this.earth);
 
+    // Subtle atmosphere halo + reference circular orbit ring
+    const atmo = new THREE.Mesh(
+      new THREE.SphereGeometry(this.Rplanet * 1.12, 28, 28),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.16 }),
+    );
+    this.earth.add(atmo);
+
+    const refRing = new THREE.Mesh(
+      new THREE.TorusGeometry(4.0, 0.025, 8, 96),
+      new THREE.MeshBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.35 }),
+    );
+    refRing.rotation.x = Math.PI / 2;
+    simRoot.add(refRing);
+
     this.sat = new THREE.Mesh(
       new THREE.SphereGeometry(0.24, 16, 16),
-      new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.6 }),
+      new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.75 }),
     );
     simRoot.add(this.sat);
 
-    this.trail = new Trail3D(320, 0x38bdf8);
+    this.velArrow = new VectorArrow3D(0x34d399, { shaftRadius: 0.04, headRadius: 0.11 });
+    this.gravArrow = new VectorArrow3D(0xf43f5e, { shaftRadius: 0.04, headRadius: 0.11 });
+    simRoot.add(this.velArrow.group, this.gravArrow.group);
+
+    this.trail = new Trail3D(360, 0x38bdf8);
     simRoot.add(this.trail.line);
     this.reset();
   },
@@ -85,14 +103,20 @@ export const class11GravitationModule = {
         const mag = -this.GM / (r * r * r);
         return [mag * p[0], 0, mag * p[2]];
       });
-      this.pos = out.pos; this.vel = out.vel;
+      this.pos = out.pos;
+      this.vel = out.vel;
       this.simTime += sub;
     }
-    if (Math.hypot(this.pos[0], this.pos[2]) > 26 || Math.hypot(this.pos[0], this.pos[2]) < this.Rplanet * 0.92) {
+    this.earth.rotation.y += cDt * 0.25;
+    const rNow = Math.hypot(this.pos[0], this.pos[2]);
+    if (rNow > 26 || rNow < this.Rplanet * 0.92) {
       this.reset();
       return;
     }
     this.sat.position.set(this.pos[0], 0, this.pos[2]);
+    this.velArrow.setVector(this.sat.position, new THREE.Vector3(this.vel[0] * 0.45, 0, this.vel[2] * 0.45));
+    const gScale = -Math.min(2.4, 18 / Math.max(1.5, rNow * rNow));
+    this.gravArrow.setVector(this.sat.position, new THREE.Vector3((this.pos[0] / rNow) * -gScale, 0, (this.pos[2] / rNow) * -gScale));
     this.trail.push(this.sat.position);
   },
 

@@ -95,6 +95,7 @@ export const class10LightOpticsModule = {
 
   init(simRoot, context) {
     this.params = context.params;
+    this.simTime = 0;
     this.stage = new ViewportCanvas2D({ interactive: true });
     this.stage.on('pointerdown', (e) => {
       const pos = this.stage.localPos(e);
@@ -111,10 +112,12 @@ export const class10LightOpticsModule = {
   },
 
   reset() {
+    this.simTime = 0;
     this._render2D();
   },
 
-  step() {
+  step(dt) {
+    this.simTime += Math.min(dt, 0.05);
     this._render2D();
   },
 
@@ -179,12 +182,28 @@ export const class10LightOpticsModule = {
       ctx.fillText(`${Math.abs(mult) === 2 ? '2F' : 'F'}`, fx, cy + 18);
     }
 
-    // Image arrow
+    // Image arrow + animated principal rays with traveling photon pulses!
+    const pulse = (this.simTime * 0.65) % 1;
     if (!bc.atFocus && Math.abs(bc.v * sc) < w * 0.6) {
       const ix = cx + bc.v * sc;
       const ih = Math.max(-130, Math.min(130, oh * bc.m));
       const isReal = bc.isMirror ? bc.v < 0 : bc.v > 0;
-      ctx.strokeStyle = isReal ? '#34d399' : '#a78bfa';
+      const tipX = ix, tipY = cy - ih;
+
+      // Principal ray 1: Parallel to axis → lens/mirror → refracts/reflects toward image tip
+      ctx.strokeStyle = 'rgba(253,224,71,0.72)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(ox, cy - oh); ctx.lineTo(cx, cy - oh); ctx.lineTo(tipX, tipY); ctx.stroke();
+      const px1 = pulse < 0.5 ? ox + (pulse / 0.5) * (cx - ox) : cx + ((pulse - 0.5) / 0.5) * (tipX - cx);
+      const py1 = pulse < 0.5 ? cy - oh : cy - oh + ((pulse - 0.5) / 0.5) * (tipY - (cy - oh));
+      ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(px1, py1, 3.8, 0, Math.PI * 2); ctx.fill();
+
+      // Principal ray 2: Through optical center / vertex straight to image tip
+      ctx.strokeStyle = 'rgba(56,189,248,0.68)';
+      ctx.beginPath(); ctx.moveTo(ox, cy - oh); ctx.lineTo(cx, bc.isMirror ? cy : cy); ctx.lineTo(tipX, tipY); ctx.stroke();
+      const px2 = pulse < 0.5 ? ox + (pulse / 0.5) * (cx - ox) : cx + ((pulse - 0.5) / 0.5) * (tipX - cx);
+      const py2 = pulse < 0.5 ? (cy - oh) + (pulse / 0.5) * oh : cy + ((pulse - 0.5) / 0.5) * (tipY - cy);
+      ctx.fillStyle = '#7dd3fc'; ctx.beginPath(); ctx.arc(px2, py2, 3.5, 0, Math.PI * 2); ctx.fill();
+
       drawArrow2D(ctx, ix, cy, ix, cy - ih, isReal ? '#34d399' : '#a78bfa', 3, isReal ? 'Real' : 'Virt');
     }
 
@@ -234,6 +253,11 @@ export const class10LightOpticsModule = {
     ctx.strokeStyle = 'rgba(244,63,94,0.35)'; ctx.setLineDash([5, 4]);
     ctx.beginPath(); ctx.moveTo(hitX, slabY); ctx.lineTo(hitX + Math.tan(iRad) * (slabH + 110), slabY + slabH + 110); ctx.stroke();
     ctx.setLineDash([]);
+    // Animated laser photon dot racing through the slab
+    const u = (this.simTime * 0.72) % 1;
+    const px = u < 0.33 ? srcX + (u / 0.33) * (hitX - srcX) : u < 0.66 ? hitX + ((u - 0.33) / 0.33) * (botX - hitX) : botX + ((u - 0.66) / 0.34) * (outX - botX);
+    const py = u < 0.33 ? (slabY - 120) + (u / 0.33) * 120 : u < 0.66 ? slabY + ((u - 0.33) / 0.33) * slabH : (slabY + slabH) + ((u - 0.66) / 0.34) * 110;
+    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
 
     ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px ui-monospace, monospace'; ctx.textAlign = 'left';
     ctx.fillText(`∠i = ${this.params.incidentDeg}°  ·  ∠r = ${(rRad * 180 / Math.PI).toFixed(1)}°  ·  Lateral Shift d = ${shift.toFixed(2)} cm`, 24, 30);
@@ -262,16 +286,24 @@ export const class10LightOpticsModule = {
     ctx.fillStyle = 'rgba(56,189,248,0.16)'; ctx.fillRect(0, cy, w, h - cy);
     ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
     const rad = (iDeg * Math.PI) / 180;
+    const u = (this.simTime * 0.78) % 1;
+    const sX = cx - Math.sin(rad) * 180, sY = cy + Math.cos(rad) * 180;
     ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(cx - Math.sin(rad) * 180, cy + Math.cos(rad) * 180); ctx.lineTo(cx, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sX, sY); ctx.lineTo(cx, cy); ctx.stroke();
+    let eX = cx, eY = cy;
     if (isTIR) {
+      eX = cx + Math.sin(rad) * 180; eY = cy + Math.cos(rad) * 180;
       ctx.strokeStyle = '#fbbf24';
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.sin(rad) * 180, cy + Math.cos(rad) * 180); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(eX, eY); ctx.stroke();
     } else {
       const rRad = Math.asin(Math.min(1, (n1 / n2) * Math.sin(rad)));
+      eX = cx + Math.sin(rRad) * 180; eY = cy - Math.cos(rRad) * 180;
       ctx.strokeStyle = '#34d399';
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.sin(rRad) * 180, cy - Math.cos(rRad) * 180); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(eX, eY); ctx.stroke();
     }
+    const px = u < 0.5 ? sX + (u / 0.5) * (cx - sX) : cx + ((u - 0.5) / 0.5) * (eX - cx);
+    const py = u < 0.5 ? sY + (u / 0.5) * (cy - sY) : cy + ((u - 0.5) / 0.5) * (eY - cy);
+    ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = isTIR ? '#fbbf24' : '#34d399'; ctx.font = 'bold 15px ui-monospace, monospace'; ctx.textAlign = 'center';
     ctx.fillText(isTIR ? `TOTAL INTERNAL REFLECTION! (∠i=${iDeg}° ≥ θ_c=${critDeg.toFixed(1)}°)` : `Refracted Ray (θ_c = ${critDeg.toFixed(1)}°)`, cx, 42);
   },

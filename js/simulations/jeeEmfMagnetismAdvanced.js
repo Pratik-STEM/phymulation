@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { ViewportCanvas2D, drawArrow2D } from '../core/threeHelpers.js';
 import { borisPush } from '../utils/emSolvers.js';
 import { drawLivePlot } from '../utils/livePlotter.js';
@@ -80,7 +79,7 @@ export const jeeEmfMagnetismAdvancedModule = {
   },
 
   step(dt) {
-    const cDt = Math.min(dt, 0.05);
+    const cDt = Math.min(dt, 0.04);
     this.simTime += cDt;
     const B = Number(this.params.fieldB) || 1.5;
     const F = Number(this.params.pullForce) || 6.0;
@@ -94,13 +93,13 @@ export const jeeEmfMagnetismAdvancedModule = {
       else a = (F - (B * B * l * l * this.x) / 0.8) / m;
       this.v += a * cDt;
       this.x += this.v * cDt;
-      if (ld !== 'L' && this.x > 25) this.reset();
+      if (ld !== 'L' && this.x > 18) { this.x = 0; this.v = 0; this.vHist = []; this.simTime = 0; }
       this.vHist.push({ x: this.simTime, y: this.v });
       if (this.vHist.length > 200) this.vHist.shift();
     } else if (this.params.mode === 'bstrip') {
       const d = Number(this.params.stripRatio) * 1.5;
       const inB = this.bPos[0] >= 0 && this.bPos[0] <= d;
-      const out = borisPush(this.bPos, this.bVel, 2.0, [0, 0, 0], inB ? [0, 0, 1.0] : [0, 0, 0], cDt * 0.5);
+      const out = borisPush(this.bPos, this.bVel, 2.0, [0, 0, 0], inB ? [0, 0, 1.0] : [0, 0, 0], cDt * 0.55);
       this.bPos = out.pos; this.bVel = out.vel;
       this.bTrail.push({ x: this.bPos[0], y: this.bPos[1] });
       if (this.bTrail.length > 240 || this.bPos[0] > 6 || this.bPos[0] < -4) {
@@ -117,26 +116,43 @@ export const jeeEmfMagnetismAdvancedModule = {
     const cx = w / 2, cy = h / 2;
 
     if (this.params.mode === 'eind') {
-      const R = 100;
-      ctx.fillStyle = 'rgba(34,211,238,0.12)'; ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2;
+      const R = 104, dBdt = Number(this.params.dBdt) || 2.0;
+      ctx.fillStyle = 'rgba(34,211,238,0.14)'; ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Animated circular E_ind field lines with orbiting tangential test charges!
       for (const r of [42, 74, 134, 168]) {
-        ctx.strokeStyle = r <= R ? '#34d399' : '#fbbf24';
-        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        const speed = r <= R ? (r / R) * dBdt * 0.65 : (R / r) * dBdt * 0.65;
+        const col = r <= R ? '#34d399' : '#fbbf24';
+        ctx.strokeStyle = col; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+        for (let k = 0; k < 4; k++) {
+          const ang = this.simTime * speed + (k * Math.PI) / 2;
+          const px = cx + Math.cos(ang) * r, py = cy + Math.sin(ang) * r;
+          drawArrow2D(ctx, px, py, px - Math.sin(ang) * 18, py + Math.cos(ang) * 18, col, 2.2);
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill();
+        }
       }
       ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 14px ui-monospace, monospace'; ctx.textAlign = 'center';
-      ctx.fillText(`Induced E_ind: (r/2)·dB/dt inside · (R²/2r)·dB/dt outside (dB/dt=${this.params.dBdt} T/s)`, cx, 46);
+      ctx.fillText(`Induced E_ind: (r/2)·dB/dt inside (green) · (R²/2r)·dB/dt outside (gold)  [dB/dt=${dBdt.toFixed(1)} T/s]`, cx, 44);
       this.stage.endFrame();
       return;
     }
 
     if (this.params.mode === 'bstrip') {
-      const sc = 78;
-      const d = Number(this.params.stripRatio) * 1.5;
-      ctx.fillStyle = 'rgba(34,211,238,0.16)'; ctx.fillRect(cx - 100, 60, d * sc, h - 120);
-      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6; ctx.beginPath();
+      const sc = 78, d = Number(this.params.stripRatio) * 1.5;
+      ctx.fillStyle = 'rgba(34,211,238,0.14)'; ctx.fillRect(cx - 100, 62, d * sc, h - 124);
+      ctx.fillStyle = 'rgba(56,189,248,0.45)'; ctx.font = '14px ui-monospace, monospace'; ctx.textAlign = 'center';
+      for (let bx = cx - 80; bx < cx - 100 + d * sc - 10; bx += 34) {
+        for (let by = 92; by < h - 80; by += 34) ctx.fillText('×', bx, by);
+      }
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.8; ctx.beginPath();
       this.bTrail.forEach((pt, idx) => { const px = cx - 100 + pt.x * sc, py = cy - pt.y * sc; if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
       ctx.stroke();
+      const headX = cx - 100 + this.bPos[0] * sc, headY = cy - this.bPos[1] * sc;
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(headX, headY, 7, 0, Math.PI * 2); ctx.fill();
+      drawArrow2D(ctx, headX, headY, headX + this.bVel[0] * 14, headY - this.bVel[1] * 14, '#fbbf24', 2.4);
+
       ctx.fillStyle = Number(this.params.stripRatio) >= 1 ? '#f43f5e' : '#34d399';
       ctx.font = 'bold 15px ui-monospace, monospace'; ctx.textAlign = 'center';
       ctx.fillText(Number(this.params.stripRatio) >= 1 ? `d/R = ${this.params.stripRatio} ≥ 1 → SEMICIRCULAR REFLECTION!` : `d/R = ${this.params.stripRatio} < 1 → Transmitted (sin θ = d/R)`, cx, 42);
@@ -144,7 +160,24 @@ export const jeeEmfMagnetismAdvancedModule = {
       return;
     }
 
-    drawLivePlot(ctx, { x: 40, y: 66, w: w - 80, h: h - 110 }, {
+    // Top: Animated Sliding-Rail Apparatus inside uniform B-field!
+    const topY = 72, botY = 198, leftX = 95, rightX = w - 65;
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(rightX, topY); ctx.lineTo(leftX, topY); ctx.lineTo(leftX, botY); ctx.lineTo(rightX, botY); ctx.stroke();
+    // Magnetic field crosses
+    ctx.fillStyle = 'rgba(56,189,248,0.28)'; ctx.font = '13px ui-monospace, monospace'; ctx.textAlign = 'center';
+    for (let x = leftX + 45; x < rightX - 15; x += 44) for (let y = topY + 26; y < botY - 12; y += 36) ctx.fillText('×', x, y);
+    // Element box on left arm
+    ctx.fillStyle = '#0f172a'; ctx.strokeStyle = this.params.railLoad === 'L' ? '#a78bfa' : this.params.railLoad === 'C' ? '#fbbf24' : '#34d399';
+    ctx.lineWidth = 2.5; ctx.fillRect(leftX - 24, (topY + botY) / 2 - 22, 48, 44); ctx.strokeRect(leftX - 24, (topY + botY) / 2 - 22, 48, 44);
+    ctx.fillStyle = ctx.strokeStyle; ctx.font = 'bold 16px ui-monospace, monospace'; ctx.fillText(this.params.railLoad, leftX, (topY + botY) / 2 + 6);
+    // Moving conducting rod
+    const rodX = leftX + 120 + ((this.x * 26) % (rightX - leftX - 160));
+    const clampedRodX = this.params.railLoad === 'L' ? Math.max(leftX + 60, Math.min(rightX - 40, leftX + 180 + this.x * 38)) : rodX;
+    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(clampedRodX, topY - 8); ctx.lineTo(clampedRodX, botY + 8); ctx.stroke();
+    drawArrow2D(ctx, clampedRodX + 6, (topY + botY) / 2, clampedRodX + 58, (topY + botY) / 2, '#fbbf24', 3, 'F');
+
+    drawLivePlot(ctx, { x: 40, y: 224, w: w - 80, h: h - 258 }, {
       title: `Sliding-Rail Velocity v(t) · Element = ${this.params.railLoad} (B=${this.params.fieldB} T)`,
       xLabel: 't (s)', yLabel: 'v (m/s)',
       data: this.vHist, xMin: Math.max(0, this.simTime - 10), xMax: Math.max(10, this.simTime), yMin: -6, yMax: 12,

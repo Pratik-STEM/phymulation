@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ViewportCanvas2D } from '../core/threeHelpers.js';
+import { ViewportCanvas2D, drawArrow2D } from '../core/threeHelpers.js';
 import { substepLoop } from '../core/integrators.js';
 import { drawLivePlot } from '../core/livePlotter.js';
 
@@ -54,6 +54,7 @@ export const class9MeasurementsPendulumModule = {
   init(simRoot, context) {
     this.params = context.params;
     this.simTime = 0;
+    this.animRead = 18.4;
     this.stage = new ViewportCanvas2D({ interactive: true });
     this.reset();
   },
@@ -62,6 +63,7 @@ export const class9MeasurementsPendulumModule = {
     this.simTime = 0;
     this.theta = ((Number(this.params.initAngleDeg) || 18) * Math.PI) / 180;
     this.omega = 0;
+    this.trail = [];
     this.periodPts = [];
     for (let L = 0.25; L <= 2.5; L += 0.25) {
       const T = 2 * Math.PI * Math.sqrt(L / 9.81);
@@ -88,6 +90,12 @@ export const class9MeasurementsPendulumModule = {
         this.omega += (subDt / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
         this.simTime += subDt;
       });
+      this.trail.push(this.theta);
+      if (this.trail.length > 42) this.trail.shift();
+    } else {
+      this.simTime += clampedDt;
+      const target = this.params.mode === 'screw' ? Number(this.params.screwReadingMm) : Number(this.params.jawReadingMm);
+      this.animRead += (target - this.animRead) * Math.min(1, clampedDt * 6);
     }
     this._render2D();
   },
@@ -107,26 +115,41 @@ export const class9MeasurementsPendulumModule = {
 
     if (this.params.mode === 'pendulum') {
       const L = Math.max(0.2, Number(this.params.lengthM) || 1.0);
-      const px = w * 0.28, py = 74;
+      const px = w * 0.25, py = 74;
       const lenPx = Math.min(h * 0.65, 90 + L * 115);
+
+      // Swing arc trail
+      ctx.strokeStyle = 'rgba(251,191,36,0.28)'; ctx.lineWidth = 3;
+      if (this.trail.length > 1) {
+        ctx.beginPath();
+        this.trail.forEach((th, i) => {
+          const tx = px + Math.sin(th) * lenPx, ty = py + Math.cos(th) * lenPx;
+          if (i === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty);
+        });
+        ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py + lenPx + 18); ctx.stroke(); ctx.setLineDash([]);
+
       const bx = px + Math.sin(this.theta) * lenPx;
       const by = py + Math.cos(this.theta) * lenPx;
-      ctx.strokeStyle = 'rgba(203,213,225,0.65)';
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = 'rgba(203,213,225,0.75)'; ctx.lineWidth = 2.6;
       ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(bx, by); ctx.stroke();
-      ctx.fillStyle = '#fbbf24';
-      ctx.beginPath(); ctx.arc(bx, by, 18, 0, Math.PI * 2); ctx.fill();
+      const vx = Math.cos(this.theta) * this.omega * lenPx * 0.14;
+      const vy = -Math.sin(this.theta) * this.omega * lenPx * 0.14;
+      drawArrow2D(ctx, bx, by, bx + vx, by + vy, '#34d399', 2.2);
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(bx, by, 18, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#94a3b8'; ctx.fillRect(px - 42, py - 8, 84, 8);
 
       const T = this._periodExact();
-      drawLivePlot(ctx, { x: w * 0.5, y: 58, w: w * 0.45, h: h - 110 }, {
-        title: `T² vs L  (Current T = ${T.toFixed(2)} s · T² = ${(T * T).toFixed(2)} s²)`,
+      drawLivePlot(ctx, { x: w * 0.49, y: 58, w: w * 0.46, h: h - 110 }, {
+        title: `T² vs L (T = ${T.toFixed(2)} s · T² = ${(T * T).toFixed(2)} s²)`,
         xLabel: 'L (m)',
         yLabel: 's²',
         data: this.periodPts,
-        xMin: 0, xMax: 2.6, yMin: 0, yMax: 10.5,
+        marker: { x: L, y: T * T, color: '#fde047', label: `L=${L.toFixed(2)}` },
+        xMin: 0, xMax: 2.6, yMin: 0, yMax: 11.2,
         color: '#34d399',
-        showSlope: false,
       });
       this.stage.endFrame();
       return;
@@ -138,34 +161,39 @@ export const class9MeasurementsPendulumModule = {
     const corrected = raw - e0;
     const msr = isScrew ? Math.floor(raw * 2) / 2 : Math.floor(raw);
     const vsr = isScrew ? Math.round((raw - msr) / 0.01) : Math.round((raw - msr) / 0.1);
+    const maxS = isScrew ? 12 : 45;
 
-    ctx.fillStyle = '#e2e8f0';
-    ctx.font = 'bold 16px ui-monospace, monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(isScrew ? 'MICROMETER SCREW GAUGE (LC = 0.01 mm)' : 'VERNIER CALLIPERS (LC = 0.1 mm)', w / 2, 74);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 16px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(isScrew ? 'MICROMETER SCREW GAUGE (LC = 0.01 mm)' : 'VERNIER CALLIPERS (LC = 0.1 mm)', w / 2, 54);
 
-    // Main Scale Bar
-    const sx0 = 80, sw = w - 160, sy = h * 0.44;
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(sx0, sy - 24, sw, 48);
+    const sx0 = 72, sw = w - 144, sy = h * 0.36;
+    ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.roundRect(sx0, sy - 24, sw, 48, 4); ctx.fill(); ctx.stroke();
     ctx.strokeStyle = '#cbd5e1';
     for (let i = 0; i <= 40; i++) {
       const x = sx0 + (i / 40) * sw;
       ctx.beginPath(); ctx.moveTo(x, sy - 24); ctx.lineTo(x, sy - (i % 5 === 0 ? 4 : 12)); ctx.stroke();
       if (i % 5 === 0) {
-        ctx.fillStyle = '#cbd5e1'; ctx.font = '10px ui-monospace, monospace'; ctx.fillText(`${i}`, x, sy + 16);
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '10px ui-monospace, monospace';
+        ctx.fillText(`${Math.round((i / 40) * maxS)}`, x, sy + 16);
       }
     }
-    const markerX = sx0 + (Math.min(40, raw) / 40) * sw;
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(markerX - 2, sy - 42, 4, 84);
+    const markerX = sx0 + (Math.max(0, Math.min(maxS, this.animRead)) / maxS) * sw;
+    // Fixed jaw + measured cylinder + animated sliding jaw
+    ctx.fillStyle = '#475569'; ctx.fillRect(sx0 - 12, sy - 24, 14, 96);
+    ctx.fillStyle = '#d97706'; ctx.fillRect(sx0 + 2, sy + 32, Math.max(8, markerX - sx0 - 2), 28);
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(markerX - 2, sy - 38, 18, 108);
 
-    ctx.fillStyle = '#34d399';
-    ctx.font = 'bold 18px ui-monospace, monospace';
-    ctx.fillText(`MSR = ${msr.toFixed(isScrew ? 1 : 0)} mm  ·  VSR = ${vsr}  ·  e₀ = ${e0.toFixed(2)} mm`, w / 2, h * 0.68);
-    ctx.fillStyle = '#fbbf24';
-    ctx.font = 'bold 22px ui-monospace, monospace';
-    ctx.fillText(`Corrected Reading = ${corrected.toFixed(isScrew ? 2 : 1)} mm`, w / 2, h * 0.77);
+    // Highlighted coinciding division pulse inside readout card
+    const glow = 0.7 + Math.sin(this.simTime * 4) * 0.3;
+    ctx.fillStyle = 'rgba(15,23,42,0.88)';
+    ctx.strokeStyle = `rgba(52,211,153,${glow})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(w / 2 - 220, h * 0.62, 440, 108, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#34d399'; ctx.font = 'bold 16px ui-monospace, monospace';
+    ctx.fillText(`MSR = ${msr.toFixed(isScrew ? 1 : 0)} mm · VSR = ${vsr} · e₀ = ${e0.toFixed(2)} mm`, w / 2, h * 0.62 + 40);
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 22px ui-monospace, monospace';
+    ctx.fillText(`Corrected = ${corrected.toFixed(isScrew ? 2 : 1)} mm`, w / 2, h * 0.62 + 80);
 
     this.stage.endFrame();
   },

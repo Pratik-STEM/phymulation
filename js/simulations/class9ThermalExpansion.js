@@ -3,7 +3,6 @@ import { ViewportCanvas2D } from '../core/threeHelpers.js';
 import { drawLivePlot } from '../core/livePlotter.js';
 
 function waterDensity(T) {
-  // Empirical fit capturing anomalous peak near 4 °C (999.97 kg/m³)
   return 999.97 - 0.0085 * Math.pow(T - 4.0, 2) * (1 - 0.006 * (T - 4.0));
 }
 
@@ -55,6 +54,7 @@ export const class9ThermalExpansionModule = {
   init(simRoot, context) {
     this.params = context.params;
     this.simTime = 0;
+    this.animDelta = Number(this.params.heatDeltaC) || 120;
     this.rhoCurve = [];
     for (let t = 0; t <= 10; t += 0.25) {
       this.rhoCurve.push({ x: t, y: waterDensity(t) });
@@ -65,11 +65,15 @@ export const class9ThermalExpansionModule = {
 
   reset() {
     this.simTime = 0;
+    this.animDelta = 0;
     this._render2D();
   },
 
   step(dt) {
-    this.simTime += Math.min(dt, 0.05);
+    const cDt = Math.min(dt, 0.05);
+    this.simTime += cDt;
+    const tgt = Number(this.params.heatDeltaC) || 0;
+    this.animDelta += (tgt - this.animDelta) * Math.min(1, cDt * 4.5);
     this._render2D();
   },
 
@@ -80,74 +84,111 @@ export const class9ThermalExpansionModule = {
     const h = this.stage.height || 540;
 
     if (this.params.mode === 'bimetallic') {
-      const dT = Number(this.params.heatDeltaC) || 0;
-      const bend = dT * 0.45;
-      const x0 = w * 0.2, y0 = h * 0.52, len = Math.min(360, w * 0.48);
-      ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 14;
+      const dT = this.animDelta;
+      const shimmer = Math.sin(this.simTime * 5) * (Math.abs(dT) > 20 ? 3.5 : 0.5);
+      const bend = dT * 0.45 + shimmer;
+      const x0 = w * 0.2, y0 = h * 0.5, len = Math.min(380, w * 0.5);
+
+      // Flame/ice source below strip
+      if (dT > 15) {
+        const flH = 26 + Math.sin(this.simTime * 11) * 7;
+        ctx.fillStyle = 'rgba(249,115,22,0.75)';
+        ctx.beginPath(); ctx.ellipse(x0 + len * 0.48, y0 + 78, 18, flH, 0, 0, Math.PI * 2); ctx.fill();
+      } else if (dT < -10) {
+        ctx.fillStyle = 'rgba(56,189,248,0.65)';
+        ctx.fillRect(x0 + len * 0.42, y0 + 68, 46, 22);
+      }
+
+      ctx.fillStyle = '#475569'; ctx.fillRect(x0 - 18, y0 - 32, 20, 64);
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 14;
       ctx.beginPath(); ctx.moveTo(x0, y0 - 7); ctx.quadraticCurveTo(x0 + len * 0.55, y0 - 7, x0 + len, y0 - 7 + bend); ctx.stroke();
-      ctx.strokeStyle = '#94a3b8';
-      ctx.lineWidth = 14;
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 14;
       ctx.beginPath(); ctx.moveTo(x0, y0 + 7); ctx.quadraticCurveTo(x0 + len * 0.55, y0 + 7, x0 + len, y0 + 7 + bend); ctx.stroke();
+
       ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 16px ui-monospace, monospace'; ctx.textAlign = 'center';
-      ctx.fillText(`Brass (α=19×10⁻⁶) + Steel (α=11×10⁻⁶)  ·  ΔT = ${dT}°C`, w / 2, 82);
+      ctx.fillText(`Brass (α=19×10⁻⁶) + Steel (α=11×10⁻⁶) · ΔT = ${Number(this.params.heatDeltaC).toFixed(0)}°C`, w / 2, 72);
       ctx.fillStyle = '#38bdf8'; ctx.font = '13px ui-monospace, monospace';
-      ctx.fillText(dT >= 0 ? 'Brass expands more → strip curves DOWN toward steel' : 'Cooling shrinks brass more → curves UP', w / 2, h - 54);
+      ctx.fillText(dT >= 0 ? 'Brass expands more → strip bends DOWN toward steel' : 'Cooling shrinks brass more → bends UP', w / 2, h - 48);
       this.stage.endFrame();
       return;
     }
 
     if (this.params.mode === 'ring') {
-      const dT = Number(this.params.heatDeltaC) || 0;
-      const ringR = 54;
+      const dT = this.animDelta;
+      const ringR = 56;
       const ballR = Math.max(36, 51 + dT * 0.055);
       const fits = ballR < ringR - 0.5;
-      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 10;
-      ctx.beginPath(); ctx.arc(w / 2, h * 0.5, ringR, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = dT > 80 ? '#fb7185' : '#f59e0b';
-      ctx.beginPath(); ctx.arc(w / 2, h * 0.5, ballR, 0, Math.PI * 2); ctx.fill();
+      const bob = fits ? Math.sin(this.simTime * 2.6) * 28 : Math.sin(this.simTime * 9) * 1.6;
+      const cx = w / 2, cy = h * 0.5;
+
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 11;
+      ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, Math.PI * 2); ctx.stroke();
+      const bg = ctx.createRadialGradient(cx - 14, cy + bob - 14, 6, cx, cy + bob, ballR);
+      bg.addColorStop(0, dT > 80 ? '#fde047' : '#fbbf24');
+      bg.addColorStop(1, dT > 80 ? '#e11d48' : '#b45309');
+      ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.arc(cx, cy + bob, ballR, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = fits ? '#34d399' : '#f43f5e';
-      ctx.font = 'bold 18px ui-monospace, monospace'; ctx.textAlign = 'center';
-      ctx.fillText(fits ? 'PASSES THROUGH RING (Contracted / Room T)' : 'STUCK ON RING! (Thermal Expansion)', w / 2, 88);
+      ctx.font = 'bold 17px ui-monospace, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fits ? 'PASSES THROUGH RING! (Room T / Cooled)' : 'STUCK ON RING! (Thermal Expansion Δr > Gap)', cx, 78);
       this.stage.endFrame();
       return;
     }
 
-    // Frozen Lake Simulator + ρ(T) curve
+    // Frozen Lake with swimming fish, convection currents & live ρ(T) marker
     const tAir = Number(this.params.surfaceTempC);
-    const lx = 36, ly = 64, lw = w * 0.48 - 44, lh = h - 104;
+    const lx = 36, ly = 60, lw = w * 0.46 - 40, lh = h - 102;
     const layers = tAir <= 0
       ? [
-          { lbl: '0°C Ice Crust (Floats)', col: 'rgba(224,242,254,0.85)', txt: '#0f172a' },
+          { lbl: '0°C Ice Crust (Floats)', col: 'rgba(224,242,254,0.88)', txt: '#0f172a' },
           { lbl: '1°C Surface Water', col: 'rgba(125,211,252,0.55)', txt: '#f8fafc' },
           { lbl: '2°C Layer', col: 'rgba(56,189,248,0.55)', txt: '#f8fafc' },
           { lbl: '3°C Layer', col: 'rgba(14,165,233,0.6)', txt: '#f8fafc' },
-          { lbl: '4°C Densest Water (Fish Safe!)', col: 'rgba(30,64,175,0.85)', txt: '#fde047' },
+          { lbl: '4°C Densest Water (Fish Safe!)', col: 'rgba(30,64,175,0.88)', txt: '#fde047' },
         ]
       : [
           { lbl: `${tAir.toFixed(1)}°C Warm Surface`, col: 'rgba(249,115,22,0.45)', txt: '#fff' },
           { lbl: 'Convection Mixing', col: 'rgba(56,189,248,0.45)', txt: '#fff' },
           { lbl: 'Convection Mixing', col: 'rgba(14,165,233,0.52)', txt: '#fff' },
-          { lbl: '4°C Bottom Water', col: 'rgba(30,64,175,0.8)', txt: '#fde047' },
+          { lbl: '4°C Bottom Water', col: 'rgba(30,64,175,0.82)', txt: '#fde047' },
         ];
     const lH = lh / layers.length;
     layers.forEach((lay, i) => {
       ctx.fillStyle = lay.col;
       ctx.fillRect(lx, ly + i * lH, lw, lH);
-      ctx.fillStyle = lay.txt;
-      ctx.font = 'bold 12px ui-monospace, monospace';
-      ctx.textAlign = 'center';
+      ctx.fillStyle = lay.txt; ctx.font = 'bold 11px ui-monospace, monospace'; ctx.textAlign = 'center';
       ctx.fillText(lay.lbl, lx + lw / 2, ly + i * lH + lH / 2 + 4);
     });
+
+    // Swimming fish inside the 4°C bottom layer!
+    const fy = ly + lh - lH * 0.42 + Math.sin(this.simTime * 2.4) * 5;
+    const fx = lx + 40 + ((this.simTime * 42) % Math.max(80, lw - 80));
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.ellipse(fx, fy, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(fx - 10, fy); ctx.lineTo(fx - 19, fy - 6); ctx.lineTo(fx - 19, fy + 6); ctx.closePath(); ctx.fill();
+
+    // Gentle snow flakes when freezing, convection dots when warm
+    for (let i = 0; i < 8; i++) {
+      if (tAir <= 0) {
+        const sx = lx + ((i * 47 + this.simTime * 16) % lw);
+        const sy = 14 + ((i * 19 + this.simTime * 24) % (ly - 14));
+        ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(sx, sy, 2.5, 0, Math.PI * 2); ctx.fill();
+      } else {
+        const ang = this.simTime * 1.6 + i * 0.78;
+        ctx.fillStyle = 'rgba(254,240,138,0.65)';
+        ctx.beginPath(); ctx.arc(lx + lw / 2 + Math.cos(ang) * lw * 0.28, ly + lh * 0.5 + Math.sin(ang) * lh * 0.22, 3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
     ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(lx, ly, lw, lh);
 
-    // Density ρ(T) anomalous curve on right
-    drawLivePlot(ctx, { x: w * 0.5, y: 64, w: w * 0.46, h: h - 104 }, {
-      title: `Water Density ρ(T) — Peak at 4°C`,
+    const tClamped = Math.max(0, Math.min(10, tAir));
+    drawLivePlot(ctx, { x: w * 0.5, y: 60, w: w * 0.46, h: h - 102 }, {
+      title: `Water Density ρ(T) — Peak at 4°C (999.97 kg/m³)`,
       xLabel: 'T (°C)',
       yLabel: 'kg/m³',
       data: this.rhoCurve,
-      xMin: 0, xMax: 10, yMin: 999.5, yMax: 1000.05,
+      marker: { x: tClamped, y: waterDensity(tClamped), color: '#fde047', label: `${tClamped.toFixed(1)}°C` },
+      xMin: 0, xMax: 10, yMin: 999.5, yMax: 1000.06,
       color: '#38bdf8',
       zeroLine: false,
       shadeToZero: false,

@@ -17,6 +17,14 @@ function blackbodyColor(T) {
   return '#93c5fd';
 }
 
+function heatColor(tC) {
+  const u = Math.max(0, Math.min(1, (tC - 20) / 80));
+  const r = Math.round(56 + u * 194);
+  const g = Math.round(130 - u * 45 + Math.sin(u * Math.PI) * 55);
+  const b = Math.round(240 - u * 210);
+  return `rgb(${r},${g},${b})`;
+}
+
 export const class11ThermalPropertiesModule = {
   id: 'class11-thermal-properties',
   title: 'Thermal Conduction & Blackbody Radiation',
@@ -88,7 +96,8 @@ export const class11ThermalPropertiesModule = {
           const alpha = i < 40 ? 0.36 * (k1 / 400) : 0.36 * (k2 / 400);
           next[i] = this.T[i] + Math.max(0.02, alpha) * (this.T[i + 1] - 2 * this.T[i] + this.T[i - 1]);
         }
-        next[0] = 100; next[this.N - 1] = 20;
+        next[0] = 100;
+        next[this.N - 1] = 20;
         this.T = next;
       }
     }
@@ -105,17 +114,48 @@ export const class11ThermalPropertiesModule = {
   _render2D() {
     const ctx = this.stage?.beginFrame('#060911');
     if (!ctx) return;
-    const w = this.stage.width || 900, h = this.stage.height || 540;
+    const w = this.stage.width || 900;
+    const h = this.stage.height || 540;
 
     if (this.params.mode === 'conduction') {
-      const k1 = (ROD_K[this.params.rod1] || ROD_K.copper).k;
-      const k2 = (ROD_K[this.params.rod2] || ROD_K.iron).k;
-      const TjSteady = (k1 * 100 + k2 * 20) / (k1 + k2);
+      const m1 = ROD_K[this.params.rod1] || ROD_K.copper;
+      const m2 = ROD_K[this.params.rod2] || ROD_K.iron;
+      const TjSteady = (m1.k * 100 + m2.k * 20) / (m1.k + m2.k);
+
+      // Animated composite metal rod heatmap strip at top
+      const rx = 56, rw = w - 112, ry = 54, rh = 38;
+      for (let i = 0; i < this.N; i++) {
+        ctx.fillStyle = heatColor(this.T[i]);
+        ctx.fillRect(rx + (i / this.N) * rw, ry, rw / this.N + 1, rh);
+      }
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5; ctx.strokeRect(rx, ry, rw, rh);
+      ctx.strokeStyle = '#fef08a'; ctx.beginPath(); ctx.moveTo(rx + rw / 2, ry - 4); ctx.lineTo(rx + rw / 2, ry + rh + 4); ctx.stroke();
+      // Traveling heat flux dots moving left → right
+      for (let i = 0; i < 6; i++) {
+        const u = ((this.simTime * 0.32 + i / 6) % 1);
+        ctx.fillStyle = 'rgba(254,240,138,0.85)';
+        ctx.beginPath(); ctx.arc(rx + u * rw, ry + rh / 2 + Math.sin(u * 20 + this.simTime * 6) * 4, 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px ui-monospace, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`100°C`, rx - 22, ry + 23);
+      ctx.fillText(`20°C`, rx + rw + 22, ry + 23);
+      ctx.fillText(`${m1.label} (k=${m1.k})`, rx + rw * 0.25, ry - 8);
+      ctx.fillText(`${m2.label} (k=${m2.k})`, rx + rw * 0.75, ry - 8);
+
       const pts = this.T.map((val, i) => ({ x: i, y: val }));
-      drawLivePlot(ctx, { x: 36, y: 66, w: w - 72, h: h - 110 }, {
-        title: `80-Node Heat PDE · Steady Junction T_J = ${TjSteady.toFixed(1)} °C`,
-        xLabel: 'Grid Node i', yLabel: '°C',
-        data: pts, xMin: 0, xMax: 79, yMin: 10, yMax: 105, color: '#f97316',
+      drawLivePlot(ctx, { x: 36, y: 112, w: w - 72, h: h - 150 }, {
+        title: `80-Node Heat PDE · Current T_J = ${this.T[40].toFixed(1)}°C (Steady: ${TjSteady.toFixed(1)}°C)`,
+        xLabel: 'Grid Node i',
+        yLabel: '°C',
+        data: pts,
+        marker: { x: 40, y: this.T[40], color: '#fde047', label: `T_J` },
+        xMin: 0,
+        xMax: 79,
+        yMin: 10,
+        yMax: 105,
+        color: '#f97316',
+        shadeToZero: true,
+        shadeColor: 'rgba(249,115,22,0.16)',
       });
       this.stage.endFrame();
       return;
@@ -124,32 +164,91 @@ export const class11ThermalPropertiesModule = {
     if (this.params.mode === 'cooling') {
       const k = Number(this.params.coolK) || 0.08;
       const pts = [];
-      for (let t = 0; t <= 40; t += 1) pts.push({ x: t, y: 24 + 76 * Math.exp(-k * t) });
-      drawLivePlot(ctx, { x: 36, y: 66, w: w - 72, h: h - 110 }, {
+      for (let t = 0; t <= 40; t += 0.8) pts.push({ x: t, y: 24 + 76 * Math.exp(-k * t) });
+      const tCur = (this.simTime * 3.5) % 40;
+      const tempCur = 24 + 76 * Math.exp(-k * tCur);
+
+      // Animated cooling mug / thermometer on left
+      const mx = w * 0.14, my = h * 0.56;
+      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(mx - 36, my - 46, 72, 92, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = heatColor(tempCur);
+      ctx.beginPath(); ctx.roundRect(mx - 30, my - 34, 60, 74, 5); ctx.fill();
+      // Rising steam curls proportional to (T - 24)
+      const steamAlpha = Math.max(0, (tempCur - 26) / 76);
+      ctx.strokeStyle = `rgba(226,232,240,${steamAlpha * 0.55})`; ctx.lineWidth = 2;
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        for (let s = 0; s <= 12; s++) {
+          const sy = my - 46 - s * 4.5;
+          const sx = mx + i * 16 + Math.sin(this.simTime * 4 + s * 0.6 + i) * 6;
+          if (s === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px ui-monospace, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`${tempCur.toFixed(1)} °C`, mx, my + 66);
+
+      drawLivePlot(ctx, { x: w * 0.28, y: 60, w: w * 0.68, h: h - 106 }, {
         title: `Newton's Cooling Curve (T_env=24°C, k=${k.toFixed(2)} s⁻¹)`,
-        xLabel: 't (s)', yLabel: '°C',
-        data: pts, xMin: 0, xMax: 40, yMin: 20, yMax: 105, color: '#38bdf8',
+        xLabel: 't (s)',
+        yLabel: '°C',
+        data: pts,
+        marker: { x: tCur, y: tempCur, color: '#fde047', label: `${tempCur.toFixed(0)}°C` },
+        xMin: 0,
+        xMax: 40,
+        yMin: 20,
+        yMax: 105,
+        color: '#38bdf8',
       });
       this.stage.endFrame();
       return;
     }
 
+    // Blackbody Planck spectrum with pulsing star corona + Wien λ_max marker
     const T = Number(this.params.tempK) || 5800;
     const pts = [];
     let maxB = 1e-10;
-    for (let nm = 150; nm <= 2200; nm += 25) {
+    for (let nm = 150; nm <= 2200; nm += 22) {
       const B = this._planck(nm, T);
       if (B > maxB) maxB = B;
       pts.push({ x: nm, y: B });
     }
-    const lamMaxNm = (2.898e6 / T);
-    ctx.fillStyle = blackbodyColor(T);
-    ctx.beginPath(); ctx.arc(w - 92, 92, 30, 0, Math.PI * 2); ctx.fill();
-    drawLivePlot(ctx, { x: 36, y: 66, w: w - 190, h: h - 110 }, {
+    const lamMaxNm = 2.898e6 / T;
+    const starCol = blackbodyColor(T);
+    const sx = w - 88, sy = 132;
+    const pulseR = 46 + Math.sin(this.simTime * 3.5) * 6;
+    const sg = ctx.createRadialGradient(sx, sy, 8, sx, sy, pulseR);
+    sg.addColorStop(0, starCol);
+    sg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, pulseR, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = starCol; ctx.beginPath(); ctx.arc(sx, sy, 26, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`${T} K`, sx, sy + 52);
+
+    // Radiated thermal photon ripples
+    for (let i = 0; i < 3; i++) {
+      const u = ((this.simTime * 0.5 + i / 3) % 1);
+      ctx.strokeStyle = starCol;
+      ctx.globalAlpha = (1 - u) * 0.45;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(sx, sy, 26 + u * 34, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    drawLivePlot(ctx, { x: 36, y: 60, w: w - 200, h: h - 106 }, {
       title: `Planck Spectrum B(λ, ${T} K) · Wien λ_max = ${lamMaxNm.toFixed(0)} nm`,
-      xLabel: 'λ (nm)', yLabel: 'rel.',
-      data: pts.map((p) => ({ x: p.x, y: p.y / maxB })), xMin: 150, xMax: 2200, yMin: 0, yMax: 1.08,
-      color: blackbodyColor(T), shadeToZero: true, shadeColor: 'rgba(251,191,36,0.16)',
+      xLabel: 'λ (nm)',
+      yLabel: 'rel.',
+      data: pts.map((p) => ({ x: p.x, y: p.y / maxB })),
+      marker: { x: Math.min(2180, Math.max(160, lamMaxNm)), y: 1.0, color: '#fde047', label: `λ_max` },
+      xMin: 150,
+      xMax: 2200,
+      yMin: 0,
+      yMax: 1.15,
+      color: starCol,
+      shadeToZero: true,
+      shadeColor: 'rgba(251,191,36,0.16)',
     });
     this.stage.endFrame();
   },

@@ -65,9 +65,12 @@ export const class11FluidsExtendedModule = {
 
   reset() {
     this.simTime = 0;
-    this.v = 0; this.y = 0;
+    this.v = 0;
+    this.y = 0;
     this.vHist = [];
-    this.b1 = 38; this.b2 = 72;
+    this.b1 = 38;
+    this.b2 = 72;
+    this.capCol = 0;
     this._render2D();
   },
 
@@ -81,12 +84,24 @@ export const class11FluidsExtendedModule = {
       const m = 7870 * V;
       const next = rk4Step([this.v], this.simTime, cDt, (s) => [((7870 - 1260) * V * 9.81 - 6 * Math.PI * eta * r * s[0]) / m]);
       this.v = next[0];
-      this.y = (this.y + this.v * cDt * 600) % 280;
+      this.y = (this.y + Math.max(25, this.v * 520) * cDt) % 300;
       this.vHist.push({ x: this.simTime, y: this.v });
-      if (this.vHist.length > 200) this.vHist.shift();
-    } else if (this.params.mode === 'bubbles' && this.params.valveOpen && this.b1 > 10) {
-      this.b1 = Math.max(8, this.b1 - cDt * 18);
-      this.b2 = Math.min(108, this.b2 + cDt * 11);
+      if (this.vHist.length > 220) this.vHist.shift();
+    } else if (this.params.mode === 'bubbles') {
+      if (this.params.valveOpen && this.b1 > 10) {
+        const dp = (1 / Math.max(10, this.b1)) - (1 / Math.max(10, this.b2));
+        this.b1 = Math.max(8, this.b1 - cDt * (16 + dp * 600));
+        this.b2 = Math.min(112, this.b2 + cDt * (9 + dp * 350));
+      } else if (!this.params.valveOpen && this.b1 < 38) {
+        this.b1 = 38; this.b2 = 72;
+      }
+    } else if (this.params.mode === 'capillary') {
+      const thRad = ((Number(this.params.contactDeg) || 0) * Math.PI) / 180;
+      const r = (Number(this.params.tubeRadMm) || 0.8) * 1e-3;
+      const isHg = thRad > Math.PI / 2;
+      const hMm = ((2 * (isHg ? 0.48 : 0.073) * Math.cos(thRad)) / ((isHg ? 13600 : 1000) * 9.81 * r)) * 1000;
+      const target = Math.max(-68, Math.min(180, hMm * 4.5));
+      this.capCol += (target - this.capCol) * Math.min(1, cDt * 6);
     }
     this._render2D();
   },
@@ -94,16 +109,52 @@ export const class11FluidsExtendedModule = {
   _render2D() {
     const ctx = this.stage?.beginFrame('#060911');
     if (!ctx) return;
-    const w = this.stage.width || 900, h = this.stage.height || 540;
+    const w = this.stage.width || 900;
+    const h = this.stage.height || 540;
 
     if (this.params.mode === 'bubbles') {
-      const cy = h * 0.54, x1 = w * 0.34, x2 = w * 0.66;
-      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x1, cy); ctx.lineTo(x2, cy); ctx.stroke();
-      ctx.fillStyle = 'rgba(56,189,248,0.28)'; ctx.strokeStyle = '#38bdf8';
-      ctx.beginPath(); ctx.arc(x1, cy, this.b1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(x2, cy, this.b2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      const cy = h * 0.54;
+      const x1 = w * 0.34;
+      const x2 = w * 0.66;
+      const wobble1 = Math.sin(this.simTime * 3.5) * 1.6;
+      const wobble2 = Math.cos(this.simTime * 2.8) * 1.6;
+
+      // Connecting glass pipe + stopcock valve
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(x1, cy - 8, x2 - x1, 16);
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.strokeRect(x1, cy - 8, x2 - x1, 16);
+
+      // Animated airflow dots rushing from smaller bubble → larger bubble
+      if (this.params.valveOpen && this.b1 > 10) {
+        for (let i = 0; i < 6; i++) {
+          const u = ((this.simTime * 1.3 + i / 6) % 1);
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath(); ctx.arc(x1 + u * (x2 - x1), cy, 4, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Iridescent soap bubbles
+      const drawBubble = (bx, rad, label) => {
+        const bg = ctx.createRadialGradient(bx - rad * 0.3, cy - rad * 0.3, rad * 0.1, bx, cy, rad);
+        bg.addColorStop(0, 'rgba(224,242,254,0.38)');
+        bg.addColorStop(0.75, 'rgba(56,189,248,0.18)');
+        bg.addColorStop(1, 'rgba(167,139,250,0.48)');
+        ctx.fillStyle = bg; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(bx, cy, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px ui-monospace, monospace'; ctx.textAlign = 'center';
+        ctx.fillText(label, bx, cy + rad + 22);
+      };
+      drawBubble(x1, this.b1 + wobble1, `r₁=${this.b1.toFixed(0)} · ΔP∝${(400 / this.b1).toFixed(1)}`);
+      drawBubble(x2, this.b2 + wobble2, `r₂=${this.b2.toFixed(0)} · ΔP∝${(400 / this.b2).toFixed(1)}`);
+
+      // Stopcock handle
+      ctx.fillStyle = this.params.valveOpen ? '#34d399' : '#f43f5e';
+      ctx.fillRect(w / 2 - (this.params.valveOpen ? 16 : 6), cy - (this.params.valveOpen ? 6 : 22), this.params.valveOpen ? 32 : 12, this.params.valveOpen ? 12 : 44);
+
       ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 14px ui-monospace, monospace'; ctx.textAlign = 'center';
-      ctx.fillText(this.params.valveOpen ? 'VALVE OPEN: Higher ΔP = 4T/r inside smaller bubble drives air RIGHT!' : 'VALVE CLOSED — Predict which bubble shrinks when opened!', w / 2, 54);
+      ctx.fillText(
+        this.params.valveOpen ? 'VALVE OPEN: Higher ΔP = 4T/r inside smaller bubble pumps air RIGHT!' : 'VALVE CLOSED — Predict which bubble shrinks when opened!',
+        w / 2, 52,
+      );
       this.stage.endFrame();
       return;
     }
@@ -113,27 +164,74 @@ export const class11FluidsExtendedModule = {
       const r = (Number(this.params.tubeRadMm) || 0.8) * 1e-3;
       const isHg = thRad > Math.PI / 2;
       const hMm = ((2 * (isHg ? 0.48 : 0.073) * Math.cos(thRad)) / ((isHg ? 13600 : 1000) * 9.81 * r)) * 1000;
-      const baseY = h * 0.62;
-      ctx.fillStyle = isHg ? 'rgba(203,213,225,0.4)' : 'rgba(56,189,248,0.32)';
-      ctx.fillRect(w * 0.25, baseY, w * 0.5, h * 0.24);
-      const colH = Math.max(-65, Math.min(180, hMm * 4.5));
-      ctx.fillRect(w / 2 - 18, baseY - colH, 36, Math.max(0, colH));
+      const baseY = h * 0.64;
+      const wave = Math.sin(this.simTime * 3) * 1.5;
+
+      // Reservoir fluid
+      ctx.fillStyle = isHg ? 'rgba(203,213,225,0.45)' : 'rgba(56,189,248,0.34)';
+      ctx.fillRect(w * 0.22, baseY, w * 0.56, h * 0.24);
+      const tubeW = 24 + r * 14000;
+      const tx = w / 2 - tubeW / 2;
+      const colTop = baseY - this.capCol + wave;
+
+      // Fluid column inside glass capillary with realistic curved meniscus
+      ctx.fillStyle = isHg ? 'rgba(203,213,225,0.68)' : 'rgba(56,189,248,0.58)';
+      ctx.beginPath();
+      ctx.moveTo(tx + 2, baseY + 60);
+      ctx.lineTo(tx + 2, colTop);
+      ctx.quadraticCurveTo(w / 2, colTop + (isHg ? -10 : 10), tx + tubeW - 2, colTop);
+      ctx.lineTo(tx + tubeW - 2, baseY + 60);
+      ctx.closePath();
+      ctx.fill();
+
+      // Capillary glass walls
       ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
-      ctx.strokeRect(w / 2 - 20, baseY - 200, 40, 260);
+      ctx.beginPath();
+      ctx.moveTo(tx, baseY - 205); ctx.lineTo(tx, baseY + 65);
+      ctx.moveTo(tx + tubeW, baseY - 205); ctx.lineTo(tx + tubeW, baseY + 65);
+      ctx.stroke();
+
+      drawArrow2D(ctx, tx + tubeW + 32, baseY, tx + tubeW + 32, colTop, '#34d399', 2.4, `h=${hMm.toFixed(0)}mm`);
       ctx.fillStyle = '#34d399'; ctx.font = 'bold 15px ui-monospace, monospace'; ctx.textAlign = 'center';
-      ctx.fillText(`Jurin Height h = ${hMm.toFixed(1)} mm (${isHg ? 'Convex Depression' : 'Concave Rise'})`, w / 2, 54);
+      ctx.fillText(`Jurin Height h = ${hMm.toFixed(1)} mm (${isHg ? 'Convex Depression' : 'Concave Rise'} · θ=${Math.round((thRad * 180) / Math.PI)}°)`, w / 2, 50);
       this.stage.endFrame();
       return;
     }
 
+    // Mode A: Stokes viscous column with live drag & gravity arrows + terminal velocity curve
     const vT = this._vTerm();
-    ctx.fillStyle = 'rgba(250,204,21,0.2)'; ctx.fillRect(100, 68, 120, 320);
-    ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(100, 68, 120, 320);
-    ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(160, 88 + this.y, 14, 0, Math.PI * 2); ctx.fill();
-    drawLivePlot(ctx, { x: 270, y: 68, w: w - 310, h: 320 }, {
+    const colX = 84, colW = 136, colY = 58, colH = h - 108;
+    const fg = ctx.createLinearGradient(colX, colY, colX, colY + colH);
+    fg.addColorStop(0, 'rgba(250,204,21,0.18)'); fg.addColorStop(1, 'rgba(217,119,6,0.28)');
+    ctx.fillStyle = fg; ctx.fillRect(colX, colY, colW, colH);
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.strokeRect(colX, colY, colW, colH);
+
+    // Rising subtle viscous streamlines
+    ctx.strokeStyle = 'rgba(254,240,138,0.16)';
+    for (let i = 1; i <= 3; i++) {
+      const lx = colX + (colW * i) / 4;
+      ctx.beginPath(); ctx.moveTo(lx, colY + 10); ctx.lineTo(lx, colY + colH - 10); ctx.stroke();
+    }
+
+    const by = colY + 26 + (this.y / 300) * (colH - 52);
+    const bx = colX + colW / 2;
+    const rad = 10 + (Number(this.params.sphereRadMm) || 4) * 1.4;
+    ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(bx, by, rad, 0, Math.PI * 2); ctx.fill();
+    drawArrow2D(ctx, bx, by + rad, bx, Math.min(colY + colH - 6, by + rad + 42), '#f43f5e', 2.4, 'W−F_b');
+    const dragLen = Math.min(42, (this.v / Math.max(0.01, vT)) * 42);
+    if (dragLen > 4) drawArrow2D(ctx, bx, by - rad, bx, Math.max(colY + 6, by - rad - dragLen), '#38bdf8', 2.4, '6πηrv');
+
+    drawLivePlot(ctx, { x: 256, y: 58, w: w - 292, h: h - 108 }, {
       title: `Velocity v(t) → v_T = ${vT.toFixed(3)} m/s`,
-      xLabel: 't (s)', yLabel: 'm/s',
-      data: this.vHist, xMin: Math.max(0, this.simTime - 4), xMax: Math.max(4, this.simTime), yMin: 0, yMax: Math.max(0.1, vT * 1.2),
+      xLabel: 't (s)',
+      yLabel: 'm/s',
+      data: this.vHist,
+      secondarySeries: [{ data: [{ x: Math.max(0, this.simTime - 4), y: vT }, { x: Math.max(4, this.simTime), y: vT }], color: 'rgba(251,191,36,0.5)', lineWidth: 1.5, dashed: true }],
+      marker: { x: this.simTime, y: this.v, color: '#fde047' },
+      xMin: Math.max(0, this.simTime - 4),
+      xMax: Math.max(4, this.simTime),
+      yMin: 0,
+      yMax: Math.max(0.1, vT * 1.25),
       color: '#34d399',
     });
     this.stage.endFrame();

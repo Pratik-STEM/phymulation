@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ViewportCanvas2D } from '../core/threeHelpers.js';
+import { ViewportCanvas2D, drawArrow2D } from '../core/threeHelpers.js';
 import { drawLivePlot } from '../utils/livePlotter.js';
 
 export const class12RayOpticsModule = {
@@ -51,6 +51,7 @@ export const class12RayOpticsModule = {
 
   init(simRoot, context) {
     this.params = context.params;
+    this.simTime = 0;
     this.stage = new ViewportCanvas2D({ interactive: false });
     this.reset();
   },
@@ -63,23 +64,27 @@ export const class12RayOpticsModule = {
   },
 
   reset() {
+    this.simTime = 0;
     this._render2D();
   },
 
-  step() {
+  step(dt) {
+    this.simTime += Math.min(dt, 0.05);
     this._render2D();
   },
 
   _render2D() {
     const ctx = this.stage?.beginFrame('#060911');
     if (!ctx) return;
-    const w = this.stage.width || 900, h = this.stage.height || 540;
+    const w = this.stage.width || 900;
+    const h = this.stage.height || 540;
 
     if (this.params.mode === 'prism') {
       const A = ((Number(this.params.apexA) || 60) * Math.PI) / 180;
       const n = Number(this.params.nLens) || 1.52;
       const pts = [];
       let dMin = 999;
+      let iAtMin = 48;
       for (let iDeg = 28; iDeg <= 80; iDeg += 1) {
         const i = (iDeg * Math.PI) / 180;
         const r1 = Math.asin(Math.min(1, Math.sin(i) / n));
@@ -89,13 +94,49 @@ export const class12RayOpticsModule = {
         const e = Math.asin(sinE);
         const delDeg = ((i + e - A) * 180) / Math.PI;
         pts.push({ x: iDeg, y: delDeg });
-        if (delDeg < dMin) dMin = delDeg;
+        if (delDeg < dMin) { dMin = delDeg; iAtMin = iDeg; }
       }
-      drawLivePlot(ctx, { x: 40, y: 66, w: w - 80, h: h - 110 }, {
-        title: `Prism δ–i Curve · Minimum Deviation δ_m = ${dMin.toFixed(1)}°`,
-        xLabel: 'i (°)', yLabel: 'δ (°)',
-        data: pts, xMin: 25, xMax: 85, yMin: 25, yMax: 75, color: '#fbbf24',
+      // Animated sweeping incident angle dot tracing the U-curve
+      const activePt = pts.length ? pts[Math.floor((this.simTime * 10) % pts.length)] : { x: iAtMin, y: dMin };
+      drawLivePlot(ctx, { x: w * 0.36, y: 60, w: w * 0.6, h: h - 108 }, {
+        title: `Prism δ–i Curve · Minimum Deviation δ_m = ${dMin.toFixed(1)}° (at i = e ≈ ${iAtMin}°)`,
+        xLabel: 'i (°)',
+        yLabel: 'δ (°)',
+        data: pts,
+        marker: { x: activePt.x, y: activePt.y, color: '#fde047', label: `δ=${activePt.y.toFixed(1)}°` },
+        xMin: 25,
+        xMax: 85,
+        yMin: 25,
+        yMax: 75,
+        color: '#fbbf24',
       });
+
+      // Live rotating prism ray diagram on left
+      const px = w * 0.17;
+      const py = h * 0.56;
+      const s = 92;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.fillStyle = 'rgba(56,189,248,0.14)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(px, py - s * 0.85);
+      ctx.lineTo(px - s * 0.72, py + s * 0.52);
+      ctx.lineTo(px + s * 0.72, py + s * 0.52);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      const iRad = (activePt.x * Math.PI) / 180;
+      const delRad = (activePt.y * Math.PI) / 180;
+      const inX = px - s * 0.32, inY = py - s * 0.08;
+      const outX = px + s * 0.32, outY = py - s * 0.02 + Math.abs(activePt.x - iAtMin) * 0.4;
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(inX - Math.cos(iRad - 0.65) * 90, inY + Math.sin(iRad - 0.65) * 90);
+      ctx.lineTo(inX, inY);
+      ctx.lineTo(outX, outY);
+      ctx.lineTo(outX + Math.cos(delRad - 0.5) * 90, outY + Math.sin(delRad - 0.5) * 90);
+      ctx.stroke();
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px ui-monospace, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`i = ${activePt.x}° · A = ${Math.round(Number(this.params.apexA) || 60)}°`, px, h - 38);
       this.stage.endFrame();
       return;
     }
@@ -103,29 +144,134 @@ export const class12RayOpticsModule = {
     if (this.params.mode === 'telescope') {
       const fo = Number(this.params.foCm) || 90;
       const fe = Number(this.params.feCm) || 5;
-      ctx.fillStyle = '#34d399'; ctx.font = 'bold 20px ui-monospace, monospace'; ctx.textAlign = 'center';
-      ctx.fillText(`Astronomical Telescope  ·  M = f_o / f_e = ${(fo / fe).toFixed(1)}×  ·  Tube L = ${fo + fe} cm`, w / 2, h * 0.48);
+      const M = fo / fe;
+      const cy = h * 0.52;
+      const xObj = w * 0.24;
+      const xEye = w * 0.76;
+      const xFoc = xObj + ((xEye - xObj) * fo) / (fo + fe);
+
+      // Telescope tube outline
+      ctx.fillStyle = 'rgba(30,41,59,0.55)';
+      ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.roundRect(xObj - 10, cy - 82, xEye - xObj + 20, 164, 12); ctx.fill(); ctx.stroke();
+
+      // Principal axis
+      ctx.strokeStyle = 'rgba(148,163,184,0.28)'; ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(40, cy); ctx.lineTo(w - 40, cy); ctx.stroke(); ctx.setLineDash([]);
+
+      // Objective & Eyepiece lenses
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(xObj, cy, 10, 74, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#34d399';
+      ctx.beginPath(); ctx.ellipse(xEye, cy, 7, 44, 0, 0, Math.PI * 2); ctx.stroke();
+
+      // Parallel incoming rays from distant star → intermediate focus F → magnified parallel exit beam
+      const shift = Math.sin(this.simTime * 1.4) * 6;
+      const rays = [
+        [44, cy - 52 + shift, xObj, cy - 52 + shift, xFoc, cy + 12, xEye, cy + 36, w - 44, cy + 36 + Math.min(54, M * 2.2)],
+        [44, cy + shift, xObj, cy + shift, xFoc, cy + 12, xEye, cy + 18, w - 44, cy + 18 + Math.min(54, M * 2.2)],
+        [44, cy + 52 + shift, xObj, cy + 52 + shift, xFoc, cy + 12, xEye, cy, w - 44, cy + Math.min(54, M * 2.2)],
+      ];
+      const pulse = (this.simTime * 0.55) % 1;
+      for (const pts of rays) {
+        ctx.strokeStyle = 'rgba(251,191,36,0.72)'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pts[0], pts[1]);
+        ctx.lineTo(pts[2], pts[3]);
+        ctx.lineTo(pts[4], pts[5]);
+        ctx.lineTo(pts[6], pts[7]);
+        ctx.lineTo(pts[8], pts[9]);
+        ctx.stroke();
+        // Traveling photon dot along ray
+        const seg = Math.floor(pulse * 4);
+        const f = pulse * 4 - seg;
+        const px = pts[seg * 2] + (pts[seg * 2 + 2] - pts[seg * 2]) * f;
+        const py = pts[seg * 2 + 1] + (pts[seg * 2 + 3] - pts[seg * 2 + 1]) * f;
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(px, py, 3.6, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.arc(xFoc, cy + 12, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 11px ui-monospace, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`Objective f_o=${fo}cm`, xObj, cy + 102);
+      ctx.fillStyle = '#34d399';
+      ctx.fillText(`Eyepiece f_e=${fe}cm`, xEye, cy + 102);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText('F_o = F_e', xFoc, cy - 12);
+
+      ctx.fillStyle = '#34d399'; ctx.font = 'bold 17px ui-monospace, monospace';
+      ctx.fillText(`Astronomical Telescope · M = f_o / f_e = ${M.toFixed(1)}× · Tube L = ${fo + fe} cm`, w / 2, 44);
       this.stage.endFrame();
       return;
     }
 
+    // Mode A: Immersed Lens Maker with live photon pulses
     const f = this._focalCm();
     const isDiv = f < 0;
-    const cx = w / 2, cy = h / 2;
-    ctx.fillStyle = 'rgba(56,189,248,0.12)'; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.ellipse(cx, cy, 18, 96, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = isDiv ? '#f43f5e' : '#34d399'; ctx.lineWidth = 2.6;
-    for (const dy of [-40, 0, 40]) {
-      ctx.beginPath(); ctx.moveTo(60, cy + dy); ctx.lineTo(cx, cy + dy);
-      ctx.lineTo(w - 60, isDiv ? cy + dy * 1.9 : cy - dy * 0.7);
-      ctx.stroke();
+    const isFlat = !Number.isFinite(f);
+    const n2 = Number(this.params.nLens) || 1.5;
+    const n1 = Number(this.params.nMedium) || 1.0;
+    const cx = w / 2;
+    const cy = h * 0.52;
+
+    // Surrounding medium tint scaling with n_med
+    ctx.fillStyle = n1 > 1.05 ? `rgba(56,189,248,${Math.min(0.28, (n1 - 1) * 0.36)})` : 'rgba(15,23,42,0.22)';
+    ctx.fillRect(0, 0, w, h);
+
+    // Optical axis
+    ctx.strokeStyle = 'rgba(148,163,184,0.28)'; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(40, cy); ctx.lineTo(w - 40, cy); ctx.stroke(); ctx.setLineDash([]);
+
+    // Convex glass lens
+    const lGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, 110);
+    lGrad.addColorStop(0, 'rgba(125,211,252,0.45)');
+    lGrad.addColorStop(1, 'rgba(56,189,248,0.16)');
+    ctx.fillStyle = lGrad;
+    ctx.strokeStyle = '#7dd3fc';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.ellipse(cx, cy, 22, 118, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Animated rays + traveling light pulses
+    const fPx = isFlat ? 5000 : Math.max(95, Math.min(340, Math.abs(f) * 6.5));
+    const endX = w - 60;
+    const rayCol = isFlat ? '#94a3b8' : isDiv ? '#f43f5e' : '#34d399';
+    const pulse = (this.simTime * 0.65) % 1;
+    for (const dy of [-80, -40, 0, 40, 80]) {
+      const slope = isFlat ? 0 : isDiv ? dy / fPx : -dy / fPx;
+      const endY = cy + dy + slope * (endX - cx);
+      ctx.strokeStyle = rayCol; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(60, cy + dy); ctx.lineTo(cx, cy + dy); ctx.lineTo(endX, endY); ctx.stroke();
+
+      // Virtual backward extension if diverging
+      if (isDiv && dy !== 0) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(244,63,94,0.45)';
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(cx, cy + dy); ctx.lineTo(cx - fPx, cy); ctx.stroke();
+        ctx.restore();
+      }
+      // Traveling photon dot
+      const px = pulse < 0.45 ? 60 + (pulse / 0.45) * (cx - 60) : cx + ((pulse - 0.45) / 0.55) * (endX - cx);
+      const py = pulse < 0.45 ? cy + dy : cy + dy + slope * (px - cx);
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.fillStyle = isDiv ? '#f43f5e' : '#34d399';
-    ctx.font = 'bold 16px ui-monospace, monospace'; ctx.textAlign = 'center';
+
+    if (!isFlat) {
+      const fx = isDiv ? cx - fPx : cx + fPx;
+      ctx.fillStyle = rayCol;
+      ctx.beginPath(); ctx.arc(fx, cy, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = 'bold 11px ui-monospace, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(isDiv ? 'F (Virtual)' : 'F (Real)', fx, cy + 18);
+    }
+
+    ctx.fillStyle = rayCol;
+    ctx.font = 'bold 16px ui-monospace, monospace';
+    ctx.textAlign = 'center';
     ctx.fillText(
-      `f = ${Number.isFinite(f) ? f.toFixed(1) + ' cm' : '∞'}  (${isDiv ? 'DIVERGING — n_med > n_lens!' : 'CONVERGING'})`,
-      cx, 48,
+      `n_lens = ${n2.toFixed(2)} in n_med = ${n1.toFixed(2)} · f = ${Number.isFinite(f) ? f.toFixed(1) + ' cm' : '∞ (Invisible!)'} · ${isFlat ? 'NO BENDING' : isDiv ? 'DIVERGING!' : 'CONVERGING'}`,
+      cx, 44,
     );
     this.stage.endFrame();
   },

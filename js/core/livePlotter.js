@@ -20,6 +20,8 @@ export function drawLivePlot(ctx, rect, opts = {}) {
     showSlope = false,
     slopeColor = '#fbbf24',
     zeroLine = true,
+    secondarySeries = [],
+    marker = null,
   } = { ...rect, ...opts };
 
   const padL = 38;
@@ -81,6 +83,25 @@ export function drawLivePlot(ctx, rect, opts = {}) {
   ctx.rect(px, py, pw, ph);
   ctx.clip();
 
+  if (Array.isArray(secondarySeries)) {
+    for (const sec of secondarySeries) {
+      if (!sec?.data || sec.data.length < 2) continue;
+      ctx.save();
+      ctx.strokeStyle = sec.color || '#38bdf8';
+      ctx.lineWidth = sec.lineWidth || 1.8;
+      if (sec.dashed) ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      sec.data.forEach((pt, idx) => {
+        const cx = sx(pt.x);
+        const cy = sy(pt.y);
+        if (idx === 0) ctx.moveTo(cx, cy);
+        else ctx.lineTo(cx, cy);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   if (data.length >= 2) {
     if (shadeToZero) {
       const zy = sy(Math.max(yMin, Math.min(yMax, 0)));
@@ -104,12 +125,14 @@ export function drawLivePlot(ctx, rect, opts = {}) {
     });
     ctx.stroke();
 
-    // Latest point dot + tangent slope line
+    // Latest point dot + tangent slope line (only when no explicit tracer marker is passed)
     const last = data[data.length - 1];
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(sx(last.x), sy(last.y), 3.2, 0, Math.PI * 2);
-    ctx.fill();
+    if (!marker) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(sx(last.x), sy(last.y), 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     if (showSlope && data.length >= 4) {
       const prev = data[data.length - 4];
@@ -127,6 +150,24 @@ export function drawLivePlot(ctx, rect, opts = {}) {
         ctx.setLineDash([]);
       }
     }
+  }
+
+  if (marker && Number.isFinite(marker.x) && Number.isFinite(marker.y)) {
+    const mx = sx(marker.x);
+    const my = sy(marker.y);
+    const mCol = marker.color || '#fbbf24';
+    ctx.fillStyle = mCol;
+    ctx.globalAlpha = 0.25;
+    ctx.beginPath();
+    ctx.arc(mx, my, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.arc(mx, my, 4.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
   }
 
   ctx.restore();

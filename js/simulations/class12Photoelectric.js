@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { ViewportCanvas2D } from '../core/threeHelpers.js';
 import { drawLivePlot } from '../utils/livePlotter.js';
 import { wavelengthToRgb } from '../utils/intensityShader.js';
@@ -67,10 +66,12 @@ export const class12PhotoelectricModule = {
   },
 
   reset() {
+    this.simTime = 0;
     this._render2D();
   },
 
-  step() {
+  step(dt) {
+    this.simTime += Math.min(dt, 0.04);
     this._render2D();
   },
 
@@ -80,22 +81,54 @@ export const class12PhotoelectricModule = {
     const w = this.stage.width || 900, h = this.stage.height || 540;
     const st = this._calc();
     const [r, g, b] = wavelengthToRgb(Math.max(380, Math.min(750, st.lam)));
+    const photCol = `rgb(${r},${g},${b})`;
+
+    // Top: Live Lenard–Einstein Quartz Tube with Photon Rain & Ejected Electrons!
+    const catX = 115, anX = w - 115, ty = 120;
+    ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(catX - 26, ty - 48, anX - catX + 52, 96, 26); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.fillRect(catX - 8, ty - 34, 14, 68);
+    ctx.fillStyle = '#94a3b8'; ctx.fillRect(anX - 6, ty - 34, 12, 68);
+
+    // Incoming photons scaled by intensity
+    const nPhot = Math.max(2, Math.round((Number(this.params.intensityPct) || 75) / 16));
+    for (let i = 0; i < nPhot; i++) {
+      const u = (this.simTime * 0.9 + i / nPhot) % 1;
+      const px = catX + 95 - u * 95;
+      const py = ty - 68 + u * (54 + (i % 3) * 14);
+      ctx.fillStyle = photCol;
+      ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Ejected photoelectrons flying across chamber when E >= phi0!
+    if (st.emitted) {
+      const spd = 0.55 + st.Kmax * 0.25;
+      for (let i = 0; i < nPhot; i++) {
+        const u = (this.simTime * spd + i / nPhot) % 1;
+        const ex = catX + 10 + u * (anX - catX - 22);
+        const ey = ty - 18 + (i % 3) * 18 + Math.sin(u * 6 + i) * 4;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.arc(ex, ey, 4, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
     ctx.fillStyle = st.emitted ? '#34d399' : '#f43f5e';
-    ctx.font = 'bold 16px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.font = 'bold 14.5px ui-monospace, monospace'; ctx.textAlign = 'center';
     ctx.fillText(
       st.emitted
         ? `EMITTING! Photon ${st.E.toFixed(2)} eV ≥ φ₀ (${st.met.phi} eV) → K_max = ${st.Kmax.toFixed(2)} eV`
         : `ZERO EMISSION! Photon ${st.E.toFixed(2)} eV < φ₀ (${st.met.phi} eV) even at ${this.params.intensityPct}% intensity`,
-      w / 2, 48,
+      w / 2, 38,
     );
 
     const pts = [];
     for (let l = 150; l <= 750; l += 20) pts.push({ x: 1240 / l, y: Math.max(0, 1240 / l - st.met.phi) });
-    drawLivePlot(ctx, { x: 40, y: 74, w: w - 80, h: h - 120 }, {
-      title: `K_max vs Photon Energy hν  (Slope = h · de Broglie λ_e = ${st.lamDbA.toFixed(2)} Å)`,
+    drawLivePlot(ctx, { x: 40, y: 186, w: w - 80, h: h - 220 }, {
+      title: `K_max vs Photon Energy hν  (de Broglie λ_e = ${st.lamDbA.toFixed(2)} Å)`,
       xLabel: 'hν (eV)', yLabel: 'eV',
       data: pts.sort((a, b) => a.x - b.x), xMin: 1.5, xMax: 8.5, yMin: 0, yMax: 6.5,
-      color: `rgb(${r},${g},${b})`,
+      color: photCol,
+      marker: { x: st.E, y: st.Kmax, color: st.emitted ? '#34d399' : '#f43f5e' },
     });
     this.stage.endFrame();
   },

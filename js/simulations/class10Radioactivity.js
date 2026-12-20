@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ViewportCanvas2D, drawArrow2D } from '../core/threeHelpers.js';
+import { ViewportCanvas2D } from '../core/threeHelpers.js';
 import { drawLivePlot } from '../core/livePlotter.js';
 
 export const class10RadioactivityModule = {
@@ -114,36 +114,58 @@ export const class10RadioactivityModule = {
   },
 
   _renderDeflection(ctx, w, h) {
-    const cy = h * 0.5;
+    const cy = h * 0.52;
     const barX = w * 0.56;
     const bar = this.params.barrier;
     if (bar !== 'none') {
       ctx.fillStyle = bar === 'paper' ? '#e2e8f0' : bar === 'aluminum' ? '#94a3b8' : '#334155';
       ctx.fillRect(barX, 88, bar === 'lead' ? 42 : bar === 'aluminum' ? 18 : 6, h - 176);
       ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px ui-monospace, monospace'; ctx.textAlign = 'center';
-      ctx.fillText(bar.toUpperCase(), barX + 10, 74);
+      ctx.fillText(bar.toUpperCase(), barX + 12, 74);
     }
 
-    // Emitter
-    ctx.fillStyle = '#fbbf24'; ctx.fillRect(50, cy - 28, 34, 56);
-    // α, β, γ beams
+    // Emitter box
+    ctx.fillStyle = '#fbbf24'; ctx.fillRect(46, cy - 30, 38, 60);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText('SRC', 65, cy + 4);
+
     const stopAlpha = bar !== 'none';
     const stopBeta = bar === 'aluminum' || bar === 'lead';
+    const aEndX = stopAlpha ? barX : w - 40;
+    const bEndX = stopBeta ? barX : w - 40;
 
-    // α curves gently up (+2e heavy)
-    ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(84, cy); ctx.quadraticCurveTo(w * 0.35, cy - 22, stopAlpha ? barX : w - 40, stopAlpha ? cy - 32 : cy - 58); ctx.stroke();
-    // β curves sharply down (−e light)
-    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
-    ctx.beginPath(); ctx.moveTo(84, cy); ctx.quadraticCurveTo(w * 0.35, cy + 56, stopBeta ? barX : w - 40, stopBeta ? cy + 80 : cy + 128); ctx.stroke();
-    // γ straight through
-    ctx.strokeStyle = '#34d399'; ctx.lineWidth = bar === 'lead' ? 1.4 : 2.5;
-    ctx.setLineDash([6, 4]);
-    ctx.beginPath(); ctx.moveTo(84, cy); ctx.lineTo(w - 40, cy); ctx.stroke();
-    ctx.setLineDash([]);
+    // Guide paths
+    const evalQuad = (x0, y0, cx, cy2, x1, y1, u) => ({
+      x: (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * cx + u * u * x1,
+      y: (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * cy2 + u * u * y1,
+    });
+    ctx.strokeStyle = 'rgba(244,63,94,0.35)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(84, cy); ctx.quadraticCurveTo(w * 0.35, cy - 22, aEndX, stopAlpha ? cy - 34 : cy - 58); ctx.stroke();
+    ctx.strokeStyle = 'rgba(56,189,248,0.35)'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(84, cy); ctx.quadraticCurveTo(w * 0.35, cy + 56, bEndX, stopBeta ? cy + 82 : cy + 128); ctx.stroke();
+    ctx.strokeStyle = bar === 'lead' ? 'rgba(52,211,153,0.28)' : 'rgba(52,211,153,0.5)'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(84, cy); ctx.lineTo(w - 40, cy); ctx.stroke(); ctx.setLineDash([]);
+
+    // Animated flying α, β, γ particles!
+    for (let i = 0; i < 6; i++) {
+      const ua = ((this.simTime * 0.55 + i / 6) % 1);
+      const pa = evalQuad(84, cy, w * 0.35, cy - 22, aEndX, stopAlpha ? cy - 34 : cy - 58, ua);
+      ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(pa.x, pa.y, 6, 0, Math.PI * 2); ctx.fill();
+
+      const ub = ((this.simTime * 0.85 + i / 6) % 1);
+      const pb = evalQuad(84, cy, w * 0.35, cy + 56, bEndX, stopBeta ? cy + 82 : cy + 128, ub);
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(pb.x, pb.y, 3.8, 0, Math.PI * 2); ctx.fill();
+
+      const ug = ((this.simTime * 1.25 + i / 6) % 1);
+      const gx = 84 + ug * (w - 124);
+      if (bar !== 'lead' || gx < barX + 20 || i % 3 === 0) {
+        ctx.fillStyle = '#34d399';
+        ctx.beginPath(); ctx.arc(gx, cy + Math.sin(ug * 28) * 4, 3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
 
     ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px ui-monospace, monospace'; ctx.textAlign = 'left';
-    ctx.fillText('α (+2e, heavy) stops at Paper · β (−e, light) stops at Aluminum · γ (neutral) penetrates until Lead', 28, 36);
+    ctx.fillText('α (+2e, heavy) stops at Paper · β (−e, light) stops at Aluminum · γ penetrates until Lead', 28, 36);
   },
 
   _renderHalfLife(ctx, w, h) {
@@ -167,22 +189,50 @@ export const class10RadioactivityModule = {
   _renderReaction(ctx, w, h) {
     const cx = w / 2, cy = h / 2;
     const isFission = this.params.rxnType === 'fission';
-    const phase = (this.simTime * 0.65) % 1;
-    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 17px ui-monospace, monospace'; ctx.textAlign = 'center';
+    const phase = (this.simTime * 0.52) % 1;
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 16px ui-monospace, monospace'; ctx.textAlign = 'center';
     ctx.fillText(
       isFission
         ? '²³⁵U + ¹n → ¹⁴¹Ba + ⁹²Kr + 3¹n + Energy (~200 MeV)'
         : '²H (Deuterium) + ³H (Tritium) → ⁴He + ¹n + Energy (17.6 MeV)',
-      cx, 74,
+      cx, 66,
     );
     if (isFission) {
-      const sep = phase * 140;
-      ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(cx - sep, cy, 34, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(cx + sep, cy, 28, 0, Math.PI * 2); ctx.fill();
-    } else {
-      const d = (1 - phase) * 140;
-      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(cx - d, cy, 24, 0, Math.PI * 2); ctx.fill();
+      if (phase < 0.35) {
+        const nx = cx - 220 + (phase / 0.35) * 190;
+        ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(nx, cy, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(cx, cy, 40, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px ui-monospace, monospace'; ctx.fillText('U-235', cx, cy + 4);
+      } else {
+        const f = (phase - 0.35) / 0.65;
+        const flashA = Math.max(0, 1 - f * 3);
+        if (flashA > 0.05) {
+          ctx.fillStyle = `rgba(253,224,71,${flashA * 0.55})`;
+          ctx.beginPath(); ctx.arc(cx, cy, 30 + f * 160, 0, Math.PI * 2); ctx.fill();
+        }
+        const sep = f * 165;
+        ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(cx - sep, cy - f * 24, 32, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(cx + sep, cy + f * 24, 26, 0, Math.PI * 2); ctx.fill();
+        // 3 escaping neutrons!
+        for (const [dx, dy] of [[1.1, -0.7], [1.2, 0.2], [0.9, 0.9]]) {
+          ctx.fillStyle = '#e0f2fe';
+          ctx.beginPath(); ctx.arc(cx + dx * f * 170, cy + dy * f * 130, 6, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    } else if (phase < 0.5) {
+      const d = (1 - phase / 0.5) * 145;
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(cx - d, cy, 22, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(cx + d, cy, 24, 0, Math.PI * 2); ctx.fill();
+    } else {
+      const f = (phase - 0.5) / 0.5;
+      const flashA = Math.max(0, 1 - f * 2.5);
+      if (flashA > 0.05) {
+        ctx.fillStyle = `rgba(253,224,71,${flashA * 0.6})`;
+        ctx.beginPath(); ctx.arc(cx, cy, 24 + f * 150, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#a78bfa'; ctx.beginPath(); ctx.arc(cx - f * 80, cy, 28, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px ui-monospace, monospace'; ctx.fillText('He-4', cx - f * 80, cy + 4);
+      ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(cx + f * 190, cy - f * 40, 7, 0, Math.PI * 2); ctx.fill();
     }
   },
 

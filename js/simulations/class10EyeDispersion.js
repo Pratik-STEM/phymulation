@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ViewportCanvas2D, drawArrow2D } from '../core/threeHelpers.js';
+import { ViewportCanvas2D } from '../core/threeHelpers.js';
 
 const SPECTRUM = [
   { name: 'Red', nm: 680, color: '#ef4444' },
@@ -111,69 +111,78 @@ export const class10EyeDispersionModule = {
   },
 
   _renderEye(ctx, w, h) {
-    const cx = w * 0.56, cy = h * 0.52, R = 108;
+    const cx = w * 0.56, cy = h * 0.52, R = Math.min(112, h * 0.24);
     const cond = this.params.defect || 'normal';
     const fixed = Boolean(this.params.spectaclesOn);
     const P = this._prescriptionD();
+    const rxScale = cond === 'myopia' ? 1.12 : cond === 'hyper' ? 0.92 : 1;
 
-    // Eyeball cross-section
     ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.ellipse(cx, cy, R * (cond === 'myopia' ? 1.12 : cond === 'hyper' ? 0.92 : 1), R, 0, 0, Math.PI * 2); ctx.stroke();
-    // Retina highlight
-    const retinaX = cx + R * (cond === 'myopia' ? 1.12 : cond === 'hyper' ? 0.92 : 1) - 4;
+    ctx.beginPath(); ctx.ellipse(cx, cy, R * rxScale, R, 0, 0, Math.PI * 2); ctx.stroke();
+    const retinaX = cx + R * rxScale - 4;
     ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.arc(cx, cy, R - 4, -0.5, 0.5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx + (rxScale - 1) * R * 0.5, cy, R - 4, -0.5, 0.5); ctx.stroke();
 
-    // Ciliary Lens + Cataract haze
     const lensX = cx - R * 0.65;
-    ctx.fillStyle = `rgba(56,189,248,${0.45 + Number(this.params.cataractOpacity) * 0.5})`;
+    ctx.fillStyle = `rgba(56,189,248,${0.42 + Number(this.params.cataractOpacity) * 0.5})`;
     ctx.beginPath(); ctx.ellipse(lensX, cy, 14, 38, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Corrective spectacle lens
     if (fixed && P !== 0) {
       ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.ellipse(lensX - 58, cy, P < 0 ? 5 : 10, 44, 0, 0, Math.PI * 2); ctx.stroke();
     }
 
-    // Parallel light rays converging
     const focusX = fixed || cond === 'normal' || cond === 'cataract'
       ? retinaX
       : cond === 'myopia'
         ? retinaX - 42
         : retinaX + 46;
-    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
-    for (const dy of [-26, 0, 26]) {
-      ctx.beginPath();
-      ctx.moveTo(40, cy + dy);
-      ctx.lineTo(lensX, cy + dy);
-      ctx.lineTo(focusX, cy);
-      ctx.stroke();
+    const pulse = (this.simTime * 0.65) % 1;
+    for (const dy of [-28, 0, 28]) {
+      ctx.strokeStyle = 'rgba(253,224,71,0.72)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(40, cy + dy); ctx.lineTo(lensX, cy + dy); ctx.lineTo(focusX, cy); ctx.stroke();
+      const px = pulse < 0.5 ? 40 + (pulse / 0.5) * (lensX - 40) : lensX + ((pulse - 0.5) / 0.5) * (focusX - lensX);
+      const py = pulse < 0.5 ? cy + dy : cy + dy * (1 - (pulse - 0.5) / 0.5);
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2); ctx.fill();
     }
 
+    // Focus dot indicator on retina
+    const sharp = Math.abs(focusX - retinaX) < 4;
+    ctx.fillStyle = sharp ? '#34d399' : '#f43f5e';
+    ctx.beginPath(); ctx.arc(focusX, cy, sharp ? 5 : 9, 0, Math.PI * 2); ctx.fill();
+
     ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 14px ui-monospace, monospace'; ctx.textAlign = 'center';
-    ctx.fillText(`Condition: ${cond.toUpperCase()}  ·  Prescription Power P = ${P >= 0 ? '+' : ''}${P.toFixed(2)} D  (${fixed ? 'CORRECTED' : 'Uncorrected'})`, w / 2, 42);
+    ctx.fillText(`Condition: ${cond.toUpperCase()} · P = ${P >= 0 ? '+' : ''}${P.toFixed(2)} D (${fixed ? 'SHARP FOCUS!' : 'BLURRED'})`, w / 2, 42);
   },
 
   _renderDispersion(ctx, w, h) {
-    const cx = w * 0.46, cy = h * 0.54;
+    const cx = w * 0.45, cy = h * 0.54;
     const A = Number(this.params.apexDeg) || 60;
     const hw = 78 + (A - 30) * 1.1;
     ctx.fillStyle = 'rgba(56,189,248,0.16)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4;
     ctx.beginPath(); ctx.moveTo(cx - hw, cy + 84); ctx.lineTo(cx + hw, cy + 84); ctx.lineTo(cx, cy - 94); ctx.closePath(); ctx.fill(); ctx.stroke();
 
-    // Incoming white beam
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(50, cy + 16); ctx.lineTo(cx - hw * 0.42, cy + 10); ctx.stroke();
+    const wp = (this.simTime * 0.85) % 1;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(50 + wp * (cx - hw * 0.42 - 50), cy + 16 - wp * 6, 5, 0, Math.PI * 2); ctx.fill();
 
-    SPECTRUM.forEach((band, i) => {
+    const u = (this.simTime * 0.72) % 1;
+    SPECTRUM.forEach((band) => {
       const nLam = 1.48 + (0.045 * 400 * 400) / (band.nm * band.nm);
       const devY = 14 + (nLam - 1.495) * 1850;
+      const x1 = cx - hw * 0.42, y1 = cy + 10;
+      const x2 = cx + hw * 0.36, y2 = cy + 10 + devY * 0.25;
+      const x3 = this.params.newtonRecombine ? cx + 220 : w - 40;
+      const y3 = this.params.newtonRecombine ? cy + 28 : cy + 10 + devY * 1.55;
       ctx.strokeStyle = band.color; ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(cx - hw * 0.42, cy + 10);
-      ctx.lineTo(cx + hw * 0.36, cy + 10 + devY * 0.25);
-      ctx.lineTo(this.params.newtonRecombine ? cx + 220 : w - 40, this.params.newtonRecombine ? cy + 28 : cy + 10 + devY * 1.55);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.stroke();
+      const px = u < 0.35 ? x1 + (u / 0.35) * (x2 - x1) : x2 + ((u - 0.35) / 0.65) * (x3 - x2);
+      const py = u < 0.35 ? y1 + (u / 0.35) * (y2 - y1) : y2 + ((u - 0.35) / 0.65) * (y3 - y2);
+      ctx.fillStyle = band.color;
+      ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2); ctx.fill();
     });
 
     ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 14px ui-monospace, monospace'; ctx.textAlign = 'center';
@@ -192,6 +201,21 @@ export const class10EyeDispersionModule = {
       grd.addColorStop(0, '#0f172a'); grd.addColorStop(0.6, '#0284c7'); grd.addColorStop(1, '#7dd3fc');
     }
     ctx.fillStyle = grd; ctx.fillRect(28, 56, w - 56, h - 94);
+
+    // Animated scattered photon waves demonstrating λ⁻⁴ Rayleigh vs white Mie
+    for (let i = 0; i < 12; i++) {
+      const u = ((this.simTime * 0.45 + i / 12) % 1);
+      const sx = 80 + u * (w - 180);
+      const sy = h * 0.36 + Math.sin(i * 1.9 + this.simTime * 3) * 34;
+      ctx.fillStyle = isMie ? '#ffffff' : (i % 3 === 0 ? '#ef4444' : '#38bdf8');
+      ctx.beginPath(); ctx.arc(sx, sy, isMie ? 5 : (i % 3 === 0 ? 4 : 3), 0, Math.PI * 2); ctx.fill();
+      if (!isMie && i % 3 !== 0 && sx > w * 0.35) {
+        const ang = (i * 2.1 + this.simTime * 2);
+        ctx.strokeStyle = 'rgba(186,230,253,0.75)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + Math.cos(ang) * 28, sy + Math.sin(ang) * 28); ctx.stroke();
+      }
+    }
+
     ctx.fillStyle = '#fff'; ctx.font = 'bold 14px ui-monospace, monospace'; ctx.textAlign = 'center';
     ctx.fillText(
       this.params.sunsetReddening

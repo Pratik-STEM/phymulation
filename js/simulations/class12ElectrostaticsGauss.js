@@ -45,43 +45,61 @@ export const class12ElectrostaticsGaussModule = {
     { name: 'Dipole Torque Oscillation', values: { mode: 'dipole', dipoleAngleDeg: 75 } },
     { name: 'Near Unstable 170° Peak', values: { mode: 'dipole', dipoleAngleDeg: 170 } },
   ],
-  cameraDefaults: { iso: { pos: [6, 5, 8], target: [0, 1.2, 0] } },
+  cameraDefaults: { iso: { pos: [6, 5, 8], target: [0, 1.4, 0] } },
 
   init(simRoot, context) {
     this.params = context.params;
+    this.simTime = 0;
     simRoot.add(createStudioGrid(14, 14));
     simRoot.add(new THREE.AmbientLight(0xffffff, 0.55));
-    const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(6, 10, 8); simRoot.add(key);
+    const key = new THREE.DirectionalLight(0xffffff, 1.2); key.position.set(6, 10, 8); simRoot.add(key);
 
     this.shell = new THREE.Mesh(
       new THREE.SphereGeometry(2.2, 24, 18),
-      new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.22, wireframe: true }),
+      new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.24, wireframe: true }),
     );
     this.shell.position.y = 1.6;
     simRoot.add(this.shell);
 
     this.chargeMesh = new THREE.Mesh(
       new THREE.SphereGeometry(0.32, 20, 20),
-      new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x7f1d1d }),
+      new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x7f1d1d, emissiveIntensity: 0.6 }),
     );
     this.chargeMesh.position.y = 1.6;
     simRoot.add(this.chargeMesh);
+
+    // 14 radiating 3D E-field arrows piercing the Gaussian surface!
+    this.fluxDirs = [
+      [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1],
+      [0.7, 0.7, 0], [-0.7, 0.7, 0], [0.7, -0.7, 0], [-0.7, -0.7, 0],
+      [0.58, 0.58, 0.58], [-0.58, 0.58, 0.58], [0.58, 0.58, -0.58], [-0.58, 0.58, -0.58],
+    ];
+    this.fluxArrows = this.fluxDirs.map(() => {
+      const a = new VectorArrow3D(0x38bdf8, { shaftRadius: 0.032, headRadius: 0.095 });
+      simRoot.add(a.group);
+      return a;
+    });
 
     this.dipoleGroup = new THREE.Group();
     this.dipoleGroup.position.set(0, 1.6, 0);
     const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.4, 12), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
     bar.rotation.z = Math.PI / 2;
-    const qp = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 16), new THREE.MeshStandardMaterial({ color: 0xf43f5e })); qp.position.x = 1.2;
-    const qn = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 16), new THREE.MeshStandardMaterial({ color: 0x38bdf8 })); qn.position.x = -1.2;
+    const qp = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x7f1d1d })); qp.position.x = 1.2;
+    const qn = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0c4a6e })); qn.position.x = -1.2;
     this.dipoleGroup.add(bar, qp, qn);
     simRoot.add(this.dipoleGroup);
 
-    this.eArrow = new VectorArrow3D(0x34d399, { shaftRadius: 0.045, headRadius: 0.13 });
-    simRoot.add(this.eArrow.group);
+    this.eArrows = [-0.8, 0.8, 2.2].map((yy) => {
+      const a = new VectorArrow3D(0x34d399, { shaftRadius: 0.04, headRadius: 0.12 });
+      a.setVector(new THREE.Vector3(-2.8, yy + 0.8, 0), new THREE.Vector3(5.6, 0, 0));
+      simRoot.add(a.group);
+      return a;
+    });
     this.reset();
   },
 
   reset() {
+    this.simTime = 0;
     this.theta = ((Number(this.params.dipoleAngleDeg) || 65) * Math.PI) / 180;
     this.omega = 0;
     this._sync3D();
@@ -89,8 +107,9 @@ export const class12ElectrostaticsGaussModule = {
 
   step(dt) {
     const cDt = Math.min(dt, 0.05);
+    this.simTime += cDt;
     if (this.params.mode === 'dipole') {
-      const alpha = -4.5 * Math.sin(this.theta) - 0.12 * this.omega;
+      const alpha = -4.5 * Math.sin(this.theta) - 0.1 * this.omega;
       this.omega += alpha * cDt;
       this.theta += this.omega * cDt;
     }
@@ -102,9 +121,8 @@ export const class12ElectrostaticsGaussModule = {
     const R = Number(this.params.shellRadius) || 2.2;
     const q = Number(this.params.qEnc) || 0;
     if (off >= R) return 0;
-    // Also exercise sumFluxPatches for numerical consistency check
     const patchSum = sumFluxPatches([{ Ex: 1, Ey: 0, Ez: 0, nx: 1, ny: 0, nz: 0, area: 1 }]);
-    return patchSum >= 0 ? q * 112.94 : 0; // kN·m²/C equivalent for μC / ε₀
+    return patchSum >= 0 ? q * 112.94 : 0;
   },
 
   _sync3D() {
@@ -112,11 +130,33 @@ export const class12ElectrostaticsGaussModule = {
     this.shell.visible = isGauss;
     this.chargeMesh.visible = isGauss;
     this.dipoleGroup.visible = !isGauss;
+    this.eArrows.forEach((a) => { a.group.visible = !isGauss; });
+
     const R = Number(this.params.shellRadius) || 2.2;
+    const q = Number(this.params.qEnc) || 0;
+    const qx = Number(this.params.chargeOffset) || 0;
     this.shell.scale.set(R / 2.2, R / 2.2, R / 2.2);
-    this.chargeMesh.position.set(Number(this.params.chargeOffset) || 0, 1.6, 0);
+    this.shell.rotation.y = this.simTime * 0.18;
+    this.chargeMesh.position.set(qx, 1.6, 0);
+    this.chargeMesh.material.color.setHex(q >= 0 ? 0xf43f5e : 0x38bdf8);
+
+    const pulse = 1 + Math.sin(this.simTime * 3.2) * 0.08;
+    this.fluxArrows.forEach((a, i) => {
+      a.group.visible = isGauss && Math.abs(q) > 0.1;
+      if (!isGauss) return;
+      const d = this.fluxDirs[i];
+      const px = d[0] * R;
+      const py = 1.6 + d[1] * R;
+      const pz = d[2] * R;
+      const rx = px - qx, ry = py - 1.6, rz = pz;
+      const dist = Math.max(0.55, Math.hypot(rx, ry, rz));
+      const mag = Math.min(2.1, (Math.abs(q) * 0.55) / (dist * dist)) * pulse * (q >= 0 ? 1 : -1);
+      a.setVector(
+        new THREE.Vector3(px, py, pz),
+        new THREE.Vector3((rx / dist) * mag, (ry / dist) * mag, (rz / dist) * mag),
+      );
+    });
     this.dipoleGroup.rotation.z = this.theta;
-    this.eArrow.setVector(new THREE.Vector3(-2.6, 1.6, 0), new THREE.Vector3(isGauss ? 0.01 : 2.2, 0, 0));
   },
 
   getTelemetry() {

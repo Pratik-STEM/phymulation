@@ -214,29 +214,61 @@ export const class10DcCircuitsModule = {
       pts.push({ x: V, y: I });
     }
     const maxI = Math.max(1, pts[pts.length - 1].y * 1.15);
-    drawLivePlot(ctx, { x: 40, y: 66, w: w - 80, h: h - 110 }, {
+    const vProbe = (this.simTime * 2.2) % 12;
+    const iProbe = isNonOhmic ? (vProbe / Math.max(0.05, R)) / (1 + 0.08 * vProbe) : vProbe / Math.max(0.05, R);
+
+    // Animated wire cylinder preview scaling with L and radius + glowing current drift dots
+    const wx = w * 0.5;
+    const wireLenPx = Math.min(340, 80 + (Number(this.params.wireLenM) || 2) * 44);
+    const wireHPx = Math.max(8, (Number(this.params.wireRadMm) || 0.5) * 18);
+    ctx.fillStyle = (WIRE_MATERIALS[this.params.wireMat] || WIRE_MATERIALS.nichrome).color;
+    ctx.beginPath(); ctx.roundRect(wx - wireLenPx / 2, 68 - wireHPx / 2, wireLenPx, wireHPx, wireHPx / 2); ctx.fill();
+    for (let i = 0; i < 8; i++) {
+      const u = ((i / 8 + this.simTime * (0.2 + iProbe * 0.08)) % 1);
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.arc(wx - wireLenPx / 2 + u * wireLenPx, 68, 3, 0, Math.PI * 2); ctx.fill();
+    }
+    drawLivePlot(ctx, { x: 40, y: 120, w: w - 80, h: h - 160 }, {
       title: `V–I Curve (${this.params.wireMat.toUpperCase()} · R = ${R.toFixed(2)} Ω · ${isNonOhmic ? 'Non-Ohmic Curved' : 'Ohmic Linear'})`,
       xLabel: 'Voltage V (V)',
       yLabel: 'I (A)',
       data: pts,
+      marker: { x: vProbe, y: iProbe, color: '#fde047', label: `${iProbe.toFixed(2)}A` },
       xMin: 0, xMax: 12, yMin: 0, yMax: maxI,
       color: isNonOhmic ? '#fbbf24' : '#34d399',
+      shadeToZero: true,
+      shadeColor: isNonOhmic ? 'rgba(251,191,36,0.14)' : 'rgba(52,211,153,0.14)',
     });
   },
 
   _renderHome(ctx, w, h) {
     const hs = this._homeStats();
-    ctx.fillStyle = hs.tripped ? '#f43f5e' : '#34d399';
+    const limit = Number(this.params.mcbRating) || 15;
+    const loadFrac = Math.min(1.25, hs.I / Math.max(1, limit));
+    const pulse = 0.65 + Math.sin(this.simTime * 8) * 0.35;
+    ctx.fillStyle = hs.tripped ? `rgba(244,63,94,${pulse})` : '#34d399';
     ctx.font = 'bold 18px ui-monospace, monospace'; ctx.textAlign = 'center';
     ctx.fillText(
       hs.tripped
-        ? `MCB TRIPPED! (${hs.I.toFixed(1)} A > ${this.params.mcbRating} A Limit)`
-        : `Supply OK: ${hs.totalW} W  ·  I = ${hs.I.toFixed(2)} A  ·  Est. ${hs.monthKwh.toFixed(0)} kWh/month`,
-      w / 2, 64,
+        ? `MCB TRIPPED! (${hs.I.toFixed(1)} A > ${limit} A Limit)`
+        : `Supply OK: ${hs.totalW} W · I = ${hs.I.toFixed(2)} A · Est. ${hs.monthKwh.toFixed(0)} kWh/month`,
+      w / 2, 58,
     );
-    // 3-pin plug color code legend (ICSE Ring Main)
+
+    // Live animated load meter bar vs MCB trip threshold
+    const bx = w / 2 - 210, bw = 420;
+    ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.beginPath(); ctx.roundRect(bx, 88, bw, 28, 8); ctx.fill();
+    ctx.fillStyle = hs.tripped ? '#f43f5e' : loadFrac > 0.78 ? '#fbbf24' : '#34d399';
+    ctx.beginPath(); ctx.roundRect(bx + 2, 90, Math.min(bw - 4, Math.max(8, (bw - 4) * (loadFrac / 1.25))), 24, 6); ctx.fill();
+    const tripX = bx + (1 / 1.25) * bw;
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(tripX, 82); ctx.lineTo(tripX, 122); ctx.stroke();
+    ctx.fillStyle = '#fde047'; ctx.font = 'bold 10px ui-monospace, monospace';
+    ctx.fillText(`${limit}A TRIP`, tripX, 136);
+
+    // 3-pin plug color code legend (ICSE Ring Main) with live AC pulse dots
     const lx = w / 2 - 210, ly = h * 0.42;
-    ctx.fillStyle = 'rgba(15,23,42,0.8)'; ctx.fillRect(lx, ly, 420, 148);
+    ctx.fillStyle = 'rgba(15,23,42,0.8)'; ctx.beginPath(); ctx.roundRect(lx, ly, 420, 148, 10); ctx.fill();
     for (const [i, lbl, col] of [
       [0, 'LIVE (Brown / Red) — 220 V AC', '#d97706'],
       [1, 'NEUTRAL (Blue / Black) — Return Path', '#38bdf8'],
@@ -245,6 +277,10 @@ export const class10DcCircuitsModule = {
       ctx.fillStyle = col; ctx.fillRect(lx + 24, ly + 26 + i * 38, 22, 16);
       ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px ui-monospace, monospace'; ctx.textAlign = 'left';
       ctx.fillText(lbl, lx + 60, ly + 39 + i * 38);
+      if (i === 0 && !hs.tripped) {
+        const px = lx + 350 + Math.sin(this.simTime * 10) * 30;
+        ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(px, ly + 34, 4, 0, Math.PI * 2); ctx.fill();
+      }
     }
   },
 

@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { ViewportCanvas2D } from '../core/threeHelpers.js';
 import { drawLivePlot } from '../utils/livePlotter.js';
 
@@ -29,9 +28,10 @@ export const jeeTransientCircuitsModule = {
       label: 'Archetype',
       type: 'select',
       default: 'rlc',
+      onChangeReset: true,
       options: [
         { value: 'rlc', label: 'Damped RLC Energy Oscillator' },
-        { value: 'cube', label: 'Resistor Cube Symmetry (5/6, 3/4, 7/12)' },
+        { value: 'cube', label: '3D Rotating Resistor Cube (5/6, 3/4, 7/12)' },
       ],
     },
     { key: 'damping', label: 'Circuit Resistance R', type: 'range', default: 0.4, min: 0.0, max: 3.0, step: 0.1, unit: 'Ω', group: 'rlc' },
@@ -57,7 +57,7 @@ export const jeeTransientCircuitsModule = {
   },
 
   step(dt) {
-    this.simTime += Math.min(dt, 0.05);
+    this.simTime += Math.min(dt, 0.04);
     this._render2D();
   },
 
@@ -68,26 +68,72 @@ export const jeeTransientCircuitsModule = {
 
     if (this.params.mode === 'cube') {
       const R = Number(this.params.edgeOhm) || 12;
-      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 20px ui-monospace, monospace'; ctx.textAlign = 'center';
-      ctx.fillText(`Uniform ${R} Ω Resistor Cube Symmetry`, w / 2, h * 0.34);
-      ctx.fillStyle = '#34d399';
-      ctx.fillText(`Body Diagonal = 5R/6 = ${((5 / 6) * R).toFixed(2)} Ω`, w / 2, h * 0.48);
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillText(`Face Diagonal = 3R/4 = ${((3 / 4) * R).toFixed(2)} Ω`, w / 2, h * 0.59);
-      ctx.fillStyle = '#fbbf24';
-      ctx.fillText(`Single Edge = 7R/12 = ${((7 / 12) * R).toFixed(2)} Ω`, w / 2, h * 0.70);
+      const cx = w * 0.34, cy = h * 0.54, s = Math.min(95, h * 0.22);
+      const ay = this.simTime * 0.55, ax = 0.48;
+      const verts = [];
+      for (const z of [-1, 1]) for (const y of [-1, 1]) for (const x of [-1, 1]) {
+        const x1 = x * Math.cos(ay) - z * Math.sin(ay);
+        const z1 = x * Math.sin(ay) + z * Math.cos(ay);
+        const y2 = y * Math.cos(ax) - z1 * Math.sin(ax);
+        const z2 = y * Math.sin(ax) + z1 * Math.cos(ax);
+        const sc = s * (3.2 / (4.2 - z2 * 0.6));
+        verts.push({ x: cx + x1 * sc, y: cy + y2 * sc, z: z2 });
+      }
+      const edges = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+      edges.forEach(([a, b], idx) => {
+        ctx.strokeStyle = (a === 0 || b === 7) ? '#34d399' : '#38bdf8';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(verts[a].x, verts[a].y); ctx.lineTo(verts[b].x, verts[b].y); ctx.stroke();
+        // Flowing current dot along each resistor edge
+        const u = (this.simTime * 0.8 + idx * 0.13) % 1;
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.arc(verts[a].x + (verts[b].x - verts[a].x) * u, verts[a].y + (verts[b].y - verts[a].y) * u, 2.8, 0, Math.PI * 2); ctx.fill();
+      });
+      verts.forEach((v, i) => {
+        const col = i === 0 || i === 7 ? '#34d399' : (i === 1 || i === 2 || i === 4) ? '#fbbf24' : '#38bdf8';
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(v.x, v.y, i === 0 || i === 7 ? 7 : 5, 0, Math.PI * 2); ctx.fill();
+      });
+
+      const rx = w * 0.72;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 17px ui-monospace, monospace'; ctx.fillText(`Uniform ${R} Ω Resistor Cube`, rx, cy - 80);
+      ctx.fillStyle = '#34d399'; ctx.font = 'bold 16px ui-monospace, monospace'; ctx.fillText(`Body Diag = 5R/6 = ${((5 / 6) * R).toFixed(2)} Ω`, rx, cy - 30);
+      ctx.fillStyle = '#38bdf8'; ctx.fillText(`Face Diag = 3R/4 = ${((3 / 4) * R).toFixed(2)} Ω`, rx, cy + 12);
+      ctx.fillStyle = '#fbbf24'; ctx.fillText(`Single Edge = 7R/12 = ${((7 / 12) * R).toFixed(2)} Ω`, rx, cy + 54);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11.5px ui-monospace, monospace'; ctx.fillText('Equipotential nodes share identical color', rx, cy + 92);
       this.stage.endFrame();
       return;
     }
 
-    const r = Number(this.params.damping) || 0.4;
+    // Animated Damped RLC Energy Oscillator + Live U_E / U_B / E_heat Bars
+    const r = Number(this.params.damping) || 0;
+    const tCur = this.simTime % 12;
+    const qCur = Math.exp(-r * tCur * 0.4) * Math.cos(3.2 * tCur);
+    const iCur = -Math.exp(-r * tCur * 0.4) * Math.sin(3.2 * tCur);
+    const uE = qCur * qCur;
+    const uB = iCur * iCur;
+    const heat = Math.max(0, 1 - Math.min(1, uE + uB));
+
     const pts = [];
-    for (let t = 0; t <= 12; t += 0.1) pts.push({ x: t, y: Math.exp(-r * t * 0.5) * Math.cos(3.2 * t) });
-    drawLivePlot(ctx, { x: 40, y: 66, w: w - 80, h: h - 110 }, {
-      title: `RLC Charge q(t)  ·  R = ${r.toFixed(1)} Ω`,
+    for (let t = 0; t <= 12; t += 0.08) pts.push({ x: t, y: Math.exp(-r * t * 0.4) * Math.cos(3.2 * t) });
+    drawLivePlot(ctx, { x: 40, y: 66, w: w - 80, h: h - 185 }, {
+      title: `Damped RLC Charge q(t)  ·  R = ${r.toFixed(1)} Ω`,
       xLabel: 't (s)', yLabel: 'q/q₀',
       data: pts, xMin: 0, xMax: 12, yMin: -1.15, yMax: 1.15, color: '#38bdf8',
+      marker: { x: tCur, y: qCur, color: '#fbbf24' },
     });
+
+    // Live sloshing Energy Bars below plot
+    const barY = h - 92, bw = (w - 140) / 3;
+    const drawBar = (x, label, frac, col) => {
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(x, barY, bw, 20);
+      ctx.fillStyle = col; ctx.fillRect(x, barY, bw * Math.max(0, Math.min(1, frac)), 20);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11.5px ui-monospace, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`${label}: ${(frac * 100).toFixed(0)}%`, x + bw / 2, barY + 38);
+    };
+    drawBar(40, 'Capacitor U_E', uE, '#38bdf8');
+    drawBar(70 + bw, 'Inductor U_B', uB, '#34d399');
+    drawBar(100 + bw * 2, 'Heat Lost', heat, '#f43f5e');
     this.stage.endFrame();
   },
 

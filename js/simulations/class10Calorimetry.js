@@ -83,13 +83,12 @@ export const class10CalorimetryModule = {
     const mw = 0.25;
     const cw = 4186;
     const Tw = Number(this.params.waterTempC) || 22;
-    const Ccal = 0.08 * 385; // 80 g copper calorimeter
+    const Ccal = 0.08 * 385;
     const Teq = (m1 * met.c * T1 + (mw * cw + Ccal) * Tw) / (m1 * met.c + mw * cw + Ccal);
     return { met, Teq: this.params.airLoss ? Teq - 1.4 : Teq, T1, Tw };
   },
 
   _tempFromQ(Qkj) {
-    // 1 kg ice from -20 C to 120 C: 42 kJ sensible + 334 kJ latent + 418.6 kJ sensible + 2260 kJ latent + 40 kJ steam
     if (Qkj <= 42) return { T: -20 + (Qkj / 42) * 20, phase: 'Solid Ice' };
     if (Qkj <= 376) return { T: 0, phase: 'Melting Plateau (mL_f)' };
     if (Qkj <= 794.6) return { T: ((Qkj - 376) / 418.6) * 100, phase: 'Liquid Water' };
@@ -130,11 +129,32 @@ export const class10CalorimetryModule = {
     if (this.params.mode === 'heating') {
       const qNow = Number(this.params.heatAddedKj) || 0;
       const st = this._tempFromQ(qNow);
-      drawLivePlot(ctx, { x: 40, y: 66, w: w - 80, h: h - 110 }, {
-        title: `Heating Curve (1 kg H₂O) · Q=${qNow} kJ → T=${st.T.toFixed(1)}°C (${st.phase})`,
+      // Animated flask + burner on left matching current phase!
+      const fx = w * 0.14, fy = h * 0.56;
+      ctx.fillStyle = st.T <= 0 ? 'rgba(224,242,254,0.6)' : st.T >= 100 ? 'rgba(148,163,184,0.28)' : 'rgba(56,189,248,0.45)';
+      ctx.beginPath(); ctx.roundRect(fx - 38, fy - 42, 76, 84, 8); ctx.fill();
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.stroke();
+      // Bubbles when boiling / steam curls when hot
+      if (st.T >= 95) {
+        for (let i = 0; i < 6; i++) {
+          const by = fy + 32 - ((this.simTime * 55 + i * 18) % 68);
+          ctx.fillStyle = 'rgba(224,242,254,0.65)';
+          ctx.beginPath(); ctx.arc(fx - 20 + i * 8, by, 3, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      // Bunsen flame
+      const flH = 18 + Math.sin(this.simTime * 12) * 5;
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.ellipse(fx, fy + 62, 12, flH, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px ui-monospace, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`${st.T.toFixed(0)}°C`, fx, fy - 52);
+
+      drawLivePlot(ctx, { x: w * 0.26, y: 60, w: w * 0.7, h: h - 108 }, {
+        title: `Heating Curve (1 kg H₂O) · Q=${qNow} kJ → ${st.T.toFixed(1)}°C (${st.phase})`,
         xLabel: 'Q (kJ)',
         yLabel: '°C',
         data: this.heatingCurve,
+        marker: { x: qNow, y: st.T, color: '#fde047', label: `${st.T.toFixed(0)}°C` },
         xMin: 0, xMax: 3100, yMin: -25, yMax: 125,
         color: '#f97316',
       });
@@ -143,20 +163,45 @@ export const class10CalorimetryModule = {
     }
 
     const eq = this._calcEq();
-    // Insulated calorimeter visual
-    const cx = w * 0.3, cy = h * 0.56;
+    const cx = w * 0.28, cy = h * 0.56;
+    const dropFrac = Math.min(1, this.simTime * 1.4);
+    const cubeY = cy - 90 + dropFrac * 106;
+
+    // Calorimeter vessel + animated thermal convection ripples
     ctx.fillStyle = 'rgba(56,189,248,0.28)'; ctx.fillRect(cx - 88, cy - 42, 176, 130);
+    const rippleAmp = Math.max(0.5, (this.curT1 - this.curTw) * 0.08);
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i <= 18; i++) {
+      const rx = cx - 88 + (i / 18) * 176;
+      const ry = cy - 42 + Math.sin(i * 0.9 + this.simTime * 5) * rippleAmp;
+      if (i === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+    }
+    ctx.stroke();
+
+    // Heat shimmer dots leaving hot metal cube into water
+    if (this.curT1 - this.curTw > 2) {
+      for (let i = 0; i < 6; i++) {
+        const u = ((this.simTime * 0.9 + i / 6) % 1);
+        const ang = i * 1.05 + this.simTime;
+        ctx.fillStyle = 'rgba(251,146,60,0.75)';
+        ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * (24 + u * 44), cubeY + 24 - u * 44, 3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
     ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4; ctx.strokeRect(cx - 94, cy - 64, 188, 158);
-    ctx.fillStyle = eq.met.color; ctx.fillRect(cx - 32, cy + 16, 64, 64);
+    ctx.fillStyle = eq.met.color; ctx.fillRect(cx - 32, cubeY, 64, 64);
     ctx.fillStyle = '#fff'; ctx.font = 'bold 11px ui-monospace, monospace'; ctx.textAlign = 'center';
-    ctx.fillText(`${this.curT1.toFixed(1)}°C`, cx, cy + 52);
+    ctx.fillText(`${this.curT1.toFixed(1)}°C`, cx, cubeY + 36);
     ctx.fillStyle = '#38bdf8'; ctx.fillText(`Water ${this.curTw.toFixed(1)}°C`, cx, cy - 16);
 
-    drawLivePlot(ctx, { x: w * 0.52, y: 68, w: w * 0.44, h: h - 120 }, {
+    drawLivePlot(ctx, { x: w * 0.5, y: 64, w: w * 0.46, h: h - 116 }, {
       title: `Converging to T_eq = ${eq.Teq.toFixed(2)} °C`,
       xLabel: 't (s)',
       yLabel: '°C',
       data: this.tHist,
+      secondarySeries: [{ data: [{ x: Math.max(0, this.simTime - 10), y: eq.Teq }, { x: Math.max(10, this.simTime), y: eq.Teq }], color: 'rgba(251,191,36,0.5)', lineWidth: 1.4, dashed: true }],
+      marker: { x: this.simTime, y: this.curTw, color: '#fde047' },
       xMin: Math.max(0, this.simTime - 10), xMax: Math.max(10, this.simTime), yMin: 10, yMax: 60,
       color: '#34d399',
     });

@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { ViewportCanvas2D } from '../core/threeHelpers.js';
 import { drawLivePlot } from '../utils/livePlotter.js';
 import { wavelengthToRgb, ydseIntensity } from '../utils/intensityShader.js';
@@ -30,6 +29,7 @@ export const class12WaveOpticsModule = {
       label: 'Lab Mode',
       type: 'select',
       default: 'ydse',
+      onChangeReset: true,
       options: [
         { value: 'ydse', label: 'Mode B — YDSE + Single-Slit Envelope' },
         { value: 'malus', label: 'Mode C — 3-Polarizer Malus Law (0°/θ/90°)' },
@@ -56,10 +56,12 @@ export const class12WaveOpticsModule = {
   },
 
   reset() {
+    this.simTime = 0;
     this._render2D();
   },
 
-  step() {
+  step(dt) {
+    this.simTime += Math.min(dt, 0.04);
     this._render2D();
   },
 
@@ -69,26 +71,81 @@ export const class12WaveOpticsModule = {
     const w = this.stage.width || 900, h = this.stage.height || 540;
 
     if (this.params.mode === 'malus') {
-      const th = ((Number(this.params.midAngleDeg) || 0) * Math.PI) / 180;
+      const thDeg = Number(this.params.midAngleDeg) || 0;
+      const th = (thDeg * Math.PI) / 180;
       const trans = Math.pow(Math.cos(th), 2) * Math.pow(Math.sin(th), 2) * 100;
+      const beamY = h * 0.56;
+      const x1 = w * 0.24, x2 = w * 0.5, x3 = w * 0.76, xEnd = w * 0.90;
+
+      // Travelling polarized EM wave segments (amplitude & angle transform across each polarizer!)
+      const drawWave = (xa, xb, amp, angleRad, col) => {
+        if (amp < 0.01) return;
+        ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.beginPath();
+        for (let px = xa; px <= xb; px += 3) {
+          const v = Math.sin((px - this.simTime * 110) * 0.085) * 48 * amp;
+          const ox = px + v * Math.sin(angleRad) * 0.35;
+          const oy = beamY - v * Math.cos(angleRad);
+          if (px === xa) ctx.moveTo(ox, oy); else ctx.lineTo(ox, oy);
+        }
+        ctx.stroke();
+      };
+      drawWave(w * 0.08, x1, 0.85, 0, '#fbbf24');
+      drawWave(x1, x2, 0.7, 0, '#38bdf8');
+      drawWave(x2, x3, Math.cos(th) * 0.7, th, '#a78bfa');
+      drawWave(x3, xEnd, Math.cos(th) * Math.sin(th) * 0.9, Math.PI / 2, '#34d399');
+
+      // 3 polarizer plates
+      [[x1, '0°', '#38bdf8'], [x2, `${thDeg}°`, '#a78bfa'], [x3, '90°', '#34d399']].forEach(([px, lbl, col]) => {
+        ctx.fillStyle = 'rgba(15,23,42,0.8)'; ctx.strokeStyle = col; ctx.lineWidth = 3;
+        ctx.fillRect(px - 8, beamY - 82, 16, 164); ctx.strokeRect(px - 8, beamY - 82, 16, 164);
+        ctx.fillStyle = col; ctx.font = 'bold 12px ui-monospace, monospace'; ctx.textAlign = 'center';
+        ctx.fillText(lbl, px, beamY - 94);
+      });
+
+      // Output glow spot
+      ctx.fillStyle = `rgba(52,211,153,${Math.min(1, trans / 25)})`;
+      ctx.beginPath(); ctx.arc(xEnd + 16, beamY, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+
       ctx.fillStyle = trans > 1 ? '#34d399' : '#f43f5e';
-      ctx.font = 'bold 20px ui-monospace, monospace'; ctx.textAlign = 'center';
-      ctx.fillText(`0° → ${this.params.midAngleDeg}° → 90°  ·  Transmitted = ${trans.toFixed(1)}% of I₁`, w / 2, h * 0.45);
-      ctx.fillStyle = `rgba(56, 189, 248, ${Math.min(1, trans / 25)})`;
-      ctx.beginPath(); ctx.arc(w / 2, h * 0.65, 42, 0, Math.PI * 2); ctx.fill();
+      ctx.font = 'bold 17px ui-monospace, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`0° → ${thDeg}° → 90°  ·  Transmitted = ${trans.toFixed(1)}% of I₁`, w / 2, 46);
       this.stage.endFrame();
       return;
     }
 
+    // Animated YDSE: Live coherent wave arcs + glowing fringe screen + Fraunhofer plot!
     const lam = Number(this.params.lambdaNm) || 532;
     const [r, g, b] = wavelengthToRgb(lam);
     const col = `rgb(${r},${g},${b})`;
+    const slitX = 95, screenY = 60, stripH = 128;
+    const s1y = screenY + (this.params.doubleSlit ? 36 : stripH / 2);
+    const s2y = screenY + stripH - 36;
+
+    // Expanding coherent wave arcs
+    ctx.save(); ctx.beginPath(); ctx.rect(24, screenY, w - 48, stripH); ctx.clip();
+    for (let k = 0; k < 7; k++) {
+      const rad = ((this.simTime * 72 + k * 34) % 240);
+      ctx.strokeStyle = `rgba(${r},${g},${b},${Math.max(0, 0.45 - rad / 540)})`; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(slitX, s1y, rad, -0.75, 0.75); ctx.stroke();
+      if (this.params.doubleSlit) { ctx.beginPath(); ctx.arc(slitX, s2y, rad, -0.75, 0.75); ctx.stroke(); }
+    }
+    ctx.restore();
+
+    // Real glowing horizontal diffraction/interference screen strip
+    const scX = 40, scW = w - 80, scY = 198, scH = 26;
     const pts = [];
     for (let i = -100; i <= 100; i++) {
       const sinT = (i / 100) * 0.08;
-      pts.push({ x: sinT * 100, y: ydseIntensity(sinT, lam, Number(this.params.slitWidthUm), Number(this.params.slitSepUm), Boolean(this.params.doubleSlit)) });
+      const I = ydseIntensity(sinT, lam, Number(this.params.slitWidthUm), Number(this.params.slitSepUm), Boolean(this.params.doubleSlit));
+      pts.push({ x: sinT * 100, y: I });
+      const px = scX + ((i + 100) / 200) * scW;
+      ctx.fillStyle = `rgba(${r},${g},${b},${Math.min(1, I * 1.15)})`;
+      ctx.fillRect(px, scY, Math.ceil(scW / 199) + 1, scH);
     }
-    drawLivePlot(ctx, { x: 36, y: 66, w: w - 72, h: h - 110 }, {
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.strokeRect(scX, scY, scW, scH);
+
+    drawLivePlot(ctx, { x: 36, y: 238, w: w - 72, h: h - 270 }, {
       title: `${this.params.doubleSlit ? 'YDSE + Envelope' : 'Single-Slit'} · λ=${lam}nm · d/a=${(this.params.slitSepUm / this.params.slitWidthUm).toFixed(1)}`,
       xLabel: 'sin θ (%)', yLabel: 'I/I₀',
       data: pts, xMin: -8, xMax: 8, yMin: 0, yMax: 1.08,

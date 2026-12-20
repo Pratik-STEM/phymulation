@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { ViewportCanvas2D } from '../core/threeHelpers.js';
 import { drawLivePlot } from '../utils/livePlotter.js';
 
@@ -29,6 +28,7 @@ export const jeeModernPhysicsAdvancedModule = {
       label: 'Archetype',
       type: 'select',
       default: 'xray',
+      onChangeReset: true,
       options: [
         { value: 'xray', label: 'Coolidge X-Ray Spectrum [Adv Only]' },
         { value: 'chain', label: 'Sequential Decay A→B→C [Adv Only]' },
@@ -60,10 +60,12 @@ export const jeeModernPhysicsAdvancedModule = {
   },
 
   reset() {
+    this.simTime = 0;
     this._render2D();
   },
 
-  step() {
+  step(dt) {
+    this.simTime += Math.min(dt, 0.04);
     this._render2D();
   },
 
@@ -74,33 +76,80 @@ export const jeeModernPhysicsAdvancedModule = {
 
     if (this.params.mode === 'chain') {
       const l1 = Number(this.params.lam1) || 0.25, l2 = Number(this.params.lam2) || 0.6;
-      const pts = [];
+      const tCur = this.simTime % 12;
+      const calcNB = (t) => Math.abs(l1 - l2) < 0.01 ? 100 * l1 * t * Math.exp(-l1 * t) : 100 * (l1 / (l2 - l1)) * (Math.exp(-l1 * t) - Math.exp(-l2 * t));
+      const ptsA = [], ptsB = [], ptsC = [];
       for (let t = 0; t <= 12; t += 0.2) {
-        const NB = Math.abs(l1 - l2) < 0.01 ? 100 * l1 * t * Math.exp(-l1 * t) : 100 * (l1 / (l2 - l1)) * (Math.exp(-l1 * t) - Math.exp(-l2 * t));
-        pts.push({ x: t, y: Math.max(0, NB) });
+        const NA = 100 * Math.exp(-l1 * t);
+        const NB = Math.max(0, calcNB(t));
+        ptsA.push({ x: t, y: NA });
+        ptsB.push({ x: t, y: NB });
+        ptsC.push({ x: t, y: Math.max(0, 100 - NA - NB) });
       }
-      drawLivePlot(ctx, { x: 40, y: 66, w: w - 80, h: h - 110 }, {
-        title: `Bateman Daughter N_B(t) · Exact Peak t_max = ${this._tMax().toFixed(2)} s`,
-        xLabel: 't (s)', yLabel: 'N_B',
-        data: pts, xMin: 0, xMax: 12, yMin: 0, yMax: 85, color: '#34d399',
+      const nANow = 100 * Math.exp(-l1 * tCur), nBNow = Math.max(0, calcNB(tCur));
+      const nCNow = Math.max(0, 100 - nANow - nBNow);
+
+      // Top live 100-nucleus population strip
+      const cols = 25, ox = (w - cols * 16) / 2, oy = 56;
+      for (let i = 0; i < 100; i++) {
+        const col = i % cols, row = Math.floor(i / cols);
+        const state = i < nANow ? '#38bdf8' : i < nANow + nBNow ? '#34d399' : '#fbbf24';
+        ctx.fillStyle = state;
+        ctx.beginPath(); ctx.arc(ox + col * 16 + 8, oy + row * 16 + 8, 5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px ui-monospace, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`Parent A: ${nANow.toFixed(0)} (blue)  →  Daughter B: ${nBNow.toFixed(0)} (green)  →  Stable C: ${nCNow.toFixed(0)} (gold)`, w / 2, 138);
+
+      drawLivePlot(ctx, { x: 40, y: 158, w: w - 80, h: h - 190 }, {
+        title: `Bateman Decay Chain A → B → C  ·  Daughter Peak t_max = ${this._tMax().toFixed(2)} s`,
+        xLabel: 't (s)', yLabel: 'Nuclei',
+        data: ptsB, xMin: 0, xMax: 12, yMin: 0, yMax: 105, color: '#34d399',
+        secondarySeries: [{ data: ptsA, color: '#38bdf8', dashed: true }, { data: ptsC, color: '#fbbf24', dashed: true }],
+        marker: { x: tCur, y: nBNow, color: '#34d399' },
       });
       this.stage.endFrame();
       return;
     }
 
+    // Top: Live Coolidge X-Ray Tube animation!
     const V = (Number(this.params.tubeKv) || 40) * 1000;
     const lamMin = 12400 / V;
+    const tubeY = 104, catX = 110, tgtX = w - 160;
+    ctx.strokeStyle = 'rgba(148,163,184,0.4)'; ctx.lineWidth = 2.5;
+    ctx.strokeRect(catX - 30, tubeY - 40, tgtX - catX + 68, 80);
+    // Hot tungsten filament
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(catX, tubeY - 14); ctx.lineTo(catX + 8, tubeY - 4); ctx.lineTo(catX, tubeY + 6); ctx.lineTo(catX + 8, tubeY + 14); ctx.stroke();
+    // Slanted metal target
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(tgtX - 18, tubeY + 26); ctx.lineTo(tgtX + 20, tubeY - 26); ctx.stroke();
+    // Accelerating electrons -> X-ray photons scattering downward!
+    const eSpeed = 0.65 + (V / 80000) * 1.4;
+    for (let i = 0; i < 8; i++) {
+      const u = (this.simTime * eSpeed + i / 8) % 1;
+      const ex = catX + 12 + u * (tgtX - catX - 16);
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(ex, tubeY, 3.6, 0, Math.PI * 2); ctx.fill();
+      if (u > 0.85) {
+        const pu = (u - 0.85) / 0.15;
+        ctx.fillStyle = V >= 35000 ? '#f43f5e' : '#34d399';
+        ctx.beginPath(); ctx.arc(tgtX - pu * 30, tubeY + pu * 62, 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`Coolidge Tube (${this.params.tubeKv} kV) · e⁻ beam → Bremsstrahlung + ${V >= 35000 ? 'K_α / K_β spikes!' : 'Continuous only'}`, w / 2, 46);
+
     const pts = [];
     for (let l = 0.05; l <= 2.2; l += 0.025) {
       let I = l < lamMin ? 0 : (1 / (l * l)) * (1 - lamMin / l) * 0.45;
-      if (V >= 35000 && Math.abs(l - 0.71) < 0.03) I += 1.9; // K_alpha spike
-      if (V >= 35000 && Math.abs(l - 0.63) < 0.025) I += 0.9; // K_beta spike
+      if (V >= 35000 && Math.abs(l - 0.71) < 0.03) I += 1.9;
+      if (V >= 35000 && Math.abs(l - 0.63) < 0.025) I += 0.9;
       pts.push({ x: l, y: I });
     }
-    drawLivePlot(ctx, { x: 40, y: 66, w: w - 80, h: h - 110 }, {
-      title: `Coolidge X-Ray Spectrum (${this.params.tubeKv} kV) · λ_min = ${lamMin.toFixed(3)} Å`,
+    drawLivePlot(ctx, { x: 40, y: 174, w: w - 80, h: h - 208 }, {
+      title: `X-Ray Spectrum · Cutoff λ_min = 12400/V = ${lamMin.toFixed(3)} Å`,
       xLabel: 'Wavelength λ (Å)', yLabel: 'I (rel.)',
       data: pts, xMin: 0, xMax: 2.2, yMin: 0, yMax: 2.8, color: '#38bdf8',
+      shadeToZero: true, shadeColor: 'rgba(56,189,248,0.18)',
+      marker: { x: lamMin, y: 0.04, color: '#f43f5e' },
     });
     this.stage.endFrame();
   },

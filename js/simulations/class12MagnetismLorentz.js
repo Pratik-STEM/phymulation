@@ -35,23 +35,34 @@ export const class12MagnetismLorentzModule = {
     { name: 'E×B Cycloid Drift', values: { fieldB: 1.5, fieldE: 0.9, pitchDeg: 90, qOverM: 1.5 } },
     { name: 'Antimatter Reverse Curve', values: { fieldB: 1.5, fieldE: 0, pitchDeg: 70, qOverM: -1.5 } },
   ],
-  cameraDefaults: { iso: { pos: [7, 6, 9], target: [0, 1.5, 0] } },
+  cameraDefaults: { iso: { pos: [7, 6, 9], target: [0, 1.8, 0] } },
 
   init(simRoot, context) {
     this.params = context.params;
     simRoot.add(createStudioGrid(14, 14));
     simRoot.add(new THREE.AmbientLight(0xffffff, 0.55));
-    const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(6, 10, 6); simRoot.add(key);
+    const key = new THREE.DirectionalLight(0xffffff, 1.2); key.position.set(6, 10, 6); simRoot.add(key);
 
     this.particle = new THREE.Mesh(
-      new THREE.SphereGeometry(0.22, 16, 16),
-      new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.65 }),
+      new THREE.SphereGeometry(0.24, 18, 18),
+      new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.8 }),
     );
     simRoot.add(this.particle);
     this.trail = new Trail3D(450, 0x38bdf8);
     simRoot.add(this.trail.line);
-    this.bArrow = new VectorArrow3D(0x22d3ee, { shaftRadius: 0.04, headRadius: 0.12 });
-    simRoot.add(this.bArrow.group);
+
+    // Uniform 3D B-field reference grid arrows
+    this.bArrows = [];
+    for (const gx of [-3.5, 0, 3.5]) {
+      for (const gz of [-3.5, 3.5]) {
+        const a = new VectorArrow3D(0x22d3ee, { shaftRadius: 0.032, headRadius: 0.095 });
+        simRoot.add(a.group);
+        this.bArrows.push({ a, x: gx, z: gz });
+      }
+    }
+    this.eArrow = new VectorArrow3D(0xf43f5e, { shaftRadius: 0.045, headRadius: 0.13 });
+    this.velArrow = new VectorArrow3D(0x34d399, { shaftRadius: 0.04, headRadius: 0.11 });
+    simRoot.add(this.eArrow.group, this.velArrow.group);
     this.reset();
   },
 
@@ -76,15 +87,22 @@ export const class12MagnetismLorentzModule = {
 
     for (let i = 0; i < n; i++) {
       const out = borisPush(this.pos, this.vel, qm, E, B, h);
-      this.pos = out.pos; this.vel = out.vel;
+      this.pos = out.pos;
+      this.vel = out.vel;
     }
     if (Math.hypot(this.pos[0], this.pos[2]) > 9 || this.pos[1] > 8 || this.pos[1] < -2) {
       this.reset();
       return;
     }
     this.particle.position.set(this.pos[0], this.pos[1], this.pos[2]);
+    this.particle.material.color.setHex(qm >= 0 ? 0xfbbf24 : 0xf43f5e);
     this.trail.push(this.particle.position);
-    this.bArrow.setVector(new THREE.Vector3(-4, 0, -4), new THREE.Vector3(0, B[1] * 1.4, 0));
+    this.velArrow.setVector(this.particle.position, new THREE.Vector3(this.vel[0] * 0.45, this.vel[1] * 0.45, this.vel[2] * 0.45));
+    this.bArrows.forEach(({ a, x, z }) => {
+      a.setVector(new THREE.Vector3(x, 0.2, z), new THREE.Vector3(0, B[1] * 1.45, 0));
+    });
+    this.eArrow.group.visible = Math.abs(E[2]) > 0.05;
+    this.eArrow.setVector(new THREE.Vector3(0, 1.5, -3.5), new THREE.Vector3(0, 0, E[2] * 2.2));
   },
 
   getTelemetry() {

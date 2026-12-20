@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ViewportCanvas2D } from '../core/threeHelpers.js';
+import { ViewportCanvas2D, drawArrow2D } from '../core/threeHelpers.js';
 import { drawLivePlot } from '../utils/livePlotter.js';
 
 export const class11WavesAcousticsModule = {
@@ -68,12 +68,15 @@ export const class11WavesAcousticsModule = {
     if (this.params.mode === 'doppler') {
       this.emitT += cDt;
       const M = Number(this.params.machRatio) || 0.65;
-      const sx = -260 + ((this.simTime * M * 110) % 520);
-      if (this.emitT >= 0.22) {
+      const vSound = 110;
+      const sx = -260 + ((this.simTime * M * vSound) % 520);
+      if (this.emitT >= 0.19) {
         this.emitT = 0;
         this.rings.push({ x: sx, t0: this.simTime });
-        if (this.rings.length > 20) this.rings.shift();
+        if (this.rings.length > 24) this.rings.shift();
       }
+      // Clear wrapped ring trail cleanly
+      if (this.rings.length > 1 && sx < this.rings[this.rings.length - 1].x - 100) this.rings = [];
     }
     this._render2D();
   },
@@ -81,19 +84,44 @@ export const class11WavesAcousticsModule = {
   _render2D() {
     const ctx = this.stage?.beginFrame('#060911');
     if (!ctx) return;
-    const w = this.stage.width || 900, h = this.stage.height || 540;
+    const w = this.stage.width || 900;
+    const h = this.stage.height || 540;
 
     if (this.params.mode === 'beats') {
-      const f1 = Number(this.params.f1) || 256, f2 = Number(this.params.f2) || 262;
+      const f1 = Number(this.params.f1) || 256;
+      const f2 = Number(this.params.f2) || 262;
       const df = Math.abs(f1 - f2);
       const pts = [];
+      const envHi = [];
+      const envLo = [];
+      const phase = this.simTime * 0.55;
       for (let t = 0; t <= 1.0; t += 0.008) {
-        pts.push({ x: t, y: Math.sin(2 * Math.PI * 24 * t) * Math.cos(Math.PI * df * t) });
+        const tt = t + phase;
+        const e = Math.cos(Math.PI * df * tt);
+        pts.push({ x: t, y: Math.sin(2 * Math.PI * 24 * tt) * e });
+        envHi.push({ x: t, y: Math.abs(e) });
+        envLo.push({ x: t, y: -Math.abs(e) });
       }
-      drawLivePlot(ctx, { x: 36, y: 66, w: w - 72, h: h - 110 }, {
-        title: `Acoustic Beats · f_beat = |f₁ − f₂| = ${df} Hz`,
-        xLabel: 't (s)', data: pts, xMin: 0, xMax: 1.0, yMin: -1.2, yMax: 1.2, color: '#38bdf8',
+      const curAmp = Math.abs(Math.cos(Math.PI * df * (0.5 + phase)));
+      drawLivePlot(ctx, { x: 36, y: 60, w: w - 72, h: h - 120 }, {
+        title: `Scrolling Acoustic Beats · f_beat = |f₁ − f₂| = ${df} Hz (Yellow dashed: Beat Envelope)`,
+        xLabel: 't (s)',
+        yLabel: 'y',
+        data: pts,
+        secondarySeries: [
+          { data: envHi, color: 'rgba(251,191,36,0.7)', lineWidth: 1.5, dashed: true },
+          { data: envLo, color: 'rgba(251,191,36,0.7)', lineWidth: 1.5, dashed: true },
+        ],
+        xMin: 0,
+        xMax: 1.0,
+        yMin: -1.25,
+        yMax: 1.25,
+        color: '#38bdf8',
       });
+      // Loudness pulse bar
+      const bw = w - 120;
+      ctx.fillStyle = 'rgba(15,23,42,0.8)'; ctx.beginPath(); ctx.roundRect(60, h - 46, bw, 18, 9); ctx.fill();
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.roundRect(62, h - 44, Math.max(8, (bw - 4) * curAmp), 14, 7); ctx.fill();
       this.stage.endFrame();
       return;
     }
@@ -101,39 +129,98 @@ export const class11WavesAcousticsModule = {
     if (this.params.mode === 'pipe') {
       const closed = Boolean(this.params.closedPipe);
       const n = closed ? (Math.round(Number(this.params.harmonicN) || 3) * 2 - 1) : Math.round(Number(this.params.harmonicN) || 3);
-      const cy = h * 0.5, x0 = 90, x1 = w - 90;
-      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
-      ctx.strokeRect(x0, cy - 64, x1 - x0, 128);
+      const cy = h * 0.52, x0 = 90, x1 = w - 90;
+      const pw = x1 - x0;
+
+      // Animated longitudinal air molecules inside pipe oscillating at standing-wave nodes/antinodes
+      const phaseOsc = Math.sin(this.simTime * 7.5);
+      for (let row = 0; row < 5; row++) {
+        for (let col = 0; col <= 32; col++) {
+          const u = col / 32;
+          const env = closed ? Math.sin(u * n * Math.PI * 0.5) : Math.cos(u * n * Math.PI);
+          const dx = env * phaseOsc * 14;
+          const py = cy - 42 + row * 21;
+          ctx.fillStyle = Math.abs(env) > 0.7 ? '#34d399' : '#38bdf8';
+          ctx.globalAlpha = 0.55;
+          ctx.beginPath(); ctx.arc(x0 + u * pw + dx, py, 2.8, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // Pipe walls (closed left cap if closedPipe)
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(x0, cy - 64); ctx.lineTo(x1, cy - 64);
+      ctx.moveTo(x0, cy + 64); ctx.lineTo(x1, cy + 64);
+      if (closed) { ctx.moveTo(x0, cy - 64); ctx.lineTo(x0, cy + 64); }
+      ctx.stroke();
+
+      // Standing-wave displacement envelope (both + and - ghost)
+      ctx.strokeStyle = 'rgba(52,211,153,0.28)'; ctx.lineWidth = 1.6;
+      for (const sgn of [-1, 1]) {
+        ctx.beginPath();
+        for (let i = 0; i <= 100; i++) {
+          const u = i / 100;
+          const env = closed ? Math.sin(u * n * Math.PI * 0.5) : Math.cos(u * n * Math.PI);
+          const py = cy + sgn * env * 48;
+          if (i === 0) ctx.moveTo(x0 + u * pw, py); else ctx.lineTo(x0 + u * pw, py);
+        }
+        ctx.stroke();
+      }
       ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3;
       ctx.beginPath();
       for (let i = 0; i <= 100; i++) {
         const u = i / 100;
         const env = closed ? Math.sin(u * n * Math.PI * 0.5) : Math.cos(u * n * Math.PI);
-        const py = cy + env * Math.sin(this.simTime * 8) * 48;
-        if (i === 0) ctx.moveTo(x0 + u * (x1 - x0), py); else ctx.lineTo(x0 + u * (x1 - x0), py);
+        const py = cy + env * phaseOsc * 48;
+        if (i === 0) ctx.moveTo(x0 + u * pw, py); else ctx.lineTo(x0 + u * pw, py);
       }
       ctx.stroke();
+
       ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 15px ui-monospace, monospace'; ctx.textAlign = 'center';
-      ctx.fillText(closed ? `Closed Pipe · Harmonic n = ${n} (Odd Only: 1,3,5...)` : `Open Pipe · Harmonic n = ${n} (All: 1,2,3...)`, w / 2, 54);
+      ctx.fillText(closed ? `Closed Pipe · Harmonic n = ${n} (Odd Only: 1, 3, 5…)` : `Open Pipe · Harmonic n = ${n} (All: 1, 2, 3…)`, w / 2, 48);
       this.stage.endFrame();
       return;
     }
 
+    // Mode C: 2D Doppler & explicit Mach Shock Cone rays
     const M = Number(this.params.machRatio) || 0.65;
-    const cx = w / 2, cy = h / 2;
+    const vSound = 110;
+    const cx = w / 2;
+    const cy = h / 2;
+    const curX = cx - 260 + ((this.simTime * M * vSound) % 520);
+
     this.rings.forEach((rg) => {
-      const r = (this.simTime - rg.t0) * 110;
-      ctx.strokeStyle = 'rgba(56,189,248,0.45)'; ctx.lineWidth = 1.6;
+      const r = (this.simTime - rg.t0) * vSound;
+      if (r <= 0 || r > w) return;
+      ctx.strokeStyle = `rgba(56,189,248,${Math.max(0.08, 0.58 - r / 520)})`;
+      ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.arc(cx + rg.x, cy, r, 0, Math.PI * 2); ctx.stroke();
     });
-    const curX = cx - 260 + ((this.simTime * M * 110) % 520);
+
+    // Mach shock cone tangent lines when M >= 1
+    if (M >= 1.0) {
+      const theta = Math.asin(Math.min(1, 1 / M));
+      const coneLen = 420;
+      ctx.strokeStyle = 'rgba(244,63,94,0.88)';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(curX, cy);
+      ctx.lineTo(curX - Math.cos(theta) * coneLen, cy - Math.sin(theta) * coneLen);
+      ctx.moveTo(curX, cy);
+      ctx.lineTo(curX - Math.cos(theta) * coneLen, cy + Math.sin(theta) * coneLen);
+      ctx.stroke();
+    }
+
+    drawArrow2D(ctx, curX, cy, curX + 26 + M * 22, cy, M >= 1 ? '#f43f5e' : '#fbbf24', 2.4, 'v_s');
     ctx.fillStyle = M >= 1 ? '#f43f5e' : '#fbbf24';
     ctx.beginPath(); ctx.arc(curX, cy, 8, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = M >= 1 ? '#f43f5e' : '#34d399';
-    ctx.font = 'bold 15px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.font = 'bold 15px ui-monospace, monospace';
+    ctx.textAlign = 'center';
     ctx.fillText(
-      M >= 1 ? `SUPERSONIC MACH CONE! (M=${M.toFixed(2)}, θ=${(Math.asin(1 / M) * 180 / Math.PI).toFixed(1)}°)` : `Subsonic Doppler (M=${M.toFixed(2)})`,
-      cx, 46,
+      M >= 1 ? `SUPERSONIC MACH CONE! (M = ${M.toFixed(2)}, θ = ${(Math.asin(1 / M) * 180 / Math.PI).toFixed(1)}°)` : `Subsonic Doppler (M = ${M.toFixed(2)}) · Compressed Ahead, Stretched Behind`,
+      cx, 44,
     );
     this.stage.endFrame();
   },
