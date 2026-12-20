@@ -314,6 +314,84 @@ export const PRESET_EXPLANATIONS = {
     'U-235 Fission Split': 'Thermal neutron splits Uranium-235 into Ba-141, Kr-92, neutrons, and energy.',
     'D–T Solar Fusion': 'Fusing Deuterium and Tritium yields Helium-4, a neutron, and 17.6 MeV.',
   },
+  'class11-measurements': {
+    'Vernier +0.02 cm Zero Error': 'Subtract systematic positive zero error before finalizing length.',
+    'Screw Gauge Wire (0.246 cm)': 'High-precision 0.001 cm least count resolves thin wire diameter cleanly.',
+    'Error: P = a³b²/(√c·d)': 'Cubed exponent a³ magnifies uncertainty three times as fast as d.',
+    'Young Modulus d² Sensitivity': 'Squaring diameter d doubles its fractional error contribution to Y.',
+  },
+  'class11-kinematics-plane': {
+    'Vacuum vs Quad Drag': 'Quadratic air drag shortens range dramatically and steepens the descent curve.',
+    'Uphill Incline Launch (20°)': 'Exact ground-line intersection handles tilted uphill landing cleanly.',
+    'Sinusoidal a(t) Integration': 'Numerical integration transforms sinusoidal acceleration into v(t) and x(t).',
+    'Rain Tilts in Man Frame': 'Moving into the man’s reference frame tilts vertical rain backward.',
+  },
+  'class11-laws-of-motion': {
+    'Optimum Zero-Friction Bank': 'Normal force tilts inward to provide full centripetal acceleration with f = 0.',
+    'Skid Outward (v > v_max)': 'Exceeding upper static grip bound pushes the car off the outer shoulder.',
+    'Angle of Repose Drop': 'Static friction drops sharply to weaker kinetic friction past tan⁻¹(μ_s).',
+    'Free-Fall Weightless (a=-g)': 'Upward pseudo-force cancels mg, reading near zero on the elevator scale.',
+  },
+  'class11-work-energy-collisions': {
+    'String Slackens Mid-Loop!': 'Tension hits zero past the horizontal, sending the bob into free-fall parabola.',
+    'Full Taut Loop (u > √5gR)': 'Excess bottom kinetic energy sustains positive tension all around the top.',
+    'Double Well Tunnel Barrier': 'Lower E traps the particle inside one valley; raising E connects both wells.',
+    '90° Equal-Mass Elastic Hit': 'Equal-mass oblique elastic collision splits outgoing tracks at 90°.',
+  },
+  'class11-rotational-motion': {
+    'Rolling Race (25° Ramp)': 'Solid sphere wins because its small β = 0.4 puts more energy into forward speed.',
+    'Skater Pulls Arms In!': 'Shrinking radius r slashes inertia I and spikes spin speed ω = L/I.',
+    'Skater Wide Arms': 'Extended weights raise I dramatically, slowing spin while L stays constant.',
+    'Steep 42° Sprint': 'Higher ramp slope scales every racer’s acceleration proportionally.',
+  },
+  'class11-gravitation': {
+    'Circular Orbit (1.00 v_o)': 'Exact circular speed keeps radius constant under Velocity Verlet.',
+    'Kepler Ellipse (1.22 v_o)': 'Bound orbit sweeps equal areas in equal times around central mass.',
+    'Parabolic Escape (1.414 v_o)': 'Total mechanical energy crosses zero, escaping gravitational pull forever.',
+    'Sub-Orbital Crash (0.78 v_o)': 'Insufficient tangential speed curves directly back into planet surface.',
+  },
+  'class11-elasticity-solids': {
+    'Steel Elastic Region': 'Linear reversible Hookean stretch before plastic yielding begins.',
+    'Steel Necking Near Snap': 'Past yield stress, plastic thinning accelerates until fracture.',
+    'Brittle Glass Fracture': 'Breaks abruptly with negligible plastic deformation warning.',
+    'Rubber High Strain': 'Large reversible stretch with high Poisson lateral thinning.',
+  },
+  'class11-fluids-extended': {
+    'Steel in Thick Glycerin': 'Viscous drag grows quickly until flattening velocity at terminal v_T.',
+    'Smaller Bubble Inflates Big!': 'Smaller radius produces higher excess pressure 4T/r, emptying into big bubble.',
+    'Water Capillary Rise (0°)': 'Wetting concave meniscus climbs narrow glass tubes following Jurin’s law.',
+    'Mercury Depression (135°)': 'Non-wetting convex meniscus pushes liquid level below the reservoir surface.',
+  },
+  'class11-thermal-properties': {
+    'Sun Photosphere (5800 K)': 'Wien peak sits right inside the visible yellow-green band (~500 nm).',
+    'Blue Supergiant (11000 K)': 'Hotter stars shift peak into UV and emit dramatically higher σT⁴ flux.',
+    'Copper–Iron Junction PDE': 'Poorer conductor iron sustains the much steeper steady temperature slope.',
+    'Rapid Coffee Cooling': 'Higher Newton cooling constant k drives faster exponential decay to T_env.',
+  },
+  'class11-thermodynamics': {
+    'Carnot Engine (650K / 300K)': 'Maximum possible efficiency η = 1 − 300/650 ≈ 53.8%.',
+    'Monoatomic Otto (γ=1.67)': 'Higher heat-capacity ratio boosts theoretical Otto compression efficiency.',
+    'Rectangular Work Loop': 'Easy visual verification of net work W = ΔP·ΔV.',
+    'Adiabatic vs Isothermal γ': 'Adiabatic pressure drops steeply as V^(−γ), γ× steeper than isothermal.',
+  },
+  'class11-kinetic-theory': {
+    'Helium Fast Distribution': 'Tiny molar mass launches helium speeds far higher than N₂ or CO₂.',
+    'Room Temp Nitrogen (300 K)': 'Classic diatomic gas (f=5, γ=1.40) at room temperature.',
+    'Hot CO₂ (800 K)': 'High temperature stretches the distribution tail while keeping f=6.',
+    'Cryogenic N₂ (120 K)': 'Cooling sharpens and shifts Maxwell–Boltzmann speeds sharply left.',
+  },
+  'class11-oscillations-shm': {
+    'Pure SHM Ellipse': 'Undamped energy exchange traces a closed ellipse in (x, v) phase space.',
+    'Underdamped Spiral': 'Weak damping shrinks amplitude smoothly, spiraling inward to rest.',
+    'Critically Damped (ζ=1)': 'Returns fastest to equilibrium with zero wasted overshoot.',
+    'Resonance Peak (ω_d=ω₀)': 'Matching driving frequency spikes steady-state amplitude.',
+  },
+  'class11-waves-acoustics': {
+    'Subsonic Doppler (0.65 M)': 'Wavefronts bunch tightly ahead of the moving source and stretch behind.',
+    'Supersonic Mach Cone (1.4 M)': 'Source outruns its own waves, forging a Mach shock cone (θ = arcsin 1/M).',
+    '6 Hz Acoustic Beats': '256 Hz + 262 Hz produce clear 6 Hz amplitude pulsing.',
+    'Closed Pipe 3rd Harmonic': 'Closed boundary allows only odd standing harmonics (1, 3, 5…).',
+  },
 };
 
 function parseNum(str) {
@@ -781,6 +859,19 @@ export const LAB_CHALLENGES = {
       return { passed: ok, statusText: `Barrier: ${params.barrier}`, progress: ok ? 1 : 0.3 };
     },
   },
+  'class11-measurements': { title: 'Test Zero-Error Quiz', goal: 'Enable Test Me mode to practice reading without hints.', check(p) { return { passed: Boolean(p.testMe), statusText: p.testMe ? 'Quiz ON' : 'Enable Test Me', progress: p.testMe ? 1 : 0.25 }; } },
+  'class11-kinematics-plane': { title: 'Test Uphill Dragged Shot', goal: 'Set Incline β ≥ 15° with Quadratic Drag active.', check(p) { const ok = p.mode === 'projectile' && p.inclineDeg >= 15 && p.dragQuad > 0; return { passed: ok, statusText: `β=${p.inclineDeg}°`, progress: ok ? 1 : 0.3 }; } },
+  'class11-laws-of-motion': { title: 'Push Car Past v_max', goal: 'Increase car speed until outward skidding triggers.', check(p, t) { const ok = String(t?.metrics?.[3]?.value || '').includes('SKID'); return { passed: ok, statusText: ok ? 'Skidding!' : 'Raise Speed v', progress: ok ? 1 : 0.3 }; } },
+  'class11-work-energy-collisions': { title: 'Make Vertical String Slacken', goal: 'Tune launch speed between √2gR and √5gR so tension hits 0.', check(p, t) { const ok = String(t?.metrics?.[1]?.value || '').includes('Slack'); return { passed: ok, statusText: ok ? 'Slackened!' : 'Try u = 10.6 m/s', progress: ok ? 1 : 0.3 }; } },
+  'class11-rotational-motion': { title: 'Spike Skater Spin ω', goal: 'Switch to Skater mode and pull dumbbell radius ≤ 0.8 m.', check(p) { const ok = p.mode === 'skater' && p.armRadius <= 0.8; return { passed: ok, statusText: `r=${p.armRadius} m`, progress: ok ? 1 : 0.3 }; } },
+  'class11-gravitation': { title: 'Achieve Escape Trajectory', goal: 'Raise v₀ ratio past √2 (1.42 v_o) so orbit becomes unbound.', check(p) { const ok = p.vInitRatio >= 1.42; return { passed: ok, statusText: `v=${p.vInitRatio.toFixed(2)} v_o`, progress: clamp01(p.vInitRatio / 1.42) }; } },
+  'class11-elasticity-solids': { title: 'Fracture Brittle Glass', goal: 'Select Glass and pull strain past 0.16%.', check(p) { const ok = p.material === 'glass' && p.strainPct > 0.16; return { passed: ok, statusText: `ε=${p.strainPct.toFixed(2)}%`, progress: ok ? 1 : 0.3 }; } },
+  'class11-fluids-extended': { title: 'Observe Soap Bubble Paradox', goal: 'Open the stopcock valve in Bubble mode.', check(p) { const ok = p.mode === 'bubbles' && Boolean(p.valveOpen); return { passed: ok, statusText: ok ? 'Valve Open!' : 'Open Valve', progress: ok ? 1 : 0.25 }; } },
+  'class11-thermal-properties': { title: 'Heat Star Past 9000 K', goal: 'Slide Blackbody temperature past 9000 K to shift peak toward blue/UV.', check(p) { const ok = p.mode === 'blackbody' && p.tempK >= 9000; return { passed: ok, statusText: `T=${p.tempK} K`, progress: clamp01(p.tempK / 9000) }; } },
+  'class11-thermodynamics': { title: 'Push Carnot Efficiency > 60%', goal: 'Raise T_H and lower T_C until η > 60%.', check(p, t) { const eta = getMetricNum(t, /efficiency/i); const ok = Number.isFinite(eta) && eta > 60; return { passed: ok, statusText: `η=${Number.isFinite(eta) ? eta.toFixed(1) : 0}%`, progress: clamp01((eta || 0) / 60) }; } },
+  'class11-kinetic-theory': { title: 'Push He v_rms Past 1400 m/s', goal: 'Select Monoatomic He and heat above 400 K.', check(p, t) { const v = getMetricNum(t, /rms/i); const ok = Number.isFinite(v) && v >= 1400; return { passed: ok, statusText: `v_rms=${Number.isFinite(v) ? v.toFixed(0) : 0}`, progress: clamp01((v || 0) / 1400) }; } },
+  'class11-oscillations-shm': { title: 'Hit Critical Damping (ζ ≈ 1)', goal: 'In Damped mode tune b ≈ 2√(mk) (around 8.0 for k=16, m=1).', check(p, t) { const z = getMetricNum(t, /damping/i); const ok = Number.isFinite(z) && Math.abs(z - 1) <= 0.12; return { passed: ok, statusText: `ζ=${Number.isFinite(z) ? z.toFixed(2) : 0}`, progress: ok ? 1 : 0.3 }; } },
+  'class11-waves-acoustics': { title: 'Break the Sound Barrier (M > 1)', goal: 'Push Doppler source speed past Mach 1.0 to form a shock cone.', check(p) { const ok = p.mode === 'doppler' && p.machRatio > 1.0; return { passed: ok, statusText: `M=${p.machRatio.toFixed(2)}`, progress: clamp01(p.machRatio / 1.0) }; } },
 };
 
 /**
@@ -1548,6 +1639,19 @@ const SOLVER_BADGE_OVERRIDES = {
   'class10-magnetic-effects': ['32-Seg Biot–Savart', '3D Armature Torque', 'AC/DC & Transformer'],
   'class10-calorimetry': ['Calorimetry Balance', 'c₁, c_w, L_f, L_v', 'Phase Plateaus Exact'],
   'class10-radioactivity': ['Stochastic Decay MC', '200 Parent Nuclei', 'A, Z Conserved'],
+  'class11-measurements': ['Precision Scale', '3× Magnifying Loupe', 'RMS Error Stack'],
+  'class11-kinematics-plane': ['Shared rk4Step()', 'Exact Bisection Hit', 'Drag Comparison'],
+  'class11-laws-of-motion': ['Constraint Bounds', 'v_min / v₀ / v_max', 'Non-Inertial −ma'],
+  'class11-work-energy-collisions': ['Shared rk4Step()', 'Slack T ≤ 0 Handoff', '2D Scalar Impulse'],
+  'class11-rotational-motion': ['3D Rigid Bodies', 'L = Iω Conserved', 'β = I/mR² Race'],
+  'class11-gravitation': ['Velocity Verlet', 'Symplectic Orbits', 'v_e = √2 v_o'],
+  'class11-elasticity-solids': ['Constitutive UTM', 'Poisson Thinning', '½σε Energy Area'],
+  'class11-fluids-extended': ['Shared rk4Step()', 'Stokes 6πηrv', 'Jurin h & 4T/r'],
+  'class11-thermal-properties': ['80-Node Heat PDE', 'Exact Planck B(λ,T)', 'Wien & Stefan T⁴'],
+  'class11-thermodynamics': ['Cycle Ledger Engine', '∮PdV Shaded Work', 'Carnot & γ Slope'],
+  'class11-kinetic-theory': ['Maxwell–Boltzmann', 'Equipartition f', 'Live Histogram'],
+  'class11-oscillations-shm': ['Shared rk4Step()', 'Phase Portrait (x,v)', 'Resonance A(ω_d)'],
+  'class11-waves-acoustics': ['Harmonic Superpos.', 'Beats 2A cos(Δωt/2)', 'Mach Shock Cone'],
 };
 
 /**

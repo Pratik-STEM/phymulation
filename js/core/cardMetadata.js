@@ -225,4 +225,56 @@ export const CARD_METADATA = {
     hook: 'Shield α/β/γ rays with paper/Al/lead, decay 200 nuclei live, and compare fission vs. fusion.',
     level: 'Intro',
   },
+  'class11-measurements': {
+    hook: 'Vernier & Screw Gauge with 3× loupe, zero error, quiz mode, and error propagation bars.',
+    level: 'UG',
+  },
+  'class11-kinematics-plane': {
+    hook: 'Compare vacuum vs. drag projectiles, integrate a(t)→v→x, and tilt rain in man frame.',
+    level: 'UG',
+  },
+  'class11-laws-of-motion': {
+    hook: 'Banked road v_min/v₀/v_max bounds, angle of repose friction curve, and elevator −ma.',
+    level: 'UG',
+  },
+  'class11-work-energy-collisions': {
+    hook: 'Explore U(x) wells, vertical-circle string slack, and 90° elastic 2D collisions.',
+    level: 'UG',
+  },
+  'class11-rotational-motion': {
+    hook: '3D Rolling Race (sphere beats ring!) plus spinning skater L = Iω conservation.',
+    level: 'UG',
+  },
+  'class11-gravitation': {
+    hook: 'Symplectic Velocity Verlet orbits sweeping circular, elliptical & escape trajectories.',
+    level: 'UG',
+  },
+  'class11-elasticity-solids': {
+    hook: 'Virtual UTM dog-bone tensile test with Poisson thinning and live stress–strain plot.',
+    level: 'UG',
+  },
+  'class11-fluids-extended': {
+    hook: 'Stokes terminal velocity, soap bubble excess-pressure paradox, and capillary rise.',
+    level: 'UG',
+  },
+  'class11-thermal-properties': {
+    hook: '80-node composite rod heat PDE, Planck blackbody color/Wien peak, and Newton cooling.',
+    level: 'UG',
+  },
+  'class11-thermodynamics': {
+    hook: 'Animated gas piston synced to Carnot, Otto & rectangular P–V loops with adiabatic slope.',
+    level: 'UG',
+  },
+  'class11-kinetic-theory': {
+    hook: 'Switch He/N₂/CO₂ atomicity and watch Maxwell–Boltzmann speeds, C_V, and γ shift live.',
+    level: 'UG',
+  },
+  'class11-oscillations-shm': {
+    hook: 'SHM phase-space portrait (x, v), damped spiral regimes, and forced resonance curve A(ω_d).',
+    level: 'UG',
+  },
+  'class11-waves-acoustics': {
+    hook: 'Acoustic beats envelope, organ-pipe harmonics, and supersonic Mach shock cones.',
+    level: 'UG',
+  },
 };

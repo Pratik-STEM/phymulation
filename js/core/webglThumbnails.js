@@ -25,6 +25,17 @@ const CANVAS2D_ONLY_IDS = new Set([
   'class10-dc-circuits',
   'class10-calorimetry',
   'class10-radioactivity',
+  'class11-measurements',
+  'class11-kinematics-plane',
+  'class11-laws-of-motion',
+  'class11-work-energy-collisions',
+  'class11-elasticity-solids',
+  'class11-fluids-extended',
+  'class11-thermal-properties',
+  'class11-thermodynamics',
+  'class11-kinetic-theory',
+  'class11-oscillations-shm',
+  'class11-waves-acoustics',
 ]);
 
 // Tailored evolution profiles so every dynamic physics simulation advances to its
@@ -62,6 +73,8 @@ const WARMUP_PROFILES = {
   'class8-electromagnet-heating': { steps: 90, dt: 0.016, zoom: 0.74 },
   'class8-sky-astronomy': { steps: 120, dt: 0.016, zoom: 0.74 },
   'class10-magnetic-effects': { steps: 90, dt: 0.016, zoom: 0.74 },
+  'class11-rotational-motion': { steps: 90, dt: 0.016, zoom: 0.74 },
+  'class11-gravitation': { steps: 240, dt: 0.016, zoom: 0.76 },
 };
 
 class WebGLThumbnailStudio {

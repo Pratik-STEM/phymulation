@@ -1034,6 +1034,73 @@ const THUMBNAIL_DRAWERS = {
     ctx.beginPath(); ctx.moveTo(24, cy); ctx.lineTo(w - 24, cy); ctx.stroke();
     ctx.setLineDash([]);
   },
+
+  'class11-measurements'(ctx, w, h) {
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2;
+    ctx.strokeRect(26, h * 0.36, w - 52, 26);
+    ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(w * 0.52, h * 0.68, 28, 0, Math.PI * 2); ctx.stroke();
+  },
+  'class11-kinematics-plane'(ctx, w, h) {
+    ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(24, h - 24); ctx.quadraticCurveTo(w * 0.52, 10, w - 24, h - 24); ctx.stroke();
+    ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(24, h - 24); ctx.quadraticCurveTo(w * 0.4, 24, w * 0.72, h - 24); ctx.stroke();
+  },
+  'class11-laws-of-motion'(ctx, w, h) {
+    ctx.save(); ctx.translate(w / 2, h * 0.64); ctx.rotate(-0.34);
+    ctx.strokeStyle = '#64748B'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-90, 0); ctx.lineTo(90, 0); ctx.stroke();
+    ctx.fillStyle = '#38BDF8'; ctx.fillRect(-22, -26, 44, 24); ctx.restore();
+  },
+  'class11-work-energy-collisions'(ctx, w, h) {
+    ctx.strokeStyle = '#38BDF8'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.arc(w / 2, h / 2, 46, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    drawGlowDot(ctx, w / 2 + 28, h / 2 - 36, 7, '#FBBF24');
+  },
+  'class11-rotational-motion'(ctx, w, h) {
+    drawGlowDot(ctx, w * 0.3, h * 0.5, 16, '#38BDF8');
+    drawGlowDot(ctx, w * 0.55, h * 0.5, 14, '#34D399');
+    ctx.strokeStyle = '#F43F5E'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(w * 0.78, h * 0.5, 14, 0, Math.PI * 2); ctx.stroke();
+  },
+  'class11-gravitation'(ctx, w, h) {
+    drawGlowDot(ctx, w / 2, h / 2, 16, '#2563EB');
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.ellipse(w / 2 + 12, h / 2, 84, 44, 0.25, 0, Math.PI * 2); ctx.stroke();
+    drawGlowDot(ctx, w / 2 + 86, h / 2 + 18, 5, '#FBBF24');
+  },
+  'class11-elasticity-solids'(ctx, w, h) {
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(28, h - 22); ctx.lineTo(w * 0.35, h * 0.36); ctx.quadraticCurveTo(w * 0.62, h * 0.26, w - 34, h * 0.44); ctx.stroke();
+  },
+  'class11-fluids-extended'(ctx, w, h) {
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(w * 0.34, h * 0.52, 22, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(w * 0.66, h * 0.52, 40, 0, Math.PI * 2); ctx.stroke();
+  },
+  'class11-thermal-properties'(ctx, w, h) {
+    ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(22, h - 24); ctx.bezierCurveTo(w * 0.32, 14, w * 0.62, h * 0.45, w - 22, h - 28); ctx.stroke();
+  },
+  'class11-thermodynamics'(ctx, w, h) {
+    ctx.fillStyle = 'rgba(52,211,153,0.22)'; ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(42, 34); ctx.quadraticCurveTo(w * 0.52, 62, w - 36, h - 42); ctx.lineTo(w - 36, h - 22); ctx.lineTo(42, h - 22); ctx.closePath(); ctx.fill(); ctx.stroke();
+  },
+  'class11-kinetic-theory'(ctx, w, h) {
+    ctx.fillStyle = 'rgba(56,189,248,0.4)';
+    [12, 32, 58, 72, 64, 44, 24, 10].forEach((bh, i) => ctx.fillRect(30 + i * 24, h - 22 - bh, 18, bh));
+  },
+  'class11-oscillations-shm'(ctx, w, h) {
+    ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.ellipse(w / 2, h / 2, 74, 38, 0, 0, Math.PI * 2); ctx.stroke();
+  },
+  'class11-waves-acoustics'(ctx, w, h) {
+    ctx.strokeStyle = 'rgba(56,189,248,0.5)'; ctx.lineWidth = 1.6;
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath(); ctx.arc(w * 0.35 + i * 16, h / 2, 12 + i * 16, 0, Math.PI * 2); ctx.stroke();
+    }
+    drawGlowDot(ctx, w * 0.72, h / 2, 5, '#F43F5E');
+  },
 };
 
 function drawFallback(ctx, w, h) {

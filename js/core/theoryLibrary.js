@@ -955,4 +955,70 @@ export const THEORY_LIBRARY = {
       { title: 'Concise Physics (ICSE Class X)', authors: 'Selina', level: 'Class 10', ref: 'Ch. Radioactivity' },
     ],
   },
+
+  'class11-measurements': {
+    completeTheory: 'Precision instruments (Vernier Callipers LC 0.01 cm, Screw Gauge LC 0.001 cm) correct systematic zero error before calculating derived quantities. Power laws amplify fractional errors linearly (worst-case ∑|p_i|Δx_i/x_i) or in quadrature.',
+    mainMathematics: [{ title: 'Error Propagation', text: 'Worst-case vs. RMS uncertainty:', latex: String.raw`\frac{\Delta Z}{Z} = |p|\frac{\Delta a}{a} + |q|\frac{\Delta b}{b}` }],
+    books: [{ title: 'NCERT Physics Part I (Class XI)', authors: 'NCERT', level: 'Class 11', ref: 'Ch. 1 (Units & Measurements)' }],
+  },
+  'class11-kinematics-plane': {
+    completeTheory: 'Calculus binds x(t), v(t), and a(t) via derivatives and integrals. Quadratic aerodynamic drag breaks parabolic symmetry and steepens descent. Transforming into moving reference frames removes drift and tilts falling rain.',
+    mainMathematics: [{ title: 'Dragged Projectile ODE', text: 'Integrated via RK4:', latex: String.raw`\frac{d\vec{v}}{dt} = \vec{g} - \frac{k_1}{m}\vec{v} - \frac{k_2}{m}|\vec{v}|\vec{v}` }],
+    books: [{ title: 'NCERT Physics Part I (Class XI)', authors: 'NCERT', level: 'Class 11', ref: 'Ch. 2–3 (Motion in Straight Line & Plane)' }],
+  },
+  'class11-laws-of-motion': {
+    completeTheory: 'Non-inertial frames introduce pseudo-force −ma on accelerating elevators. On banked circular tracks, normal force tilts inward to share centripetal demand between optimum speed v₀, lower bound v_min, and skid limit v_max.',
+    mainMathematics: [{ title: 'Banked Curve Speed Limit', text: 'Exact upper bound before outward skid:', latex: String.raw`v_{\max} = \sqrt{Rg\,\frac{\tan\theta+\mu_s}{1-\mu_s\tan\theta}}` }],
+    books: [{ title: 'NCERT Physics Part I (Class XI)', authors: 'NCERT', level: 'Class 11', ref: 'Ch. 4 (Laws of Motion)' }],
+  },
+  'class11-work-energy-collisions': {
+    completeTheory: 'Force derives from potential slope F = −dU/dx, confining particles where E ≥ U(x). Strings slacken in vertical loops when tension T drops to 0. Equal-mass elastic 2D collisions scatter perpendicularly at exactly 90°.',
+    mainMathematics: [{ title: 'Vertical Loop Tension', text: 'Slack transition threshold T = 0:', latex: String.raw`T(\theta) = m\!\left(\frac{v^2}{R} + g\cos\theta\right)` }],
+    books: [{ title: 'NCERT Physics Part I (Class XI)', authors: 'NCERT', level: 'Class 11', ref: 'Ch. 5 (Work, Energy & Power)' }],
+  },
+  'class11-rotational-motion': {
+    completeTheory: 'Rolling acceleration depends strictly on dimensionless shape factor β = I/mR² so solid spheres beat discs, shells, and rings. Pulling radial masses inward cuts I and spikes ω = L/I under conserved angular momentum.',
+    mainMathematics: [{ title: 'Pure Rolling Acceleration', text: 'With static grip condition:', latex: String.raw`a = \frac{g\sin\theta}{1 + I/mR^2}` }],
+    books: [{ title: 'NCERT Physics Part I (Class XI)', authors: 'NCERT', level: 'Class 11', ref: 'Ch. 6 (System of Particles & Rotational Motion)' }],
+  },
+  'class11-gravitation': {
+    completeTheory: 'Orbital and escape speeds satisfy v_e = √2 v_o. Symplectic Velocity Verlet preserves orbital energy and Kepler’s equal-area sweep rate dA/dt = L/(2m). Inside uniform hollow shells, net gravity vanishes identically.',
+    mainMathematics: [{ title: 'Kepler & Escape Speed', text: 'Exact central-force relations:', latex: String.raw`v_o = \sqrt{\frac{GM}{r}}, \quad v_e = \sqrt{2}\,v_o` }],
+    books: [{ title: 'NCERT Physics Part I (Class XI)', authors: 'NCERT', level: 'Class 11', ref: 'Ch. 7 (Gravitation)' }],
+  },
+  'class11-elasticity-solids': {
+    completeTheory: 'Linear elastic stress–strain slope defines Young’s modulus Y while lateral Poisson thinning obeys Δd/d = −ν ΔL/L. Area under σ–ε stores elastic strain energy density u = ½σε.',
+    mainMathematics: [{ title: 'Moduli & Energy Density', text: 'Linear elasticity relations:', latex: String.raw`Y = \frac{\sigma}{\varepsilon}, \quad u = \frac{1}{2}\sigma\varepsilon` }],
+    books: [{ title: 'NCERT Physics Part II (Class XI)', authors: 'NCERT', level: 'Class 11', ref: 'Ch. 8 (Mechanical Properties of Solids)' }],
+  },
+  'class11-fluids-extended': {
+    completeTheory: 'Stokes viscous drag 6πηrv balances weight at terminal velocity v_T. Excess pressure 4T/r inside smaller soap bubbles drives air into larger bubbles. Capillary height follows Jurin’s law h = 2T cos θ/(ρgr).',
+    mainMathematics: [{ title: 'Stokes & Jurin Laws', text: 'Viscosity and surface tension:', latex: String.raw`v_T = \frac{2r^2(\rho-\sigma)g}{9\eta}, \quad \Delta P = \frac{4T}{r}` }],
+    books: [{ title: 'NCERT Physics Part II (Class XI)', authors: 'NCERT', level: 'Class 11', ref: 'Ch. 9 (Mechanical Properties of Fluids)' }],
+  },
+  'class11-thermal-properties': {
+    completeTheory: 'Composite rod heat diffusion converges to equal heat flux across junctions. Blackbody spectra follow Planck’s law with peak wavelength λ_max ∝ 1/T (Wien) and total emission power ∝ T⁴ (Stefan–Boltzmann).',
+    mainMathematics: [{ title: 'Heat PDE & Wien Peak', text: 'Diffusion and radiation:', latex: String.raw`\frac{\partial T}{\partial t} = \alpha\frac{\partial^2 T}{\partial x^2}, \quad \lambda_{\max}T = 2.898\times 10^{-3}\text{ m}\cdot\text{K}` }],
+    books: [{ title: 'NCERT Physics Part II (Class XI)', authors: 'NCERT', level: 'Class 11', ref: 'Ch. 10 (Thermal Properties of Matter)' }],
+  },
+  'class11-thermodynamics': {
+    completeTheory: 'First law Q = ΔU + W governs P–V process legs. Enclosed clockwise loop area equals net positive work ∮PdV; Carnot bounds maximum efficiency at 1 − T_C/T_H. Adiabatic curves are γ times steeper than isothermals.',
+    mainMathematics: [{ title: 'Carnot & Adiabatic Slope', text: 'Exact thermal engine laws:', latex: String.raw`\eta = 1 - \frac{T_C}{T_H}, \quad \left(\frac{dP}{dV}\right)_{\text{adi}} = \gamma\left(\frac{dP}{dV}\right)_{\text{iso}}` }],
+    books: [{ title: 'NCERT Physics Part II (Class XI)', authors: 'NCERT', level: 'Class 11', ref: 'Ch. 11 (Thermodynamics)' }],
+  },
+  'class11-kinetic-theory': {
+    completeTheory: 'Maxwell–Boltzmann statistics yields speed distribution markers v_mp < v_avg < v_rms = √(3RT/M). Equipartition assigns ½k_BT per active degree of freedom f, giving C_V = (f/2)R and γ = 1 + 2/f.',
+    mainMathematics: [{ title: 'RMS Speed & Equipartition', text: 'Atomicity determines specific heat ratio:', latex: String.raw`v_{\text{rms}} = \sqrt{\frac{3RT}{M}}, \quad \gamma = 1 + \frac{2}{f}` }],
+    books: [{ title: 'NCERT Physics Part II (Class XI)', authors: 'NCERT', level: 'Class 11', ref: 'Ch. 12 (Kinetic Theory)' }],
+  },
+  'class11-oscillations-shm': {
+    completeTheory: 'SHM traces closed ellipses in (x, v) phase space with ω₀ = √(k/m). Damping ratio ζ splits motion into underdamped spirals, critical decay, or overdamped return. Driving near ω₀ yields peak resonance amplitude.',
+    mainMathematics: [{ title: 'Damped Driven Oscillator', text: 'Governs phase portrait and resonance:', latex: String.raw`m\ddot{x} + b\dot{x} + kx = F_0\cos(\omega_d t)` }],
+    books: [{ title: 'NCERT Physics Part II (Class XI)', authors: 'NCERT', level: 'Class 11', ref: 'Ch. 13 (Oscillations)' }],
+  },
+  'class11-waves-acoustics': {
+    completeTheory: 'Close frequencies superimpose into pulsing beats at f_beat = |f₁ − f₂|. Closed organ pipes sustain odd harmonics only; open pipes sustain all integers. Moving sources compress wavefronts and form Mach cones past M = 1.',
+    mainMathematics: [{ title: 'Beats, Doppler & Mach Angle', text: 'Acoustics and shock cones:', latex: String.raw`f' = f\,\frac{v\pm v_o}{v\mp v_s}, \quad \sin\theta_{\text{Mach}} = \frac{v}{v_s}` }],
+    books: [{ title: 'NCERT Physics Part II (Class XI)', authors: 'NCERT', level: 'Class 11', ref: 'Ch. 14 (Waves)' }],
+  },
 };

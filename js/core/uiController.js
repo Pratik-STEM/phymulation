@@ -1,9 +1,9 @@
 import { Chart2D } from './chart2d.js?v=30';
 import { PHYSICS_CATEGORIES } from './registry.js?v=13';
-import { renderSimulationThumbnail } from './thumbnails.js?v=37';
-import { webglThumbnailStudio } from './webglThumbnails.js?v=37';
-import { THEORY_LIBRARY } from './theoryLibrary.js?v=37';
-import { CARD_METADATA, DIFFICULTY_LEVELS, DIFFICULTY_STYLES } from './cardMetadata.js?v=37';
+import { renderSimulationThumbnail } from './thumbnails.js?v=38';
+import { webglThumbnailStudio } from './webglThumbnails.js?v=38';
+import { THEORY_LIBRARY } from './theoryLibrary.js?v=38';
+import { CARD_METADATA, DIFFICULTY_LEVELS, DIFFICULTY_STYLES } from './cardMetadata.js?v=38';
 import {
   PRESET_EXPLANATIONS,
   LAB_CHALLENGES,
@@ -13,7 +13,7 @@ import {
   resolveKpiAccentHex,
   computeLiveRegimeInsight,
   getSolverBadges,
-} from './interactiveLabLibrary.js?v=37';
+} from './interactiveLabLibrary.js?v=38';
 import { buildSetupUrl, labNotebookStore, upcomingBoardStore } from './labStorage.js?v=27';
 
 const CATEGORY_ACCENTS = {

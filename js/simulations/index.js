@@ -22,6 +22,13 @@ import { class9MotionGraphsModule } from './class9MotionGraphs.js';
 import { class9ForcesMomentumModule } from './class9ForcesMomentum.js';
 import { class9WorkEnergyMachinesModule } from './class9WorkEnergyMachines.js';
 import { class9MeasurementsPendulumModule } from './class9MeasurementsPendulum.js';
+import { class11MeasurementsModule } from './class11Measurements.js';
+import { class11KinematicsPlaneModule } from './class11KinematicsPlane.js';
+import { class11LawsOfMotionModule } from './class11LawsOfMotion.js';
+import { class11WorkEnergyCollisionsModule } from './class11WorkEnergyCollisions.js';
+import { class11RotationalMotionModule } from './class11RotationalMotion.js';
+import { class11ElasticitySolidsModule } from './class11ElasticitySolids.js';
+import { class11OscillationsSHMModule } from './class11OscillationsSHM.js';
 
 // Fluid Mechanics
 import { fluidBernoulliVenturiModule } from './fluidBernoulliVenturi.js';
@@ -33,6 +40,7 @@ import { fluidShallowWaterModule } from './fluidShallowWater.js';
 import { class8PressureWindsModule } from './class8PressureWinds.js';
 import { class8DensityFloatationModule } from './class8DensityFloatation.js';
 import { class9BuoyancyArchimedesModule } from './class9BuoyancyArchimedes.js';
+import { class11FluidsExtendedModule } from './class11FluidsExtended.js';
 
 // Electrodynamics, Quantum, Optics, Thermo, Relativity
 import { electrodynamicsModule } from './electrodynamics.js';
@@ -52,12 +60,17 @@ import { class8SoundLabModule } from './class8SoundLab.js';
 import { class9SoundWavesModule } from './class9SoundWaves.js';
 import { class10LightOpticsModule } from './class10LightOptics.js';
 import { class10EyeDispersionModule } from './class10EyeDispersion.js';
+import { class11WavesAcousticsModule } from './class11WavesAcoustics.js';
 import { thermoIdealGasModule } from './thermoIdealGas.js';
 import { class8MatterParticlesModule } from './class8MatterParticles.js';
 import { class9ThermalExpansionModule } from './class9ThermalExpansion.js';
 import { class10CalorimetryModule } from './class10Calorimetry.js';
+import { class11ThermalPropertiesModule } from './class11ThermalProperties.js';
+import { class11ThermodynamicsModule } from './class11Thermodynamics.js';
+import { class11KineticTheoryModule } from './class11KineticTheory.js';
 import { relativityGeodesicsModule } from './relativityGeodesics.js';
 import { class8SkyAstronomyModule } from './class8SkyAstronomy.js';
+import { class11GravitationModule } from './class11Gravitation.js';
 
 export function registerAllSimulations() {
   // Mathematical Physics
@@ -82,6 +95,13 @@ export function registerAllSimulations() {
   registry.register(class9ForcesMomentumModule);
   registry.register(class9WorkEnergyMachinesModule);
   registry.register(class9MeasurementsPendulumModule);
+  registry.register(class11MeasurementsModule);
+  registry.register(class11KinematicsPlaneModule);
+  registry.register(class11LawsOfMotionModule);
+  registry.register(class11WorkEnergyCollisionsModule);
+  registry.register(class11RotationalMotionModule);
+  registry.register(class11ElasticitySolidsModule);
+  registry.register(class11OscillationsSHMModule);
 
   // Fluid Mechanics
   registry.register(fluidBernoulliVenturiModule);
@@ -93,6 +113,7 @@ export function registerAllSimulations() {
   registry.register(class8PressureWindsModule);
   registry.register(class8DensityFloatationModule);
   registry.register(class9BuoyancyArchimedesModule);
+  registry.register(class11FluidsExtendedModule);
 
   // Electrodynamics, Quantum, Optics, Thermo, Relativity
   registry.register(electrodynamicsModule);
@@ -112,12 +133,17 @@ export function registerAllSimulations() {
   registry.register(class9SoundWavesModule);
   registry.register(class10LightOpticsModule);
   registry.register(class10EyeDispersionModule);
+  registry.register(class11WavesAcousticsModule);
   registry.register(thermoIdealGasModule);
   registry.register(class8MatterParticlesModule);
   registry.register(class9ThermalExpansionModule);
   registry.register(class10CalorimetryModule);
+  registry.register(class11ThermalPropertiesModule);
+  registry.register(class11ThermodynamicsModule);
+  registry.register(class11KineticTheoryModule);
   registry.register(relativityGeodesicsModule);
   registry.register(class8SkyAstronomyModule);
+  registry.register(class11GravitationModule);
 
   return registry;
 }
