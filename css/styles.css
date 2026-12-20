@@ -1,0 +1,276 @@
+/* Phymulation — Minimal Black Scientific Studio */
+
+:root {
+  color-scheme: dark;
+}
+
+/* Editorial Tellurion-style top bar links */
+.nav-editorial-link {
+  position: relative;
+  padding: 18px 0;
+}
+
+.nav-editorial-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: #4f7ef7;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 180ms ease;
+}
+
+.nav-editorial-link:hover::after,
+.nav-editorial-link.active::after {
+  transform: scaleX(1);
+}
+
+/* Tellurion-style simulation cards */
+.sim-card {
+  position: relative;
+  background: #090b10;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.sim-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--tagc, #4f7ef7);
+  z-index: 3;
+}
+
+.sim-card:hover {
+  background: #0f131d;
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(79, 126, 247, 0.14);
+}
+
+.sim-card.preanim {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.sim-card.inview {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1), background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.reveal-section {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-section.inview {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes heroFadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-motion-enter {
+  animation: heroFadeRise 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes eqTermPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
+    border-color: rgba(56, 189, 248, 0.9);
+    background-color: rgba(56, 189, 248, 0.22);
+    transform: scale(1.06);
+  }
+  100% {
+    box-shadow: 0 0 0 6px rgba(56, 189, 248, 0);
+    transform: scale(1);
+  }
+}
+
+.eq-term-pulse {
+  animation: eqTermPulse 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes paramSliderPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.65);
+    border-color: rgba(56, 189, 248, 0.9);
+    background-color: rgba(56, 189, 248, 0.12);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgba(56, 189, 248, 0);
+  }
+}
+
+.param-slider-pulse {
+  animation: paramSliderPulse 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sim-card.preanim,
+  .reveal-section {
+    opacity: 1;
+    transform: none;
+  }
+  .hero-motion-enter {
+    animation: none;
+  }
+}
+
+.sim-thumb-scrim::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.05) 0%,
+    rgba(0, 0, 0, 0.35) 72%,
+    rgba(9, 11, 16, 0.94) 100%
+  );
+}
+
+/* Custom minimal scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* Right inspector collapse state (zero overlap, clean flex reflow) */
+#right-inspector.collapsed {
+  width: 0 !important;
+  border-left-width: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Minimal range sliders with per-parameter visual color coding (--slider-accent) */
+input[type="range"].studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--slider-accent, #38bdf8) 28%, rgba(255, 255, 255, 0.12));
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--slider-accent, #e4e4e7);
+  border: 2px solid #000000;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3);
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: 0 0 8px var(--slider-accent, #38bdf8);
+}
+
+input[type="range"].studio-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--slider-accent, #e4e4e7);
+  border: 2px solid #000000;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+}
+
+/* KaTeX dark studio tuning & wrapped auto-fit container */
+.katex-fit-wrap .katex-display {
+  margin: 0.15rem 0 !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0.2rem;
+}
+
+.katex-fit-wrap .katex {
+  font-size: clamp(0.74rem, 0.95vw, 0.88rem);
+  white-space: normal;
+}
+
+.katex-fit-wrap .katex-html {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 0.2rem;
+}
+
+/* KaTeX dark studio tuning */
+.katex-display {
+  margin: 0.35rem 0 !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.35rem 0.25rem;
+}
+
+.katex {
+  font-size: 0.95em;
+  color: #f4f4f5;
+}
+
+.katex-inline-wrap .katex {
+  font-size: 0.88em;
+}
+
+/* Tabular numbers for zero-jitter telemetry */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Responsive inspector width on narrower laptops */
+@media (max-width: 1200px) {
+  #right-inspector:not(.collapsed) {
+    width: 21rem;
+  }
+}
+
+@media (max-width: 860px) {
+  #right-inspector:not(.collapsed) {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 20rem;
+    max-width: 92vw;
+    box-shadow: -12px 0 32px rgba(0, 0, 0, 0.85);
+  }
+}

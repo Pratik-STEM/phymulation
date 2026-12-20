@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phymulation — Computational Physics Studio by Pratik</title>
+
+  <!-- Fonts (Tellurion-inspired: Plus Jakarta Sans + IBM Plex Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            studio: {
+              bg: '#000000',
+              panel: '#050505',
+              card: '#090B10',
+              border: 'rgba(255, 255, 255, 0.08)',
+              accent: '#4F7EF7',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <!-- Three.js Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="./css/styles.css?v=29" />
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col bg-black text-[#e8eaf0] font-sans select-none antialiased">
+
+  <!-- File Protocol Helper Banner -->
+  <div id="file-protocol-warning" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-6">
+    <div class="max-w-lg w-full bg-[#080808] border border-white/15 rounded-xl p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3 text-zinc-100">
+        <svg class="w-5 h-5 shrink-0 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <h2 class="text-base font-semibold">Local HTTP Server Required</h2>
+      </div>
+      <p class="text-sm text-zinc-400 leading-relaxed">
+        Start the local server in this directory so ES modules and MP4 Desktop saving work properly:
+      </p>
+      <pre class="bg-black border border-white/10 rounded-lg p-3 text-xs font-mono text-emerald-400 overflow-x-auto">./start.sh</pre>
+      <p class="text-xs text-zinc-500">Then open <span class="text-sky-400 font-mono">http://localhost:8080</span> in your browser.</p>
+    </div>
+  </div>
+  <script>
+    if (window.location.protocol === 'file:') {
+      document.getElementById('file-protocol-warning').classList.remove('hidden');
+    }
+  </script>
+
+  <!-- TOP HEADER BAR (EDITORIAL, HUMANISTIC TELLURION-INSPIRED NAV) -->
+  <header class="h-14 shrink-0 bg-black/85 backdrop-blur-md border-b border-white/[0.06] z-30">
+    <div class="h-full w-full px-4 sm:px-5 flex items-center justify-between gap-4">
+      <!-- Left: Orbital P Logo + Editorial Links / Simulation Breadcrumb -->
+      <div class="flex items-center gap-4 min-w-0">
+        <button id="btn-brand-home" title="Phymulation — Return to Simulations" aria-label="Phymulation — Return to Simulations"
+          class="flex items-center shrink-0 group text-[#e8eaf0] hover:text-white transition-colors">
+          <svg class="w-6 h-6 shrink-0 transition-transform duration-300 group-hover:scale-105" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="phymLogoGrad" x1="4" y1="4" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38BDF8"/>
+                <stop offset="100%" stop-color="#4F7EF7"/>
+              </linearGradient>
+            </defs>
+            <!-- Tilted physics orbital trajectory passing behind/through the P -->
+            <ellipse cx="14.5" cy="14" rx="11.2" ry="4.4" transform="rotate(-26 14.5 14)" stroke="url(#phymLogoGrad)" stroke-width="1.45" stroke-opacity="0.85"/>
+            <!-- Minimal geometric P monogram -->
+            <path d="M9.5 22.5V6.5h6.2a4.6 4.6 0 0 1 0 9.2H9.5" stroke="#E8EAF0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Orbiting particle node -->
+            <circle cx="22.8" cy="9.9" r="2.0" fill="#38BDF8"/>
+          </svg>
+        </button>
+
+        <!-- Home-only editorial nav links -->
+        <div id="header-home-nav">
+          <nav class="hidden sm:flex items-center gap-6 md:gap-7">
+            <button id="btn-nav-simulations" type="button" data-scroll-target="home-gallery-view"
+              class="nav-editorial-link active text-[13px] font-medium text-[#e8eaf0] transition-colors">
+              Simulations
+            </button>
+            <button id="btn-nav-upcoming" type="button" data-scroll-target="section-upcoming"
+              class="nav-editorial-link text-[13px] font-medium text-[#8892a4] hover:text-[#e8eaf0] transition-colors">
+              Upcoming
+            </button>
+            <button id="btn-nav-about" type="button" data-scroll-target="section-about"
+              class="nav-editorial-link text-[13px] font-medium text-[#8892a4] hover:text-[#e8eaf0] transition-colors">
+              About
+            </button>
+            <button id="btn-nav-contribute" type="button" data-scroll-target="section-contribute"
+              class="nav-editorial-link text-[13px] font-medium text-[#8892a4] hover:text-[#e8eaf0] transition-colors">
+              Contribute
+            </button>
+            <button id="btn-nav-credits" type="button" data-scroll-target="section-credits"
+              class="nav-editorial-link text-[13px] font-medium text-[#8892a4] hover:text-[#e8eaf0] transition-colors">
+              Credits
+            </button>
+          </nav>
+        </div>
+
+        <!-- Simulation-only breadcrumb controls -->
+        <div id="header-sim-nav" class="hidden min-w-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-zinc-700 text-xs">/</span>
+
+            <button id="btn-back-home" title="Back to Simulations (Esc)"
+              class="flex items-center gap-1 px-1.5 py-1 rounded text-[13px] font-medium text-[#8892a4] hover:text-[#e8eaf0] transition-colors shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+              </svg>
+              <span class="hidden sm:inline">Catalog</span>
+            </button>
+
+            <span class="text-zinc-800 text-xs hidden md:inline">/</span>
+
+            <div class="flex items-center gap-1 min-w-0 relative">
+              <button id="btn-prev-sim" title="Previous Simulation"
+                class="hidden md:inline-flex p-1 rounded text-zinc-500 hover:text-[#e8eaf0] transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+              </button>
+
+              <button id="menu-sim-picker-btn" title="Switch Simulation"
+                class="flex items-center gap-2 min-w-0 px-2 py-1 rounded-md hover:bg-white/[0.05] transition-colors group">
+                <span id="header-category-badge" class="hidden lg:inline-block text-[11px] font-mono text-[#8892a4] shrink-0">
+                  Mechanics
+                </span>
+                <span class="hidden lg:inline text-zinc-700 text-xs">·</span>
+                <h1 id="header-sim-title" class="text-[13px] font-medium text-[#e8eaf0] truncate">
+                  Loading...
+                </h1>
+                <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-zinc-200 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
+
+              <button id="btn-next-sim" title="Next Simulation"
+                class="hidden md:inline-flex p-1 rounded text-zinc-500 hover:text-[#e8eaf0] transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+              </button>
+
+              <div id="sim-menu-popover"
+                class="hidden fixed top-14 left-3 right-3 sm:left-20 sm:right-auto sm:w-[680px] max-w-[calc(100vw-1.5rem)] max-h-[75vh] overflow-y-auto bg-[#07090f]/95 backdrop-blur-2xl border border-white/15 rounded-xl shadow-2xl p-3 z-50 custom-scrollbar">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Controls: Library (MP4 & PNG) + Home/Sim Actions -->
+      <div class="ml-auto flex items-center gap-3 shrink-0">
+        <!-- Home-only compact mobile section links (crossing arrows removed) -->
+        <div id="header-home-icons" class="sm:hidden">
+          <div class="flex items-center gap-3">
+            <button id="btn-nav-about-mobile" type="button" data-scroll-target="section-about"
+              class="sm:hidden text-xs font-medium text-[#8892a4] hover:text-[#e8eaf0] transition-colors">
+              About
+            </button>
+            <button id="btn-nav-credits-mobile" type="button" data-scroll-target="section-credits"
+              class="sm:hidden text-xs font-medium text-[#8892a4] hover:text-[#e8eaf0] transition-colors">
+              Credits
+            </button>
+          </div>
+        </div>
+
+        <!-- Simulation-only calm tools -->
+        <div id="header-sim-tools" class="hidden">
+          <div class="flex items-center gap-3">
+            <!-- Clip Recorder -->
+            <div class="flex items-center bg-[#090b10] border border-white/[0.08] rounded-md overflow-hidden">
+              <button id="btn-record-clip" title="Record MP4 Clip to Desktop & Library (V)"
+                class="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#e8eaf0] hover:bg-white/[0.06] transition-colors">
+                <span id="record-dot" class="w-2 h-2 rounded-full bg-rose-500"></span>
+                <span id="record-btn-label" class="tabular-nums">Rec</span>
+              </button>
+              <div class="w-px h-3.5 bg-white/[0.08]"></div>
+              <select id="record-duration-select" title="Clip Duration"
+                class="bg-transparent text-[11px] font-mono text-[#8892a4] hover:text-[#e8eaf0] px-1.5 py-1 outline-none cursor-pointer">
+                <option value="0" class="bg-black">Manual</option>
+                <option value="5" class="bg-black">5s</option>
+                <option value="10" class="bg-black">10s</option>
+                <option value="15" class="bg-black">15s</option>
+              </select>
+            </div>
+
+            <!-- PNG Snapshot -->
+            <button id="btn-snapshot" title="Save PNG Snapshot to Desktop & Library (P)"
+              class="text-[#8892a4] hover:text-[#e8eaf0] transition-colors p-1.5 rounded-md hover:bg-white/[0.05]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                <circle cx="12" cy="13" r="3"/>
+              </svg>
+            </button>
+
+            <button id="btn-sim-about" type="button" data-scroll-target="section-about" title="About Phymulation"
+              class="hidden sm:inline-flex text-xs font-medium text-[#8892a4] hover:text-[#e8eaf0] transition-colors">
+              About
+            </button>
+
+            <button id="btn-sim-credits" type="button" data-scroll-target="section-credits" title="Credits & Acknowledgments"
+              class="hidden sm:inline-flex text-xs font-medium text-[#8892a4] hover:text-[#e8eaf0] transition-colors">
+              Credits
+            </button>
+
+            <!-- Share / Export Popover Menu -->
+            <div class="relative">
+              <button id="btn-header-share" type="button" title="Share, Export & Lab Notebook"
+                class="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-[#cbd5e1] hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-colors">
+                <span>Share</span>
+                <svg class="w-3 h-3 text-[#8892a4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
+
+              <div id="share-export-popover"
+                class="hidden fixed sm:absolute top-14 sm:top-full right-3 sm:right-0 sm:mt-2 w-[300px] max-w-[calc(100vw-1.5rem)] rounded-xl bg-[#07090f]/95 backdrop-blur-2xl border border-white/15 shadow-2xl p-3 space-y-2.5 z-50">
+                <div class="text-[10px] font-mono uppercase tracking-wider text-zinc-500">Share &amp; Export</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button id="btn-popover-copy-link" type="button"
+                    class="px-2.5 py-1.5 rounded-md bg-white/[0.05] hover:bg-white/[0.11] border border-white/[0.08] text-[11px] font-medium text-zinc-200 transition-colors text-left">
+                    Copy Setup Link
+                  </button>
+                  <button id="btn-popover-copy-embed" type="button"
+                    class="px-2.5 py-1.5 rounded-md bg-white/[0.05] hover:bg-white/[0.11] border border-white/[0.08] text-[11px] font-medium text-zinc-200 transition-colors text-left">
+                    Embed &lt;iframe&gt;
+                  </button>
+                  <button id="btn-popover-save-png" type="button"
+                    class="px-2.5 py-1.5 rounded-md bg-white/[0.05] hover:bg-white/[0.11] border border-white/[0.08] text-[11px] font-medium text-zinc-200 transition-colors text-left">
+                    Save PNG
+                  </button>
+                  <button id="btn-popover-rec-5s" type="button"
+                    class="px-2.5 py-1.5 rounded-md bg-white/[0.05] hover:bg-white/[0.11] border border-white/[0.08] text-[11px] font-medium text-zinc-200 transition-colors text-left">
+                    Record 5s Loop
+                  </button>
+                </div>
+                <form id="popover-nb-form" class="pt-2 border-t border-white/[0.08] space-y-1.5">
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-zinc-500">Save to Lab Notebook</div>
+                  <div class="flex gap-1.5">
+                    <input id="popover-nb-input" type="text" maxlength="160" placeholder="Add observation note..."
+                      class="flex-1 min-w-0 bg-black border border-white/[0.1] focus:border-[#4f7ef7] rounded-md px-2.5 py-1 text-[11px] text-zinc-100 placeholder-zinc-600 outline-none" />
+                    <button type="submit"
+                      class="px-2.5 py-1 rounded-md bg-[#4f7ef7]/85 hover:bg-[#4f7ef7] text-[11px] font-medium text-white shrink-0 transition-colors">
+                      Save
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Presentation Mode Toggle -->
+            <button id="btn-presentation-mode" type="button" title="Presentation Mode (Hide sidebars & enlarge equations)"
+              class="flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-[#cbd5e1] hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-colors">
+              <span class="hidden sm:inline">Present</span>
+            </button>
+
+            <!-- Full View Toggle -->
+            <button id="toggle-right-btn" title="Toggle Full View ( ] )"
+              class="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-[#e8eaf0] bg-[#090b10] hover:bg-white/[0.07] border border-white/[0.08] transition-colors">
+              <svg class="w-3.5 h-3.5 text-[#8892a4]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>
+              </svg>
+              <span id="full-view-label" class="hidden sm:inline">Full View</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Library Button (Always visible on top right: MP4 Videos & PNG Photos) -->
+        <button id="btn-clips-vault" type="button" title="Library — Saved MP4 Videos & PNG Photos"
+          class="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[13px] font-medium text-[#e8eaf0] hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-colors">
+          <span>Library</span>
+          <span id="clips-count-badge" class="text-[11px] font-mono text-[#6b7fa3] tabular-nums">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: MAIN GALLERY HOME SCREEN (TELLURION-INSPIRED EDITORIAL GALLERY ON PURE BLACK) -->
+  <section id="home-gallery-view" class="relative flex-1 min-h-0 overflow-y-auto bg-black custom-scrollbar">
+    <canvas id="ambient-bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
+    <div class="relative z-[1] max-w-[1280px] mx-auto px-5 sm:px-7 py-6 sm:py-8 space-y-5">
+
+      <!-- Hero + Live 3D Mini-Sandbox -->
+      <div class="hero-motion-enter grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-6 lg:gap-8 items-center">
+        <div class="min-w-0 space-y-5">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
+              <h1 class="text-4xl sm:text-5xl font-bold tracking-[-0.03em] leading-[1.08] text-[#e8eaf0]">
+                Phymulation
+              </h1>
+              <button id="btn-home-contact" type="button" data-scroll-target="about-author-contact"
+                class="text-sm sm:text-base font-mono font-normal text-[#cbd5e1] hover:text-white transition-colors">
+                By Pratik
+              </button>
+            </div>
+            <p class="text-[15px] sm:text-base text-[#cbd5e1] leading-relaxed max-w-2xl">
+              Interactive 3D physics and math lab—watch equations move.
+            </p>
+          </div>
+
+          <!-- Search Bar -->
+          <div class="relative max-w-xl">
+            <svg class="w-4 h-4 text-[#8892a4] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+            </svg>
+            <input id="home-search-input" type="text" placeholder="Search simulations, topics, equations..."
+              class="w-full bg-[#090b10] border border-white/[0.1] focus:border-white/30 rounded-md pl-10 pr-4 py-2.5 text-[15px] text-[#e8eaf0] placeholder-[#6b7fa3] outline-none transition-colors" />
+          </div>
+        </div>
+
+        <!-- Draggable 3D Mini-Sandbox (Simulation of the Day) -->
+        <div class="rounded-xl bg-[#05070c]/95 border border-white/[0.1] overflow-hidden shadow-2xl">
+          <div id="hero-sandbox-wrap" class="relative w-full aspect-[16/10] bg-[#05070c]">
+            <canvas id="hero-sandbox-canvas" class="block w-full h-full outline-none cursor-grab active:cursor-grabbing"></canvas>
+
+            <!-- Top-left caption -->
+            <div class="absolute top-2.5 left-2.5 pointer-events-none flex items-center gap-2 px-2 py-1 rounded-md bg-black/70 backdrop-blur-sm border border-white/[0.08]">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+              <span class="text-[10px] font-mono uppercase tracking-wider text-[#94a3b8]">Featured</span>
+              <span class="text-zinc-700 text-[10px]">·</span>
+              <span id="hero-sandbox-tag" class="text-[10px] font-mono text-[#38bdf8]">Chaos · RK4</span>
+            </div>
+
+            <!-- Top-right quick cycle -->
+            <button id="hero-sandbox-next" type="button" title="Switch featured 3D simulation"
+              class="absolute top-2.5 right-2.5 px-2 py-1 rounded-md text-[10px] font-mono text-[#cbd5e1] hover:text-white bg-black/70 hover:bg-black/90 backdrop-blur-sm border border-white/[0.1] transition-colors">
+              ↻ Next
+            </button>
+
+            <!-- Bottom title & Open CTA -->
+            <div class="absolute inset-x-0 bottom-0 px-3 py-2.5 bg-gradient-to-t from-black/90 via-black/55 to-transparent flex items-end justify-between gap-2 pointer-events-none">
+              <div class="min-w-0">
+                <div id="hero-sandbox-title" class="text-xs sm:text-[13px] font-semibold text-[#e8eaf0] truncate">
+                  Lorenz Strange Attractor
+                </div>
+                <div class="text-[10px] font-mono text-[#8892a4]">Drag to orbit · Live 3D</div>
+              </div>
+              <button id="hero-sandbox-open" type="button"
+                class="pointer-events-auto shrink-0 px-2.5 py-1 rounded-md text-[11px] font-medium text-white bg-[#4f7ef7]/85 hover:bg-[#4f7ef7] transition-colors">
+                Open Lab →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category & Difficulty Filter Chips -->
+      <div class="pt-3 border-t border-white/[0.07] space-y-2.5">
+        <div id="home-category-pills" class="flex flex-wrap items-center gap-1.5">
+          <!-- Populated dynamically by uiController.js -->
+        </div>
+        <div id="home-difficulty-pills" class="flex flex-wrap items-center gap-1.5">
+          <!-- Populated dynamically by uiController.js -->
+        </div>
+      </div>
+
+      <!-- Categorized Simulation Thumbnail Sections -->
+      <div id="home-gallery-sections" class="space-y-9 pb-4">
+        <!-- Populated dynamically by uiController.js -->
+      </div>
+
+      <!-- SECTION 1: UPCOMING SIMULATIONS (INTERACTIVE UPVOTE BOARD) -->
+      <section id="section-upcoming" class="reveal-section pt-12 border-t border-white/[0.07] space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div class="space-y-1.5 max-w-2xl">
+            <h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#e8eaf0]">
+              Upcoming Simulations
+            </h2>
+            <p class="text-[14px] text-[#8892a4] leading-relaxed">
+              Upvote what you want built next or submit a 1-line topic request.
+            </p>
+          </div>
+          <a href="mailto:pratik.stem.21@gmail.com?subject=Phymulation%20Topic%20Request"
+            class="text-xs font-mono text-[#6b7fa3] hover:text-[#e8eaf0] underline underline-offset-4 decoration-white/20 shrink-0">
+            Email a detailed brief →
+          </a>
+        </div>
+
+        <!-- Inline 1-line topic request -->
+        <form id="upcoming-request-form" class="flex flex-col sm:flex-row gap-2.5 max-w-2xl">
+          <input id="upcoming-request-input" type="text" maxlength="110" required
+            placeholder="Suggest a physics or math topic (e.g., Double-Slit Quantum Eraser)..."
+            class="flex-1 bg-[#090b10] border border-white/[0.1] focus:border-[#4f7ef7] rounded-md px-3.5 py-2 text-xs sm:text-sm text-[#e8eaf0] placeholder-[#6b7fa3] outline-none transition-colors" />
+          <button type="submit"
+            class="px-4 py-2 rounded-md text-xs font-medium text-white bg-[#4f7ef7]/85 hover:bg-[#4f7ef7] transition-colors shrink-0">
+            + Request Topic
+          </button>
+        </form>
+
+        <!-- Dynamic Upvote Cards Grid -->
+        <div id="upcoming-board-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Populated dynamically by uiController.js -->
+        </div>
+      </section>
+
+      <!-- SECTION 2: ABOUT (INLINE, TELLURION STYLE — EDITABLE BY PRATIK) -->
+      <section id="section-about" class="reveal-section pt-12 border-t border-white/[0.07] space-y-10">
+        <div class="space-y-4 max-w-3xl">
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#e8eaf0]">
+            About Phymulation
+          </h2>
+          <p class="text-[15px] text-[#cbd5e1] leading-relaxed">
+            Phymulation is a browser-based laboratory of interactive 3D physics and mathematics simulations. Powered by real-time numerical solvers and live equations, every module lets you adjust parameters, inspect phase spaces, and explore systems spanning classical mechanics, fluid dynamics, electrodynamics, quantum theory, and relativity. Built with AI-assisted workflows and refined continuously—reach out via
+            <button type="button" data-scroll-target="about-author-contact" class="text-white underline underline-offset-4 decoration-white/25 hover:decoration-white transition-colors">Contact</button>
+            if there’s a topic or experiment you want to see built next.
+          </p>
+        </div>
+
+        <div id="about-author-contact" class="space-y-4">
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#e8eaf0]">Author</h2>
+          <div class="grid grid-cols-1 md:grid-cols-[235px_1fr] gap-8 items-start">
+            <!-- Author Portrait & Direct Contact Links -->
+            <div class="space-y-3.5">
+              <div class="w-40 h-40 sm:w-44 sm:h-44 rounded-lg overflow-hidden border border-white/[0.12] bg-[#090b10]">
+                <img src="./assets/pratik-profile.jpg" alt="Pratik" class="w-full h-full object-cover object-[50%_40%]" />
+              </div>
+              <div class="space-y-2 text-xs">
+                <div class="flex items-center gap-2">
+                  <a href="mailto:pratik.stem.21@gmail.com"
+                    class="inline-flex items-center gap-2 text-[#8892a4] hover:text-[#e8eaf0] transition-colors min-w-0 truncate">
+                    <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                    <span class="font-mono truncate">pratik.stem.21@gmail.com</span>
+                  </a>
+                  <button id="btn-copy-email" type="button"
+                    class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/[0.05] hover:bg-white/[0.1] text-[#8892a4] hover:text-white border border-white/[0.08] shrink-0">
+                    Copy
+                  </button>
+                </div>
+                <a href="http://www.youtube.com/@Pratikykr" target="_blank" rel="noopener noreferrer"
+                  class="flex items-center gap-2 text-[#8892a4] hover:text-[#e8eaf0] transition-colors">
+                  <svg class="w-3.5 h-3.5 text-red-400 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                  </svg>
+                  <span>YouTube · @Pratikykr</span>
+                </a>
+                <a href="https://www.instagram.com/pratik_ykr/" target="_blank" rel="noopener noreferrer"
+                  class="flex items-center gap-2 text-[#8892a4] hover:text-[#e8eaf0] transition-colors">
+                  <svg class="w-3.5 h-3.5 text-pink-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                    <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/>
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+                  </svg>
+                  <span>Instagram · @pratik_ykr</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Author Bio & Stack -->
+            <div class="space-y-4">
+              <div>
+                <h3 class="text-xl font-semibold text-[#e8eaf0]">Pratik Maity</h3>
+                <p class="text-xs font-mono text-[#94a3b8] mt-1">BSc Physics student</p>
+                <p class="text-xs font-mono text-[#6b7fa3] mt-0.5">Creator of Phymulation</p>
+              </div>
+              <p class="text-[15px] text-[#cbd5e1] leading-relaxed max-w-2xl">
+                I’m a physics undergraduate, educator, and visual communicator who believes the fastest way to grasp a theory is to watch its equations move. Between studying topics like quantum mechanics and teaching physics to students, I build interactive 3D simulations here on Phymulation to turn dense derivations into hands-on intuition. Beyond the website, I also create animated physics and mathematics explainers on
+                <a href="http://www.youtube.com/@Pratikykr" target="_blank" rel="noopener noreferrer" class="text-white underline underline-offset-4 decoration-white/25 hover:decoration-white">YouTube</a>
+                and
+                <a href="https://www.instagram.com/pratik_ykr/" target="_blank" rel="noopener noreferrer" class="text-white underline underline-offset-4 decoration-white/25 hover:decoration-white">Instagram</a>.
+              </p>
+              <div class="space-y-2 pt-1">
+                <div class="text-[11px] font-mono uppercase tracking-[0.14em] text-[#6b7fa3]">Built with</div>
+                <div class="flex flex-wrap gap-1.5 text-xs font-mono text-[#8892a4]">
+                  <span class="px-2.5 py-1 rounded bg-[#090b10] border border-white/[0.07]">Vanilla JavaScript</span>
+                  <span class="px-2.5 py-1 rounded bg-[#090b10] border border-white/[0.07]">Three.js / WebGL2</span>
+                  <span class="px-2.5 py-1 rounded bg-[#090b10] border border-white/[0.07]">KaTeX</span>
+                  <span class="px-2.5 py-1 rounded bg-[#090b10] border border-white/[0.07]">Canvas2D</span>
+                  <span class="px-2.5 py-1 rounded bg-[#090b10] border border-white/[0.07]">Tailwind CSS</span>
+                  <span class="px-2.5 py-1 rounded bg-[#090b10] border border-white/[0.07]">Python / FFmpeg</span>
+                  <span class="px-2.5 py-1 rounded bg-[#090b10] border border-white/[0.07]">Motion Graphics</span>
+                  <span class="px-2.5 py-1 rounded bg-[#090b10] border border-white/[0.07]">RK4 / Verlet / LBM</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: CONTRIBUTE -->
+      <section id="section-contribute" class="reveal-section pt-12 border-t border-white/[0.07] space-y-4 max-w-3xl">
+        <h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#e8eaf0]">
+          Report an issue or suggest a simulation
+        </h2>
+        <p class="text-[15px] text-[#8892a4] leading-relaxed">
+          Phymulation improves through reader feedback. Email me at
+          <a href="mailto:pratik.stem.21@gmail.com?subject=Phymulation%3A%20"
+            class="text-[#e8eaf0] underline underline-offset-4 decoration-white/25 hover:decoration-white font-mono text-xs">pratik.stem.21@gmail.com</a>
+          with <strong class="text-[#e8eaf0] font-medium">Phymulation</strong> in the subject line if you notice anything worth improving:
+        </p>
+        <ul class="space-y-1.5 text-[14px] text-[#8892a4] list-disc list-inside leading-relaxed">
+          <li>Visual glitches or 3D camera framing issues in any simulation</li>
+          <li>Physics sign errors, unit mismatches, or misleading derivations</li>
+          <li>Textbook references or chapter citations you’d like added</li>
+          <li>Requests for new physics, fluid, or mathematical simulations</li>
+        </ul>
+      </section>
+
+      <!-- SECTION 4: CREDITS -->
+      <section id="section-credits" class="reveal-section pt-12 border-t border-white/[0.07] space-y-8">
+        <h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#e8eaf0]">Credits</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+          <div class="space-y-3">
+            <h3 class="text-sm font-semibold text-[#e8eaf0]">Authorship</h3>
+            <div class="divide-y divide-white/[0.06] text-xs sm:text-[13px]">
+              <div class="py-2 flex justify-between gap-4"><span class="text-[#8892a4]">Creator &amp; Direction</span><span class="text-[#e8eaf0]">Pratik Maity</span></div>
+              <div class="py-2 flex justify-between gap-4"><span class="text-[#8892a4]">Motion Graphics &amp; Explainers</span><span class="text-[#e8eaf0]">Pratik Maity</span></div>
+              <div class="py-2 flex justify-between gap-4"><span class="text-[#8892a4]">3D Physics Simulations</span><span class="text-[#e8eaf0]">Phymulation Studio</span></div>
+              <div class="py-2 flex justify-between gap-4"><span class="text-[#8892a4]">Numerical Solvers</span><span class="text-[#e8eaf0]">RK4 · Verlet · LBM · FD</span></div>
+              <div class="py-2 flex justify-between gap-4"><span class="text-[#8892a4]">Visual Inspiration</span><span class="text-[#e8eaf0]">Tellurion (tellurion.dev)</span></div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="text-sm font-semibold text-[#e8eaf0]">Libraries &amp; Textbook Foundations</h3>
+            <div class="divide-y divide-white/[0.06] text-xs sm:text-[13px]">
+              <div class="py-2 flex justify-between gap-4"><span class="text-[#8892a4]">WebGL2 Engine</span><span class="text-[#e8eaf0] font-mono">Three.js r170</span></div>
+              <div class="py-2 flex justify-between gap-4"><span class="text-[#8892a4]">Equation Typesetting</span><span class="text-[#e8eaf0] font-mono">KaTeX 0.16.11</span></div>
+              <div class="py-2 flex justify-between gap-4"><span class="text-[#8892a4]">Typography</span><span class="text-[#e8eaf0] font-mono">Plus Jakarta Sans · IBM Plex Mono</span></div>
+              <div class="py-2 flex justify-between gap-4"><span class="text-[#8892a4]">Canonical Texts</span><span class="text-[#e8eaf0] text-right">Goldstein · Griffiths · Landau · Sakurai · Hecht</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Editorial Footer -->
+      <footer class="pt-10 pb-8 border-t border-white/[0.06] flex flex-col items-center gap-2 text-center text-xs text-[#6b7fa3]">
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <span class="text-[#e8eaf0] font-medium">Phymulation</span>
+          <span>&middot;</span>
+          <span>24 interactive 3D simulations</span>
+          <span>&middot;</span>
+          <span>Built by Pratik</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <button type="button" data-scroll-target="section-upcoming" class="hover:text-[#e8eaf0] transition-colors">Upcoming</button>
+          <button type="button" data-scroll-target="section-about" class="hover:text-[#e8eaf0] transition-colors">About</button>
+          <button type="button" data-scroll-target="section-contribute" class="hover:text-[#e8eaf0] transition-colors">Contribute</button>
+          <button type="button" data-scroll-target="section-credits" class="hover:text-[#e8eaf0] transition-colors">Credits</button>
+          <span>&middot;</span>
+          <a href="mailto:pratik.stem.21@gmail.com" class="hover:text-[#e8eaf0] transition-colors">pratik.stem.21@gmail.com</a>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- VIEW 2: INTERACTIVE 3D SIMULATION WORKSPACE (FULL-WIDTH CANVAS + RIGHT INSPECTOR) -->
+  <div id="sim-workspace-view" class="hidden flex-1 min-h-0 flex relative overflow-hidden bg-black">
+
+    <!-- CENTER FULL-VIEWPORT 3D WEBGL CANVAS -->
+    <main id="viewport-container" class="flex-1 min-w-0 relative h-full overflow-hidden bg-black">
+      <canvas id="webgl-canvas" class="block w-full h-full outline-none cursor-grab active:cursor-grabbing"></canvas>
+
+      <!-- Minimal Top-Left Hint (Zero redundant title chrome; fades after first orbit interaction) -->
+      <div class="absolute top-3 left-3 pointer-events-none flex flex-col gap-1 max-w-[calc(100%-7.5rem)]">
+        <span id="viewport-orbit-hint" class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-black/55 backdrop-blur-sm text-[10px] text-zinc-500 font-mono transition-opacity duration-500">
+          Drag: Orbit · Right-Drag: Pan · Scroll: Zoom
+        </span>
+        <span id="viewport-interact-hint" class="hidden px-2 py-0.5 rounded bg-sky-500/10 border border-sky-400/25 text-[10px] font-mono text-sky-300 w-fit">
+        </span>
+      </div>
+
+      <!-- Top-Right 3D Axis Orientation Gizmo -->
+      <div class="absolute top-3 right-3 pointer-events-none flex flex-col items-center">
+        <div class="w-[78px] h-[78px] rounded-lg bg-black/75 backdrop-blur-md border border-white/[0.08] overflow-hidden relative">
+          <canvas id="gizmo-canvas" width="156" height="156" class="w-full h-full block"></canvas>
+        </div>
+      </div>
+
+      <!-- Minimal Save / Recording Toast Notification -->
+      <div id="studio-toast"
+        class="hidden absolute top-14 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-lg bg-[#080808]/95 border border-white/15 text-xs font-mono text-zinc-200 shadow-xl pointer-events-none z-20 max-w-[90%] truncate">
+      </div>
+
+      <!-- Presentation Mode Enlarged Equation Overlay -->
+      <div id="presentation-eq-overlay"
+        class="hidden absolute bottom-16 left-4 right-4 sm:right-auto sm:max-w-2xl p-4 rounded-xl bg-black/80 backdrop-blur-xl border border-white/15 shadow-2xl z-20 space-y-2.5">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-[#4f7ef7] shrink-0"></span>
+            <span id="presentation-sim-title" class="text-sm font-semibold text-white truncate">Simulation</span>
+          </div>
+          <button id="btn-exit-presentation" type="button"
+            class="px-2.5 py-1 rounded-md text-[11px] font-mono text-zinc-300 hover:text-white bg-white/[0.08] hover:bg-white/[0.15] border border-white/10 shrink-0">
+            Exit Present (Esc)
+          </button>
+        </div>
+        <div id="presentation-eq-math" class="text-base sm:text-lg text-white overflow-x-auto"></div>
+      </div>
+
+      <!-- Bottom-Center Floating Playback & Camera Bar -->
+      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 max-w-[calc(100%-1.5rem)] z-10 pointer-events-auto">
+        <div class="flex flex-wrap items-center justify-center gap-1 px-2 py-1.5 rounded-xl bg-[#060606]/90 backdrop-blur-xl border border-white/[0.1] shadow-2xl">
+          <!-- Play / Pause -->
+          <button id="btn-play-pause" title="Play / Pause (Space)"
+            class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-white text-black font-semibold text-xs transition-colors">
+            <svg id="icon-pause" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+            </svg>
+            <svg id="icon-play" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+            <span id="play-pause-label">Pause</span>
+          </button>
+
+          <!-- Step Forward -->
+          <button id="btn-step" title="Step Forward 1 Frame"
+            class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.07] transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 5l9 7-9 7V5zm12 0v14"/>
+            </svg>
+          </button>
+
+          <!-- Reset -->
+          <button id="btn-reset" title="Reset Simulation (R)"
+            class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.07] transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+          </button>
+
+          <!-- Safe Explicit Re-seed / Perturb -->
+          <button id="btn-perturb" title="Re-seed / Perturb Physics State (N)"
+            class="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-sky-300 hover:text-white bg-sky-500/10 hover:bg-sky-500/20 border border-sky-400/25 transition-colors">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+            <span class="hidden sm:inline">Perturb</span>
+          </button>
+
+          <div class="h-4 w-px bg-white/10 mx-1"></div>
+
+          <!-- Speed Multiplier -->
+          <div class="flex items-center gap-1.5 px-1">
+            <span class="text-[10px] font-mono text-zinc-500">SPEED</span>
+            <input id="time-scale-slider" type="range" min="0.1" max="5.0" step="0.1" value="1.0"
+              class="w-14 sm:w-20 studio-slider" />
+            <span id="time-scale-label" class="text-[11px] font-mono text-zinc-300 w-8 text-right tabular-nums">1.0×</span>
+          </div>
+
+          <div class="h-4 w-px bg-white/10 mx-1 hidden sm:block"></div>
+
+          <!-- Universal Math Overlays Toggle -->
+          <button id="btn-math-overlays" title="Toggle Math Overlays: Vectors, Grids & Landmarks (M)"
+            class="px-2 py-1 rounded-md text-[11px] font-medium text-white bg-[#4f7ef7]/20 border border-[#4f7ef7]/45 hover:bg-[#4f7ef7]/30 transition-colors">
+            Overlays
+          </button>
+
+          <div class="h-4 w-px bg-white/10 mx-1 hidden sm:block"></div>
+
+          <!-- Camera Presets (Keys 1-5) -->
+          <div class="flex items-center gap-0.5">
+            <button data-cam="iso" title="Isometric View (1)" class="cam-preset-btn px-2 py-1 rounded-md text-[11px] font-medium text-zinc-400 hover:text-white hover:bg-white/[0.07] transition-colors">Iso</button>
+            <button data-cam="top" title="Top View (2)" class="cam-preset-btn px-2 py-1 rounded-md text-[11px] font-medium text-zinc-400 hover:text-white hover:bg-white/[0.07] transition-colors">Top</button>
+            <button data-cam="front" title="Front View (3)" class="cam-preset-btn px-2 py-1 rounded-md text-[11px] font-medium text-zinc-400 hover:text-white hover:bg-white/[0.07] transition-colors">Front</button>
+            <button data-cam="side" title="Side View (4)" class="cam-preset-btn px-2 py-1 rounded-md text-[11px] font-medium text-zinc-400 hover:text-white hover:bg-white/[0.07] transition-colors">Side</button>
+            <button id="btn-auto-orbit" title="Toggle Auto-Orbit (5)"
+              class="ml-0.5 px-2 py-1 rounded-md text-[11px] font-medium text-zinc-400 hover:text-white border border-white/10 hover:bg-white/[0.07] transition-colors">
+              Orbit
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT COLLAPSIBLE INSPECTOR PANEL (TABBED) -->
+    <aside id="right-inspector"
+      class="w-96 shrink-0 bg-[#050505] border-l border-white/[0.08] flex flex-col min-h-0 transition-all duration-200 ease-out overflow-hidden z-10">
+
+      <!-- Tab Bar -->
+      <div class="grid grid-cols-3 border-b border-white/[0.07] bg-black p-1 gap-1 shrink-0">
+        <button data-tab="controls"
+          class="inspector-tab-btn py-1.5 px-2 rounded-md text-xs font-medium transition-colors bg-white/[0.08] text-white border border-white/10">
+          Controls
+        </button>
+        <button data-tab="theory"
+          class="inspector-tab-btn py-1.5 px-2 rounded-md text-xs font-medium transition-colors text-zinc-500 hover:text-zinc-200 border border-transparent">
+          Theory &amp; Math
+        </button>
+        <button data-tab="telemetry"
+          class="inspector-tab-btn py-1.5 px-2 rounded-md text-xs font-medium transition-colors text-zinc-500 hover:text-zinc-200 border border-transparent">
+          Live Data
+        </button>
+      </div>
+
+      <!-- Tab 1: Controls -->
+      <div id="tab-panel-controls" class="inspector-tab-panel flex-1 min-h-0 overflow-y-auto p-3.5 space-y-4 custom-scrollbar">
+      </div>
+
+      <!-- Tab 2: Theory & Math -->
+      <div id="tab-panel-theory" class="inspector-tab-panel hidden flex-1 min-h-0 overflow-y-auto p-3.5 space-y-4 custom-scrollbar select-text">
+      </div>
+
+      <!-- Tab 3: Live Data -->
+      <div id="tab-panel-telemetry" class="inspector-tab-panel hidden flex-1 min-h-0 overflow-y-auto p-3.5 space-y-4 custom-scrollbar">
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- LIBRARY MODAL (MEDIA MP4/PNG + LAB NOTEBOOK PRESETS & NOTES) -->
+  <div id="clips-vault-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl max-h-[85vh] bg-[#050505] border border-white/15 rounded-xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-[#4f7ef7] shrink-0"></span>
+          <h2 class="text-sm font-semibold text-white">Library</h2>
+          <div class="flex items-center gap-1 bg-black border border-white/[0.08] rounded-lg p-0.5">
+            <button id="btn-lib-tab-media" type="button"
+              class="px-2.5 py-1 rounded-md text-xs font-medium bg-white/[0.1] text-white transition-colors">
+              Media (.mp4 / .png)
+            </button>
+            <button id="btn-lib-tab-notebook" type="button"
+              class="px-2.5 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-white transition-colors">
+              Lab Notebook
+            </button>
+          </div>
+        </div>
+        <button id="btn-close-clips-vault"
+          class="px-2.5 py-1 rounded-md text-xs text-zinc-400 hover:text-white hover:bg-white/[0.07] border border-white/[0.08] transition-colors">
+          Close
+        </button>
+      </div>
+      <div id="clips-vault-body" class="flex-1 min-h-0 overflow-y-auto p-4 custom-scrollbar">
+      </div>
+      <div id="library-notebook-body" class="hidden flex-1 min-h-0 overflow-y-auto p-4 custom-scrollbar">
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js?v=32"></script>
+</body>
+</html>

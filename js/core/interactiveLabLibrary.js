@@ -1,0 +1,951 @@
+/**
+ * Active-Learning Metadata for all 24 Phymulation Modules:
+ * 1. PRESET_EXPLANATIONS: 1-sentence physical explanations ("Try This" cards)
+ * 2. LAB_CHALLENGES: Live verifiable mini-challenges per module
+ * 3. EQUATION_LINKS: Bidirectional equation-term <-> 3D scene object & slider links
+ */
+
+const clamp01 = (x) => Math.max(0, Math.min(1, Number.isFinite(x) ? x : 0));
+
+export const PRESET_EXPLANATIONS = {
+  'classical-mechanics': {
+    'Chaotic High-Energy Swing': 'Because double-pendulum energy allows full inversions, an initial 0.001° twin offset grows exponentially—revealing deterministic chaos.',
+    'Small-Angle Quasi-Periodic': 'At small angles nonlinear couplings stay weak, so both pendulums exchange energy smoothly in nearly closed Lissajous beats.',
+    '45° Drag vs Vacuum': 'Quadratic air resistance continuously removes mechanical energy, shortening range and curving the descent steeper than the vacuum parabola.',
+    'Heavy Cannonball (Low Drag)': 'With a high mass-to-drag ratio, inertial momentum dominates air resistance, keeping the trajectory close to the ideal vacuum curve.',
+  },
+  'classical-rigid-body-top': {
+    'Cuspidal Nutation + Precession': 'Releasing the top from zero azimuthal velocity forces it to dip downward first, converting gravitational potential into looping nutation cusps.',
+    'Smooth Steady Precession': 'Matching initial precession rate Ω to mgL/(I₃ω₃) balances the gyroscopic torque smoothly with almost no vertical nodding.',
+    'Dzhanibekov Intermediate Axis Flip': 'In torque-free space, rotation about the middle principal inertia axis I₂ is linearly unstable, causing periodic 180° flips.',
+  },
+  'classical-central-force': {
+    'Rutherford α-Scattering Beam': 'Repulsive 1/r² Coulomb forces bend close-impact α-particles into hyperbolas while distant beams skim past nearly undeflected.',
+    'Closed Kepler Ellipse (−k/r)': 'An exact −k/r potential satisfies Bertrand’s theorem and preserves the Laplace-Runge-Lenz vector, locking every orbit into a closed ellipse.',
+    'Bertrand Isotropic Oscillator (r²)': 'A linear restoring force F = −kr also closes every bound orbit, forming symmetric centered ellipses with period independent of amplitude.',
+    'Yukawa Precessing Rosette': 'Screening the 1/r potential with exp(−r/λ) breaks the hidden symmetry of Kepler’s problem, causing the periapsis to precess every revolution.',
+  },
+  'classical-three-body-lagrange': {
+    'Figure-8 Choreography': 'Three equal masses chase each other along a single zero-angular-momentum figure-eight curve discovered numerically by Moore and Chenciner-Montgomery.',
+    'Lagrange L₄ Trojan Orbit': 'At the 60° equilateral triangle vertex, combined gravity and centrifugal forces balance, letting a light third body co-orbit stably.',
+    '3D Inclined Triple System': 'Tilting the outer perturber’s orbital plane drives Kozai-Lidov oscillations that trade eccentricity for inclination in 3D.',
+    'Chaotic Binary Slingshot': 'Close three-body encounters lack analytic integrals of motion, violently ejecting the lightest star via gravitational slingshot.',
+  },
+  'classical-variational-brachistochrone': {
+    'Classic Brachistochrone Race': 'An inverted cycloid trades an early steep drop for high speed across the middle, beating even the shortest straight-line path.',
+    'Long-Span Dipping Cycloid': 'Over wide horizontal spans, the optimal cycloid dips below the target altitude before climbing back up to minimize total transit time.',
+    'Tautochrone Isochronous Drop': 'Along a cycloid bowl, gravity’s tangential restoring force scales linearly with arc length s, making all release heights arrive in identical time.',
+  },
+  'classical-coriolis-foucault': {
+    'Paris Foucault (λ = 49° N)': 'Earth’s vertical spin component Ω sin λ twists the Foucault pendulum’s plane clockwise by roughly 11.3° per hour without touching its pivot.',
+    'North Pole Max Precession (λ = 90°)': 'Directly above the spin axis, the inertial frame rotates underneath at full Ω, precessing the swing plane through 360° every sidereal day.',
+    'Equator Zero Precession (λ = 0°)': 'At the equator Earth’s rotation vector lies purely horizontal (sin λ = 0), so a Foucault pendulum never precesses.',
+    'Coriolis Puck Deflection': 'Moving radially outward across a spinning turntable forces the free puck to curve sideways under −2m(ω × v) in the rotating frame.',
+  },
+  'classical-hamiltonian-liouville': {
+    'Pendulum Separatrix Saddle Shear': 'Near the unstable upright saddle point, Hamiltonian flow stretches a compact phase patch into thin filaments while conserving exact area.',
+    'Pendulum Trapped Libration': 'Inside the separatrix energy contour, orbits remain permanently trapped in closed clockwise oscillations around equilibrium.',
+    'Double-Well Homoclinic Loop': 'A small kick pushes trajectories across the central barrier between symmetric potential wells along the homoclinic figure-eight.',
+    'Anharmonic Differential Twist': 'Because oscillation frequency depends on amplitude, outer parts of the patch lag behind inner parts and wind into a spiral.',
+  },
+  'classical-coupled-oscillators': {
+    'Beat Phenomenon (Energy Transfer)': 'Weak coupling splits normal-mode frequencies slightly, making total energy slosh periodically back and forth between the two masses.',
+    'Symmetric Normal Mode (q₊)': 'Displacing both masses equally leaves the center spring unstretched, so the system oscillates cleanly at a single lower frequency √(k/m).',
+    'Antisymmetric Normal Mode (q₋)': 'Moving the masses oppositely compresses the center coupling spring maximally, raising the normal frequency to √((k+2k_c)/m).',
+    'Driven Resonance (ω_d ≈ ω₊)': 'Pumping energy near a natural eigenfrequency overwhelms light damping and drives huge steady-state amplitude growth.',
+  },
+  'fluid-bernoulli-venturi': {
+    'Inviscid Water Venturi': 'Mass conservation (A₁v₁ = A₂v₂) accelerates water in the throat, dropping static pressure proportionally to ½ρ(v₂² − v₁²).',
+    'Cavitation-Threshold Throat': 'Extreme constriction speeds up the flow until static throat pressure plunges toward vapor pressure, risking boiling cavitation bubbles.',
+    'High-Viscosity Lossy Diffuser': 'Adding viscous head loss drains total mechanical pressure downstream so pressure never fully recovers back to P₁.',
+  },
+  'fluid-hydrostatics-torricelli': {
+    'Wood Block Floating + Mid Orifice': 'Archimedes’ buoyancy floats the lighter block at submerged fraction ρ_obj/ρ_f while the open orifice shoots a parabolic jet at v = √(2gΔh).',
+    'Iceberg (92% Submerged) Sealed': 'With 90% of seawater’s density, roughly 90% of the iceberg sits below the waterline while the sealed tank maintains constant head.',
+    'Heavy Steel Sinks in Water': 'Because block density exceeds fluid density, weight overwhelms maximum displaced buoyancy and drives the block straight to the tank floor.',
+    'Max-Range Torricelli (h_o = h/2)': 'Setting the orifice at half the water depth maximizes the horizontal parabolic landing range R = 2√(h_o(h − h_o)) = h.',
+  },
+  'fluid-karman-vortex': {
+    'Classic Vortex Street (Re = 140)': 'Above Re ≈ 47, shear layers behind the cylinder destabilize into alternating clockwise and counterclockwise Kármán vortices.',
+    'Steady Laminar Twin Eddies (Re = 25)': 'Viscous diffusion dominates inertia at low Reynolds number, locking two symmetric stationary recirculation bubbles behind the cylinder.',
+    'High-Re Energetic Wake (Re = 240)': 'Higher inflow inertia sharpens vortex roll-up and increases the Strouhal shedding frequency f ≈ 0.21 U/D.',
+    'Velocity Magnitude Map': 'Coloring speed highlights the fast boundary-layer acceleration squeezing around the top and bottom shoulders of the cylinder.',
+  },
+  'fluid-magnus-potential': {
+    'Standard Upward Magnus Lift': 'Clockwise circulation speeds up airflow over the top and slows it underneath, lowering top pressure to generate upward Kutta-Joukowski lift.',
+    'Zero Spin Symmetric Potential Flow': 'Without circulation Γ = 0, front-rear and top-bottom pressures cancel symmetrically—producing zero net lift (d’Alembert’s paradox).',
+    'Critical Merged Stagnation (Γ = 4πRU)': 'At critical spin Γ = 4πRU, both stagnation points coalesce at the cylinder’s bottom pole; faster spin detaches them into the fluid.',
+    'Reverse Downforce Spin (−Γ)': 'Reversing spin circulation flips the pressure asymmetry, pushing the cylinder downward like a Formula-1 front wing or topspin ball.',
+  },
+  'fluid-shallow-water': {
+    'Shoaling Waves over Reef': 'Because shallow-water wave speed c = √(gH) slows over the submerged reef, crests bunch together and grow taller.',
+    'Circular Wave Interference': 'Twin periodic sources radiate concentric ripples whose crests reinforce along hyperbolic constructive-interference fringes.',
+    'Sloshing Basin Seiche': 'Driving near the fundamental basin mode sets up a standing seiche slosh with nodes in the middle and maximum amplitude at the walls.',
+  },
+  'fluid-viscous-poiseuille': {
+    'Pipe Parabolic Laminar': 'Balancing pressure gradient against radial viscous shear yields Poiseuille’s exact parabolic flow profile with zero slip at the walls.',
+    'Pure Couette Linear Shear': 'Zero pressure gradient with a moving upper plate produces constant shear stress and a clean linear velocity ramp.',
+    'Adverse Pressure Backflow': 'An opposing pressure gradient pushes slow fluid near the stationary bottom wall backward while the top plate drags upper layers forward.',
+    'Combined Poiseuille + Couette': 'Superposing wall shear and pressure drive shifts the peak velocity smoothly away from the centerline.',
+  },
+  'electrodynamics-lorentz': {
+    'Pure Helical Cyclotron': 'A uniform magnetic field does zero work on the charge, bending perpendicular velocity into a circle while parallel speed glides along B.',
+    'E × B Cycloid Drift': 'Crossed E and B fields accelerate and decelerate the charge asymmetrically each cycle, generating steady E×B drift perpendicular to both.',
+    'Tilted B-Field Helix': 'Tilting the magnetic field vector tilts the entire cyclotron axis in 3D, with gyration spiraling strictly around B̂.',
+    'Negative Charge (−q) Reversal': 'Flipping charge sign reverses both Lorentz gyration handedness and the electric-field acceleration direction.',
+  },
+  'quantum-hydrogen-orbitals': {
+    '3d_z² Torus & Lobes (3,2,0)': 'The n=3, l=2, m=0 harmonic concentrates electron probability along ±z lobes ringed by an opposite-phase equatorial torus.',
+    '1s Ground State (1,0,0)': 'With zero angular or radial nodes, the hydrogen ground state forms a spherically symmetric exponential probability cloud.',
+    '2p_z Dumbbell (2,1,0)': 'Angular node cos θ = 0 splits the 2p_z wavefunction across the xy-plane into two opposite-phase lobes.',
+    '3s Concentric Nodes (Cutaway)': 'Slicing open 3s reveals two spherical radial nodes where ψ crosses zero between concentric probability shells.',
+    '3d_{x²-y²} Clover (3,2,2)': 'Superposing m = ±2 spherical harmonics produces a four-leaf clover with alternating wavefunction signs every 90°.',
+    '4f Ring Multipole (4,3,1) Complex': 'Complex azimuthal eigenstates exp(imφ) carry quantized orbital angular momentum ħm, visible as a smooth phase rainbow around z.',
+  },
+  'optics-double-slit': {
+    '532 nm Green Laser (Classic)': 'Monochromatic green waves diffract through twin slits and superpose into crisp Young fringes modulated by single-slit diffraction.',
+    '633 nm Red HeNe Wide Fringes': 'Longer red wavelengths widen the path-difference angle λ/d, spreading the interference fringes farther apart on the screen.',
+    '405 nm Violet Fine Fringes': 'Short violet wavelengths combined with wide slit separation d pack dozens of sharp high-frequency fringes across the detector.',
+    'Wide Slit Diffraction Dominated': 'Widening each slit narrows its sinc²(β) diffraction envelope, extinguishing higher-order interference peaks early.',
+  },
+  'thermo-ideal-gas': {
+    'Room Temp Argon (300 K)': 'Elastic 3D hard-sphere collisions rapidly relax particle speeds onto the theoretical Maxwell-Boltzmann curve at 300 K.',
+    'Hot Fast Gas (1200 K)': 'Raising T fourfold doubles the root-mean-square speed √(3k_B T/m), flattening and broadening the velocity distribution.',
+    'Cryogenic Slow Gas (80 K)': 'Cooling to 80 K compresses speeds into a sharp, narrow low-velocity peak near the left side of the histogram.',
+    'Adiabatic Compression Ready': 'Lower the piston slowly with isothermal mode off to watch PV^γ = const work heat the gas particles in real time.',
+  },
+  'relativity-spacetime-geodesics': {
+    'GR Rosette Precession': 'Einstein’s −3GM L²/(c²r⁴) spacetime curvature correction advances the perihelion each orbit, weaving an open precessing rosette.',
+    'Newtonian Closed Ellipse': 'Turning GR off restores exact inverse-square gravity, locking the planet back onto a non-precessing closed Kepler ellipse.',
+    'Planet + Natural Satellite (Moon)': 'Live N-body Verlet integration captures a moon orbiting its host planet even as both sweep together around the central star.',
+    'Binary Stars + Orbiting Planet': 'Two orbiting massive stars dynamically warp the spacetime funnel beneath an outer circumbinary planet.',
+    'Multi-Planet System (3 Planets)': 'Inner, middle, and outer worlds carve nested wells while precessing faster the closer they orbit to the central star.',
+  },
+  'math-fourier-harmonics': {
+    'Square Wave Gibbs Phenomenon (N=15)': 'Summing odd harmonics sharpens jump discontinuities, yet a persistent ~9% Gibbs overshoot remains beside every step.',
+    'Lanczos σ-Filtered Square Wave': 'Multiplying each Fourier coefficient by sinc(k/N) damps ringing ripples cleanly at the expense of slightly softer corners.',
+    'Sawtooth Spectral Waterfall (N=12)': 'A sawtooth wave contains every integer harmonic decaying as 1/n, visible as cascading amplitudes down the frequency axis.',
+    'Bessel Drumhead Mode (m=2, n=2)': 'Circular membrane standing waves follow J_m(α_{mn} r/R) cos(mθ), creating concentric radial and diametric nodal lines.',
+    'Symmetric Radial Mode (m=0, n=3)': 'With angular index m = 0, the drumhead vibrates azimuthally symmetrically with three circular zero-displacement rings.',
+  },
+  'math-complex-conformal': {
+    'Domain-Colored z² Surface': 'Mapping w = z² doubles every polar angle and halves domain angles, creating a saddle sheet with a branch zero at the origin.',
+    '1/z Pole Singularity': 'Complex inversion sends the origin to infinity—towering as a 1/r pole spike while wrapping phase colors tightly around zero.',
+    'Riemann Surface Helicoid ln(z)': 'Plotting Im(ln z) = arg(z) reveals the multi-valued spiral staircase winding endlessly around the branch point at z = 0.',
+    'Joukowski Conformal Grid Morph': 'Watch z + a²/z continuously morph concentric circles into a cambered aerodynamic Joukowski airfoil.',
+  },
+  'math-vector-calculus': {
+    'Pure Vortex (Max Curl, Zero Div)': 'Particles circulate cleanly around the axis while fluid neither piles up nor escapes—spinning the paddlewheel with zero net flux.',
+    'Radial Source (Max Div, Zero Curl)': 'Fluid pours radially outward through the closed Gaussian surface (positive flux/divergence) without twisting the paddlewheel.',
+    'Beltrami Eigenfield (∇×F = F)': 'In a helical Beltrami flow, curl lines run parallel to velocity everywhere, driving helical streamlines across 3D space.',
+    'Hyperbolic Saddle Shear': 'Inflow along one axis squeezes into outflow along the perpendicular axis, producing pure deformation with zero net rotation or divergence.',
+  },
+  'math-special-functions': {
+    'Octupole Harmonic Y₃² (l=3, m=2)': 'Degree l=3, order m=2 carves two polar nodal cones and four azimuthal sign petals across the 3D harmonic surface.',
+    'Quadrupole Zonal Y₂⁰ (l=2, m=0)': 'Axially symmetric P₂(cos θ) = ½(3cos²θ − 1) stretches the poles positively and pinches the equator negatively.',
+    'Complex Multipole Y₄³ (l=4, m=3)': 'Complex harmonics encode azimuthal winding phase exp(imφ) in color around the polar axis.',
+    'High-Order Sectoral Y₆⁴ (l=6, m=4)': 'Higher indices increase radial and angular zero crossings, sculpting intricate quantum/multipole lobes.',
+  },
+  'math-dynamical-eigensystems': {
+    'Lorenz Butterfly (ρ = 28)': 'Two trajectories starting just 0.001 apart spiral identically at first before jumping unpredictably between opposite butterfly wings.',
+    'Rössler Chaos Band (c = 5.7)': 'Rössler trajectories spiral outward on a plane and fold smoothly back onto a Mobius-like chaotic band.',
+    '3D Spiral Sink (σ<0, λ₃<0)': 'With all eigenvalues having negative real parts, every 3D trajectory spirals inexorably inward toward the origin.',
+    '3D Saddle-Focus (σ<0, λ₃>0)': 'Negative planar real part σ attracts horizontally while positive λ₃ ejects trajectories vertically along the unstable Y-eigenvector.',
+  },
+};
+
+function parseNum(str) {
+  if (typeof str === 'number') return str;
+  const m = String(str || '').replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
+  return m ? parseFloat(m[0]) : NaN;
+}
+
+function getMetricNum(telemetry, labelSubstring) {
+  const m = (telemetry?.metrics || []).find((x) => x.label.toLowerCase().includes(labelSubstring.toLowerCase()));
+  return m ? parseNum(m.value) : NaN;
+}
+
+export const LAB_CHALLENGES = {
+  'classical-mechanics': {
+    title: 'Small-Angle Synchronization',
+    goal: 'Switch to Pendulum, turn damping to 0, and set both initial angles below 20° (|θ₁|, |θ₂| ≤ 20°) for calm quasi-periodic oscillation.',
+    check(params) {
+      const ok = params.mode === 'pendulum' && Math.abs(params.damping) < 0.01 && Math.abs(params.theta1Deg) <= 20 && Math.abs(params.theta2Deg) <= 20;
+      const maxAng = Math.max(Math.abs(params.theta1Deg), Math.abs(params.theta2Deg));
+      const progress = params.mode === 'pendulum' ? clamp01(1 - Math.max(0, maxAng - 20) / 140) * (params.damping < 0.01 ? 1 : 0.6) : 0.1;
+      return { passed: ok, statusText: `Max |θ| = ${maxAng.toFixed(0)}° · γ = ${Number(params.damping).toFixed(2)}`, progress };
+    },
+  },
+  'classical-rigid-body-top': {
+    title: 'Stabilize Smooth Precession',
+    goal: 'In Lagrange Top mode, spin the top fast (ω₃ ≥ 22 rad/s) and match initial precession ≥ 1.2 rad/s to suppress cuspidal nodding.',
+    check(params) {
+      const ok = params.mode === 'lagrange_top' && params.spinRate >= 22 && params.precessInit >= 1.2;
+      const progress = params.mode === 'lagrange_top' ? clamp01((params.spinRate / 22) * 0.5 + (params.precessInit / 1.2) * 0.5) : 0.1;
+      return { passed: ok, statusText: `ω₃ = ${params.spinRate} rad/s · Ω₀ = ${params.precessInit} rad/s`, progress };
+    },
+  },
+  'classical-central-force': {
+    title: 'Close the Kepler Orbit',
+    goal: 'Disable multi-beam fan, pick Kepler (−k/r), and tune speed & k so eccentricity stays bound (0 < e < 0.45).',
+    check(params, telemetry) {
+      const ecc = getMetricNum(telemetry, 'eccentricity');
+      const ok = params.potentialType === 'kepler' && !params.beamFan && Number.isFinite(ecc) && ecc < 0.45;
+      const progress = params.potentialType === 'kepler' && !params.beamFan && Number.isFinite(ecc) ? clamp01(1 - Math.max(0, ecc - 0.45)) : 0.15;
+      return { passed: ok, statusText: Number.isFinite(ecc) ? `Eccentricity e = ${ecc.toFixed(3)}` : `Mode: ${params.potentialType}`, progress };
+    },
+  },
+  'classical-three-body-lagrange': {
+    title: 'Equilateral Trojan Balance',
+    goal: 'Select Lagrange L₄ Trojan configuration with small softening (ε ≤ 0.10) to sustain stable 3-body co-orbital motion.',
+    check(params) {
+      const ok = params.scenario === 'lagrange_l4' && params.softening <= 0.10;
+      return { passed: ok, statusText: `Scenario: ${params.scenario} · ε = ${params.softening}`, progress: ok ? 1 : params.scenario === 'lagrange_l4' ? 0.65 : 0.2 };
+    },
+  },
+  'classical-variational-brachistochrone': {
+    title: 'Steepest Cycloid Advantage',
+    goal: 'In Brachistochrone mode, tune Span X ≥ 9.5 m and Drop H ≤ 3.5 m to force the cycloid to dip below the finish level.',
+    check(params) {
+      const ok = params.mode === 'brachistochrone' && params.spanX >= 9.5 && params.dropH <= 3.5;
+      const progress = params.mode === 'brachistochrone' ? clamp01((params.spanX / 9.5) * 0.5 + ((6.0 - params.dropH) / 2.5) * 0.5) : 0.1;
+      return { passed: ok, statusText: `X = ${params.spanX} m · H = ${params.dropH} m`, progress };
+    },
+  },
+  'classical-coriolis-foucault': {
+    title: 'Silence the Coriolis Twist',
+    goal: 'In Foucault mode, move the pendulum to the Equator (|λ| ≤ 5°) so Earth’s vertical spin Ω sin λ drops to ~0.',
+    check(params) {
+      const ok = params.mode === 'foucault' && Math.abs(params.latitudeDeg) <= 5;
+      const progress = params.mode === 'foucault' ? clamp01(1 - Math.abs(params.latitudeDeg) / 90) : 0.1;
+      return { passed: ok, statusText: `Latitude λ = ${params.latitudeDeg}°`, progress };
+    },
+  },
+  'classical-hamiltonian-liouville': {
+    title: 'Trap the Phase Patch',
+    goal: 'In Pendulum mode, place (q₀, p₀) well inside the separatrix (|q₀| ≤ 1.2 and |p₀| ≤ 0.4) to preserve closed libration.',
+    check(params) {
+      const ok = params.system === 'pendulum' && Math.abs(params.q0) <= 1.2 && Math.abs(params.p0) <= 0.4;
+      const progress = params.system === 'pendulum' ? clamp01(1 - (Math.abs(params.q0) + Math.abs(params.p0)) / 5) : 0.15;
+      return { passed: ok, statusText: `q₀ = ${params.q0}, p₀ = ${params.p0}`, progress };
+    },
+  },
+  'classical-coupled-oscillators': {
+    title: 'Hit Exact Driven Resonance',
+    goal: 'With damping c ≤ 0.25 and drive amplitude ≥ 2.0 N, tune drive frequency ω_d within 0.25 rad/s of √(k/m).',
+    check(params) {
+      const nat = Math.sqrt(params.k / params.m);
+      const diff = Math.abs(params.driveOmega - nat);
+      const ok = params.driveAmp >= 2.0 && params.c <= 0.25 && diff <= 0.25;
+      const progress = clamp01(1 - diff / 4.0) * (params.driveAmp >= 2.0 ? 1 : 0.5);
+      return { passed: ok, statusText: `ω_d = ${params.driveOmega.toFixed(2)} vs ω₀ = ${nat.toFixed(2)} rad/s`, progress };
+    },
+  },
+  'fluid-bernoulli-venturi': {
+    title: 'Double Throat Velocity',
+    goal: 'Adjust D₁ and D₂ so fluid speed at the narrow throat reaches at least 4× the inlet speed (v₂ ≥ 4 v₁).',
+    check(params) {
+      const ratio = Math.pow(params.D1 / params.D2, 2);
+      const ok = ratio >= 4.0;
+      return { passed: ok, statusText: `Speed amplification v₂/v₁ = ${ratio.toFixed(2)}× (target ≥ 4.0×)`, progress: clamp01(ratio / 4.0) };
+    },
+  },
+  'fluid-hydrostatics-torricelli': {
+    title: 'Maximize Jet Range (h_o = h/2)',
+    goal: 'Open the drain orifice and set orifice height h_o within 0.25 m of half the initial water height (h₀ / 2).',
+    check(params) {
+      const target = params.h0 * 0.5;
+      const diff = Math.abs(params.holeH - target);
+      const ok = Boolean(params.orificeOpen) && diff <= 0.25;
+      return { passed: ok, statusText: `h_o = ${params.holeH.toFixed(2)} m (target ${target.toFixed(2)} m)`, progress: params.orificeOpen ? clamp01(1 - diff / 2.5) : 0.1 };
+    },
+  },
+  'fluid-karman-vortex': {
+    title: 'Enter Steady Laminar Flow',
+    goal: 'Lower Reynolds number below the vortex-shedding threshold (Re ≤ 35) to freeze two symmetric twin eddies.',
+    check(params) {
+      const ok = params.reynolds <= 35;
+      return { passed: ok, statusText: `Re = ${params.reynolds} (target ≤ 35)`, progress: clamp01((240 - params.reynolds) / 205) };
+    },
+  },
+  'fluid-magnus-potential': {
+    title: 'Merge the Stagnation Points',
+    goal: 'Tune circulation Γ within 2.5 units of the critical merging threshold Γ_crit = 4π R U∞.',
+    check(params) {
+      const gCrit = 4 * Math.PI * params.radius * params.uInf;
+      const diff = Math.abs(Math.abs(params.gamma) - gCrit);
+      const ok = diff <= 2.5;
+      return { passed: ok, statusText: `|Γ| = ${Math.abs(params.gamma).toFixed(1)} vs 4πRU = ${gCrit.toFixed(1)}`, progress: clamp01(1 - diff / Math.max(1, gCrit)) };
+    },
+  },
+  'fluid-shallow-water': {
+    title: 'Slow Waves Over a Reef',
+    goal: 'Switch to Plane Wave mode and raise Reef Height ≥ 0.75 m (with depth ≥ 1.6 m) to visibly refract and steepen crests.',
+    check(params) {
+      const ok = params.waveMode === 'plane' && params.reefHeight >= 0.75;
+      return { passed: ok, statusText: `Reef = ${params.reefHeight.toFixed(2)} m · Mode: ${params.waveMode}`, progress: params.waveMode === 'plane' ? clamp01(params.reefHeight / 0.75) : 0.15 };
+    },
+  },
+  'fluid-viscous-poiseuille': {
+    title: 'Zero Wall Shear (Backflow Balance)',
+    goal: 'In Combined mode, set plate speed ≥ 2.5 m/s with an opposing pressure gradient (dP/dx ≥ 4 Pa/m) to create S-shaped backflow.',
+    check(params) {
+      const ok = params.mode === 'combined' && params.plateSpeed >= 2.5 && params.dpDx >= 4.0;
+      return { passed: ok, statusText: `U = ${params.plateSpeed} · dP/dx = ${params.dpDx}`, progress: params.mode === 'combined' ? clamp01((params.plateSpeed / 2.5) * 0.5 + (params.dpDx / 4) * 0.5) : 0.1 };
+    },
+  },
+  'electrodynamics-lorentz': {
+    title: 'Wien Velocity Filter (Zero Vertical Drift)',
+    goal: 'Cross E along X (|Ex| ≥ 1.5) with B along Y (|By| ≥ 1.5) and match initial v_z so F_E and F_B balance into E×B drift.',
+    check(params) {
+      const hasFields = Math.abs(params.Ex) >= 1.5 && Math.abs(params.By) >= 1.5;
+      const vDrift = Math.abs(params.By) > 0.1 ? -params.Ex / params.By : 0;
+      const diff = Math.abs(params.vz0 - vDrift);
+      const ok = hasFields && diff <= 0.45;
+      return { passed: ok, statusText: hasFields ? `v_z = ${params.vz0.toFixed(1)} vs E/B = ${vDrift.toFixed(1)} m/s` : 'Set |Ex| ≥ 1.5 and |By| ≥ 1.5', progress: hasFields ? clamp01(1 - diff / 4.0) : 0.25 };
+    },
+  },
+  'quantum-hydrogen-orbitals': {
+    title: 'Slice Radial Nodes Open',
+    goal: 'Select n ≥ 3, l = 0 (an s-orbital with spherical nodes), and enable Cutaway to expose its concentric zero-probability shells.',
+    check(params) {
+      const ok = params.n >= 3 && params.l === 0 && Boolean(params.cutaway);
+      return { passed: ok, statusText: `(n=${params.n}, l=${params.l}, m=${params.m}) · Cutaway: ${params.cutaway ? 'On' : 'Off'}`, progress: clamp01((params.n >= 3 ? 0.35 : 0.1) + (params.l === 0 ? 0.35 : 0) + (params.cutaway ? 0.3 : 0)) };
+    },
+  },
+  'optics-double-slit': {
+    title: 'Broaden Fringes > 15 cm',
+    goal: 'Tune wavelength λ, slit separation d, and screen distance L so fringe spacing Δy = λL/d reaches at least 15 cm (0.15 m).',
+    check(params) {
+      const dyCm = ((params.lambdaNm * 1e-9) * params.screenDistM / (params.slitSepUm * 1e-6)) * 100;
+      const ok = dyCm >= 15.0;
+      return { passed: ok, statusText: `Fringe spacing Δy = ${dyCm.toFixed(1)} cm (target ≥ 15.0 cm)`, progress: clamp01(dyCm / 15.0) };
+    },
+  },
+  'thermo-ideal-gas': {
+    title: 'Double the Thermal Speed',
+    goal: 'Raise temperature T ≥ 1000 K and lower molecular mass ≤ 20 amu to push RMS molecular speed past 1100 m/s.',
+    check(params) {
+      const vRms = Math.sqrt((3 * 8.31446 * params.temperatureK) / (params.massAmu * 1e-3));
+      const ok = vRms >= 1100;
+      return { passed: ok, statusText: `v_rms = ${vRms.toFixed(0)} m/s (target ≥ 1100 m/s)`, progress: clamp01(vRms / 1100) };
+    },
+  },
+  'relativity-spacetime-geodesics': {
+    title: 'Strong GR Precession Rosette',
+    goal: 'Enable GR Curvature with relStrength ≥ 0.32 and eccentric orbit (v₀/v_circ ≤ 0.72) to produce strong perihelion shift.',
+    check(params) {
+      const ok = Boolean(params.relativityOn) && params.relStrength >= 0.32 && params.v0Factor <= 0.72;
+      const progress = params.relativityOn ? clamp01((params.relStrength / 0.32) * 0.5 + ((1.0 - params.v0Factor) / 0.28) * 0.5) : 0.1;
+      return { passed: ok, statusText: `GR=${params.relativityOn ? 'On' : 'Off'} · rel=${params.relStrength.toFixed(2)} · v₀=${params.v0Factor.toFixed(2)}`, progress };
+    },
+  },
+  'math-fourier-harmonics': {
+    title: 'Tame the Gibbs Overshoot',
+    goal: 'In Waterfall mode with Sawtooth or Square wave and N ≥ 12 harmonics, toggle Lanczos σ-Filtering ON to damp Gibbs ringing.',
+    check(params) {
+      const ok = params.mode === 'waterfall' && params.harmonics >= 12 && Boolean(params.sigmaFactor);
+      return { passed: ok, statusText: `Mode=${params.mode} · N=${params.harmonics} · σ-Filter=${params.sigmaFactor ? 'On' : 'Off'}`, progress: clamp01((params.mode === 'waterfall' ? 0.35 : 0) + (params.harmonics >= 12 ? 0.35 : 0.1) + (params.sigmaFactor ? 0.3 : 0)) };
+    },
+  },
+  'math-complex-conformal': {
+    title: 'Sculpt the Airfoil Wing',
+    goal: 'Select Joukowski transform (z + a²/z) and drag Morph Parameter t ≥ 0.85 to turn the circle grid into a cambered wing.',
+    check(params) {
+      const ok = params.func === 'joukowski' && params.morphT >= 0.85;
+      return { passed: ok, statusText: `Map=${params.func} · morph t=${params.morphT.toFixed(2)}`, progress: params.func === 'joukowski' ? clamp01(params.morphT / 0.85) : 0.15 };
+    },
+  },
+  'math-vector-calculus': {
+    title: 'Cancel Divergence at the Origin',
+    goal: 'Switch to Pure Vortex or Beltrami so Divergence ∇·F = 0 while keeping non-zero Curl spinning the paddlewheel.',
+    check(params, telemetry) {
+      const div = Math.abs(getMetricNum(telemetry, 'div'));
+      const curl = Math.abs(getMetricNum(telemetry, 'curl'));
+      const ok = Number.isFinite(div) && Number.isFinite(curl) && div < 0.05 && curl > 0.4;
+      return { passed: ok, statusText: Number.isFinite(div) ? `∇·F = ${div.toFixed(2)} · |∇×F| = ${curl.toFixed(2)}` : `Field: ${params.fieldType}`, progress: Number.isFinite(div) ? clamp01((1 - Math.min(1, div)) * (curl > 0.4 ? 1 : 0.5)) : 0.2 };
+    },
+  },
+  'math-special-functions': {
+    title: 'Pure Zonal Multipole',
+    goal: 'Set degree l ≥ 4 and azimuthal order m = 0 to construct a pure axially symmetric zonal spherical harmonic.',
+    check(params) {
+      const ok = params.l >= 4 && params.m === 0;
+      return { passed: ok, statusText: `Y_${params.l}^${params.m}`, progress: clamp01((params.l >= 4 ? 0.5 : params.l / 8) + (params.m === 0 ? 0.5 : 0.15)) };
+    },
+  },
+  'math-dynamical-eigensystems': {
+    title: 'Create a 3D Saddle-Focus',
+    goal: 'Switch to Linear Eigensystem ẋ = Ax and set σ < −0.1 (planar inward spiral) with λ₃ > +0.2 (vertical ejection).',
+    check(params) {
+      const ok = params.mode === 'linear' && params.sigma < -0.1 && params.lambda3 > 0.2;
+      return { passed: ok, statusText: params.mode === 'linear' ? `σ = ${params.sigma.toFixed(2)} · λ₃ = ${params.lambda3.toFixed(2)}` : `Mode: ${params.mode}`, progress: params.mode === 'linear' ? clamp01((params.sigma < -0.1 ? 0.5 : 0.1) + (params.lambda3 > 0.2 ? 0.5 : 0.1)) : 0.15 };
+    },
+  },
+};
+
+/**
+ * Interactive equation term tags shown as hoverable/clickable chips beneath the live pinned equation
+ * and synced to 3D visual object types + parameter sliders.
+ */
+export function buildInteractiveTerms(mod, equation = mod?.equations?.[0]) {
+  const legend = equation?.legend || mod?.equations?.[0]?.legend || [];
+  const terms = [];
+
+  for (const item of legend) {
+    const raw = String(item.symbol || '');
+    const meaning = String(item.meaning || '').toLowerCase();
+
+    let role = 'all';
+    if (/arrow|vector|velocity|force|curl|vorticity|b|e|field|torque|lift|omega/i.test(meaning + raw)) {
+      role = 'vectors';
+    } else if (/trail|orbit|path|trajectory|wave|slit|curve|line|contour|branch/i.test(meaning + raw)) {
+      role = 'lines';
+    } else if (/cloud|particle|electron|probability|density|tracer|charge/i.test(meaning + raw)) {
+      role = 'points';
+    } else if (/mass|body|bob|pendulum|sphere|planet|star|cylinder|tank|block|surface|grid/i.test(meaning + raw)) {
+      role = 'meshes';
+    }
+
+    // Heuristic match of parameter keys to this equation symbol
+    const matchedParams = [];
+    const tokens = (raw + ' ' + meaning).toLowerCase().replace(/[^a-z0-9_ ]/g, ' ').split(/\s+/).filter(Boolean);
+    for (const p of mod.parameters || []) {
+      const pKeyL = p.key.toLowerCase();
+      const pLblL = p.label.toLowerCase();
+      if (
+        tokens.some((tok) => tok.length >= 2 && (pKeyL.includes(tok) || pLblL.includes(tok))) ||
+        (raw.includes('E') && /^e[xyz]$/i.test(p.key)) ||
+        (raw.includes('B') && /^b[xyz]$/i.test(p.key)) ||
+        (raw.includes('g') && p.key === 'g') ||
+        (raw.includes('T') && p.key === 'temperatureK') ||
+        (raw.includes('lambda') && /lambda/i.test(p.key)) ||
+        (raw.includes('theta') && /theta/i.test(p.key)) ||
+        (raw.includes('Re') && p.key === 'reynolds') ||
+        (raw.includes('Gamma') && /gamma|circulation|spin/i.test(pKeyL))
+      ) {
+        matchedParams.push(p.key);
+      }
+    }
+
+    terms.push({
+      symbol: item.symbol,
+      meaning: item.meaning,
+      units: item.units || '—',
+      role,
+      matchedParams,
+    });
+  }
+
+  return terms;
+}
+
+/**
+ * Resolves the active governing equation + mode label for the currently running mode/preset.
+ */
+export function getActiveEquationSpec(mod, params = {}) {
+  const eqs = mod?.equations || [];
+  const base = eqs[0] || null;
+  if (!mod || !base) return { key: 'none', modeLabel: 'Model', equation: null };
+
+  const id = mod.id;
+  if (id === 'classical-mechanics') {
+    const isProj = params.mode === 'projectile';
+    return {
+      key: isProj ? 'projectile' : 'pendulum',
+      modeLabel: isProj ? 'Quadratic Drag' : 'Double Pendulum',
+      equation: isProj && eqs[1] ? eqs[1] : base,
+    };
+  }
+  if (id === 'classical-variational-brachistochrone') {
+    const isTaut = params.mode === 'tautochrone';
+    return {
+      key: isTaut ? 'tautochrone' : 'brachistochrone',
+      modeLabel: isTaut ? 'Tautochrone' : 'Brachistochrone',
+      equation: isTaut && eqs[1] ? eqs[1] : base,
+    };
+  }
+  if (id === 'classical-central-force') {
+    const pot = params.potentialType || 'kepler';
+    if (pot === 'rutherford' && eqs[1]) {
+      return { key: 'rutherford', modeLabel: 'Rutherford Scattering', equation: eqs[1] };
+    }
+    if (pot === 'harmonic') {
+      return {
+        key: 'harmonic',
+        modeLabel: 'Isotropic Harmonic',
+        equation: {
+          name: 'Isotropic Harmonic Orbit',
+          latex: String.raw`V_{\text{eff}}(r) = \frac{1}{2}kr^2 + \frac{L^2}{2mr^2}, \qquad \ddot{\vec{r}} = -\frac{k}{m}\vec{r}`,
+          legend: base.legend,
+        },
+      };
+    }
+    if (pot === 'yukawa') {
+      return {
+        key: 'yukawa',
+        modeLabel: 'Yukawa Screened',
+        equation: {
+          name: 'Yukawa Screened Rosette',
+          latex: String.raw`V(r) = -\frac{k}{r} e^{-r/\lambda_{\text{screen}}}, \qquad \dot{\theta} = \frac{L}{mr^2}`,
+          legend: base.legend,
+        },
+      };
+    }
+    return { key: 'kepler', modeLabel: 'Kepler −k/r', equation: base };
+  }
+  if (id === 'classical-coriolis-foucault') {
+    const isFoucault = (params.mode || 'foucault') === 'foucault';
+    return {
+      key: isFoucault ? 'foucault' : 'turntable',
+      modeLabel: isFoucault ? 'Foucault Precession' : 'Coriolis Turntable',
+      equation: isFoucault && eqs[1] ? eqs[1] : base,
+    };
+  }
+  if (id === 'classical-rigid-body-top') {
+    const isDz = params.mode === 'dzhanibekov';
+    return {
+      key: isDz ? 'dzhanibekov' : 'lagrange_top',
+      modeLabel: isDz ? 'Dzhanibekov Flip' : 'Lagrange Top',
+      equation: isDz || !eqs[1] ? base : eqs[1],
+    };
+  }
+  if (id === 'classical-coupled-oscillators') {
+    const isDriven = (params.driveAmp || 0) > 0.05;
+    if (isDriven) {
+      return {
+        key: 'driven',
+        modeLabel: 'Driven Resonance',
+        equation: {
+          name: 'Driven Damped Oscillator',
+          latex: String.raw`m\ddot{x}_1 + c\dot{x}_1 + k x_1 - k_c(x_2 - x_1) = F_0\cos(\omega_d t)`,
+          legend: base.legend,
+        },
+      };
+    }
+    const showModes = (params.kc || 0) > 0 && eqs[1];
+    return {
+      key: showModes ? 'modes' : 'coupled',
+      modeLabel: showModes ? 'Normal Modes' : 'Coupled EOM',
+      equation: showModes ? eqs[1] : base,
+    };
+  }
+  if (id === 'electrodynamics-lorentz') {
+    const hasE = Math.abs(params.ex || 0) > 0.05 || Math.abs(params.ey || 0) > 0.05 || Math.abs(params.ez || 0) > 0.05;
+    if (hasE && eqs[2]) {
+      return { key: 'exb', modeLabel: 'E × B Drift', equation: eqs[2] };
+    }
+    return { key: 'lorentz', modeLabel: 'Cyclotron Helix', equation: eqs[1] || base };
+  }
+  if (id === 'fluid-hydrostatics-torricelli') {
+    const jetOn = Boolean(params.orificeOpen);
+    return {
+      key: jetOn ? 'torricelli' : 'buoyancy',
+      modeLabel: jetOn ? 'Torricelli Jet' : 'Archimedes Buoyancy',
+      equation: jetOn && eqs[1] ? eqs[1] : base,
+    };
+  }
+  if (id === 'fluid-viscous-poiseuille') {
+    const isCouette = params.mode === 'couette';
+    return {
+      key: isCouette ? 'couette' : 'poiseuille',
+      modeLabel: isCouette ? 'Couette Shear' : 'Poiseuille Pipe',
+      equation: isCouette && eqs[1] ? eqs[1] : base,
+    };
+  }
+  if (id === 'math-complex-conformal') {
+    const fn = params.func || 'log';
+    const mapExprs = {
+      z2: { label: 'w = z²', latex: String.raw`w(z) = z^2 = (x^2 - y^2) + i(2xy), \qquad f'(z) = 2z` },
+      inv_z: { label: 'w = 1/z', latex: String.raw`w(z) = \frac{1}{z} = \frac{x - iy}{x^2 + y^2}, \qquad \text{pole at } z = 0` },
+      sin: { label: 'w = sin z', latex: String.raw`w(z) = \sin(x+iy) = \sin x\cosh y + i\cos x\sinh y` },
+      exp: { label: 'w = e^z', latex: String.raw`w(z) = e^{x+iy} = e^x(\cos y + i\sin y)` },
+      log: { label: 'Riemann ln(z)', latex: String.raw`w(z) = \ln z = \ln|z| + i(\arg z + 2\pi k),\quad k\in\mathbb{Z}` },
+    };
+    if (fn === 'joukowski' && eqs[1]) {
+      return { key: 'joukowski', modeLabel: 'Joukowski Airfoil', equation: eqs[1] };
+    }
+    const spec = mapExprs[fn];
+    if (spec) {
+      return {
+        key: fn,
+        modeLabel: spec.label,
+        equation: { name: `Complex Map ${spec.label}`, latex: spec.latex, legend: base.legend },
+      };
+    }
+    return { key: fn, modeLabel: 'Cauchy–Riemann', equation: base };
+  }
+  if (id === 'math-dynamical-eigensystems') {
+    const m = params.mode || 'lorenz';
+    if (m === 'lorenz' && eqs[1]) {
+      return { key: 'lorenz', modeLabel: 'Lorenz System', equation: eqs[1] };
+    }
+    if (m === 'rossler') {
+      return {
+        key: 'rossler',
+        modeLabel: 'Rössler Attractor',
+        equation: {
+          name: 'Rössler Chaotic Flow',
+          latex: String.raw`\dot{x} = -y - z,\quad \dot{y} = x + ay,\quad \dot{z} = b + z(x - c)`,
+          legend: eqs[1]?.legend || base.legend,
+        },
+      };
+    }
+    return { key: 'linear', modeLabel: '3D Linear ẋ = Ax', equation: base };
+  }
+  if (id === 'math-fourier-harmonics') {
+    const isMembrane = params.mode === 'membrane';
+    return {
+      key: isMembrane ? 'membrane' : (params.mode || 'fourier'),
+      modeLabel: isMembrane ? 'Helmholtz Drumhead' : 'Fourier Synthesis',
+      equation: isMembrane && eqs[1] ? eqs[1] : base,
+    };
+  }
+  if (id === 'math-vector-calculus') {
+    const ft = params.fieldType || 'vortex';
+    if (ft === 'source' && eqs[1]) {
+      return { key: 'source', modeLabel: "Gauss' Divergence", equation: eqs[1] };
+    }
+    if (ft === 'beltrami') {
+      return {
+        key: 'beltrami',
+        modeLabel: 'Beltrami ∇×F = F',
+        equation: {
+          name: 'Beltrami Helical Eigenfield',
+          latex: String.raw`\nabla \times \vec{F} = \vec{F}, \qquad \nabla \cdot \vec{F} = 0`,
+          legend: base.legend,
+        },
+      };
+    }
+    return { key: ft, modeLabel: ft === 'saddle' ? 'Hyperbolic Shear' : "Stokes' Curl", equation: base };
+  }
+  if (id === 'quantum-hydrogen-orbitals') {
+    const complexBasis = params.basis === 'complex';
+    return {
+      key: complexBasis ? 'complex' : 'real',
+      modeLabel: complexBasis ? 'Complex Eigenstates' : `Orbital (${params.n || 1},${params.l || 0},${params.m || 0})`,
+      equation: params.cutaway && params.l === 0 && eqs[1] ? eqs[1] : base,
+    };
+  }
+  if (id === 'thermo-ideal-gas') {
+    const iso = params.isothermal !== false;
+    return {
+      key: iso ? 'isothermal' : 'adiabatic',
+      modeLabel: iso ? 'Maxwell–Boltzmann' : 'Adiabatic Compression',
+      equation: !iso && eqs[1] ? eqs[1] : base,
+    };
+  }
+  if (id === 'relativity-spacetime-geodesics') {
+    const gr = Boolean(params.relativityOn);
+    if (!gr) {
+      return {
+        key: 'newtonian',
+        modeLabel: 'Newtonian Kepler',
+        equation: {
+          name: 'Newtonian N-Body Gravity',
+          latex: String.raw`\ddot{\vec{r}}_i = -\sum_{j \ne i} \frac{GM_j (\vec{r}_i - \vec{r}_j)}{|\vec{r}_i - \vec{r}_j|^3}`,
+          legend: base.legend,
+        },
+      };
+    }
+    return { key: 'gr', modeLabel: 'GR Precession', equation: base };
+  }
+
+  return { key: 'default', modeLabel: eqs[0].name, equation: base };
+}
+
+/**
+ * Semantic color coding for key sliders to match 3D visuals (vectors, fields, heat, orbits, waves).
+ */
+export function getParamVisualAccent(modId, pSpec) {
+  const k = String(pSpec?.key || '').toLowerCase();
+  const l = String(pSpec?.label || '').toLowerCase();
+  if (modId === 'optics-double-slit' && k.includes('lambda')) {
+    const nm = Number(pSpec.default) || 532;
+    if (nm < 480) return '#a855f7';
+    if (nm < 580) return '#22c55e';
+    return '#ef4444';
+  }
+  if (/^(ex|ey|ez)$/.test(k) || /electric|voltage|temp|heat|drag|damping|pressure/.test(k + l)) {
+    return '#f43f5e'; // Rose-red (E-field / thermal energy / dissipative drag)
+  }
+  if (/^(bx|by|bz)$/.test(k) || /magnetic|spin|omega|vorticity|curl|gamma|circulation/.test(k + l)) {
+    return '#22d3ee'; // Cyan (B-field / rotation / vorticity)
+  }
+  if (/mass|gravity|^g$|len|pendulum|body|star|radius|ecc/.test(k + l)) {
+    return '#f59e0b'; // Amber (mass / geometry / gravitational central well)
+  }
+  if (/phase|quantum|harmonics|rel|curv|sigma|rho|morph/.test(k + l) || /^(n|l|m)$/.test(k)) {
+    return '#a78bfa'; // Violet (quantum numbers / chaos / conformal curvature)
+  }
+  if (/vel|speed|^v0|reynolds|flow|freq|drive/.test(k + l)) {
+    return '#34d399'; // Emerald (velocity / flow / driving wave)
+  }
+  return '#4f7ef7';
+}
+
+const TAILWIND_TEXT_TO_HEX = {
+  'text-sky-400': '#38bdf8',
+  'text-cyan-400': '#22d3ee',
+  'text-amber-400': '#fbbf24',
+  'text-emerald-400': '#34d399',
+  'text-rose-400': '#fb7185',
+  'text-violet-400': '#a78bfa',
+  'text-orange-400': '#fb923c',
+  'text-pink-400': '#f472b6',
+};
+
+/**
+ * Matches each KPI card's accent hex color to the exact 3D curve/vector/particle it measures.
+ */
+export function resolveKpiAccentHex(metric, charts = [], idx = 0) {
+  if (metric?.accent) return metric.accent;
+  if (metric?.color && TAILWIND_TEXT_TO_HEX[metric.color]) {
+    return TAILWIND_TEXT_TO_HEX[metric.color];
+  }
+
+  const labelL = String(metric?.label || '').toLowerCase();
+  for (const ch of charts || []) {
+    for (const s of ch.series || []) {
+      const sLbl = String(s.label || '').toLowerCase();
+      if (sLbl && (labelL.includes(sLbl) || sLbl.split(/\s+/).some((w) => w.length > 2 && labelL.includes(w)))) {
+        if (s.color) return s.color;
+      }
+    }
+  }
+
+  if (/kinetic|velocity|speed|flow|reynolds|blue|primary/.test(labelL)) return '#38bdf8';
+  if (/potential|mass|bob|amber|torque|orbit|kep/.test(labelL)) return '#fbbf24';
+  if (/total|conserv|area|liouville|lift|circulation|efficiency/.test(labelL)) return '#34d399';
+  if (/drift|drag|loss|heat|temp|twin|div|error|shock/.test(labelL)) return '#fb7185';
+  if (/phase|quantum|mode|spectral|wavelength|harm|rel/.test(labelL)) return '#a78bfa';
+
+  const palette = ['#38bdf8', '#fbbf24', '#34d399', '#a78bfa', '#fb7185', '#22d3ee'];
+  return palette[idx % palette.length];
+}
+
+/**
+ * Dynamic 1-line Live Regime / Insight footer reacting directly to active math & telemetry.
+ */
+export function computeLiveRegimeInsight(mod, params = {}, telemetry = null) {
+  if (!mod) return { text: 'Simulation active.', tone: 'sky' };
+  const id = mod.id;
+
+  const findMetric = (pattern) => (telemetry?.metrics || []).find((m) => pattern.test(m.label || ''));
+  const numOf = (pattern) => {
+    const m = findMetric(pattern);
+    if (!m) return NaN;
+    const match = String(m.value || '').match(/-?\d+(\.\d+)?/);
+    return match ? parseFloat(match[0]) : NaN;
+  };
+
+  if (id === 'classical-mechanics') {
+    if (params.mode === 'projectile') {
+      return (params.dragCoeff || 0) > 0.08
+        ? { text: 'Quadratic drag dominant — peak height & range suppressed below vacuum arc.', tone: 'amber' }
+        : { text: 'Low-drag flight — trajectory closely follows ideal vacuum parabola.', tone: 'sky' };
+    }
+    const drift = Math.abs(numOf(/drift/i));
+    const twin = numOf(/twin/i);
+    if (Number.isFinite(twin) && twin > 0.35) {
+      return { text: 'Chaotic divergence active — infinitesimal perturbation amplifying exponentially.', tone: 'rose' };
+    }
+    if (Number.isFinite(drift) && drift < 0.02) {
+      return { text: `RK4 symplectic stability: Energy drift ${drift.toFixed(4)}% (< 0.02%).`, tone: 'emerald' };
+    }
+    return { text: 'Nonlinear coupled double-pendulum integration running.', tone: 'sky' };
+  }
+
+  if (id === 'classical-coupled-oscillators') {
+    const m = Math.max(0.1, params.mass || 1);
+    const k = Math.max(0.1, params.k || 10);
+    const c = params.damping || 0;
+    const zeta = c / (2 * Math.sqrt(k * m));
+    if (Math.abs(zeta - 1) < 0.12) return { text: `Critical damping reached (ζ ≈ ${zeta.toFixed(2)}) — fastest non-oscillatory return.`, tone: 'emerald' };
+    if (zeta > 1.12) return { text: `Overdamped exponential decay (ζ = ${zeta.toFixed(2)} > 1).`, tone: 'amber' };
+    if ((params.driveAmp || 0) > 0.05) return { text: 'Driven steady-state oscillation tracking resonant forcing frequency.', tone: 'violet' };
+    return { text: `Underdamped normal-mode energy exchange (ζ = ${zeta.toFixed(3)}).`, tone: 'sky' };
+  }
+
+  if (id === 'classical-rigid-body-top') {
+    return params.mode === 'dzhanibekov'
+      ? { text: 'Intermediate-axis instability (I₁ < I₂ < I₃) — periodic 180° flips.', tone: 'violet' }
+      : { text: 'Gyroscopic precession conserved · angular momentum L steady.', tone: 'emerald' };
+  }
+
+  if (id === 'classical-central-force') {
+    if (params.potentialType === 'kepler') return { text: 'Bertrand closed Kepler ellipse — Laplace–Runge–Lenz vector conserved.', tone: 'emerald' };
+    if (params.potentialType === 'rutherford') return { text: 'Repulsive 1/r² Coulomb beam scattering along hyperbolic asymptotes.', tone: 'amber' };
+    if (params.potentialType === 'yukawa') return { text: 'Screened Yukawa potential breaking 1/r symmetry — rosette precession.', tone: 'violet' };
+    return { text: 'Central force effective potential governing radial turning points.', tone: 'sky' };
+  }
+
+  if (id === 'classical-three-body-lagrange') {
+    return params.scenario === 'chaotic'
+      ? { text: 'Unbound three-body resonance — gravitational slingshot exchange likely.', tone: 'rose' }
+      : { text: 'Three-body RK4 orbit tracking Jacobi constant & virial energy balance.', tone: 'emerald' };
+  }
+
+  if (id === 'classical-variational-brachistochrone') {
+    return params.mode === 'tautochrone'
+      ? { text: 'Isochronous cycloid: all release heights reach the bottom simultaneously.', tone: 'emerald' }
+      : { text: 'Euler–Lagrange cycloid achieves shortest descent time vs linear & parabolic tracks.', tone: 'emerald' };
+  }
+
+  if (id === 'classical-coriolis-foucault') {
+    const lat = Math.abs(params.latitudeDeg || 0);
+    if (lat < 5) return { text: 'Near equator (sin φ ≈ 0) — Foucault pendulum precession vanishes.', tone: 'amber' };
+    return { text: `Coriolis precession rate Ω sin(${lat.toFixed(0)}°) twisting oscillation plane.`, tone: 'sky' };
+  }
+
+  if (id === 'classical-hamiltonian-liouville') {
+    return { text: 'Liouville theorem exact: phase-space volume invariant (∇·X_H = 0).', tone: 'emerald' };
+  }
+
+  if (id === 'fluid-bernoulli-venturi') {
+    return { text: 'Steady continuity A₁v₁ = A₂v₂: throat speed rise drops static pressure.', tone: 'sky' };
+  }
+
+  if (id === 'fluid-karman-vortex') {
+    const re = params.reynolds || 140;
+    if (re < 47) return { text: `Steady subcritical laminar wake (Re = ${re.toFixed(0)} < 47) — twin eddies attached.`, tone: 'emerald' };
+    return { text: `Unsteady Kármán vortex street shedding (Re = ${re.toFixed(0)}, St ≈ 0.21).`, tone: 'sky' };
+  }
+
+  if (id === 'fluid-magnus-potential') {
+    const gamma = Math.abs(params.circulation || 0);
+    if (gamma < 0.05) return { text: "Symmetric potential flow (Γ ≈ 0) — zero lift (d'Alembert paradox).", tone: 'amber' };
+    return { text: 'Kutta–Joukowski circulation breaking top-bottom symmetry to generate lift.', tone: 'emerald' };
+  }
+
+  if (id === 'fluid-viscous-poiseuille') {
+    return params.mode === 'couette'
+      ? { text: 'Viscous Couette–Poiseuille shear — linear + parabolic boundary stress.', tone: 'sky' }
+      : { text: 'Hagen–Poiseuille laminar flow — parabolic profile with no-slip walls.', tone: 'emerald' };
+  }
+
+  if (id === 'fluid-hydrostatics-torricelli') {
+    return params.orificeOpen
+      ? { text: 'Torricelli efflux v = √(2gh) draining proportional to √head.', tone: 'sky' }
+      : { text: 'Hydrostatic equilibrium: upward buoyancy balances displaced weight.', tone: 'emerald' };
+  }
+
+  if (id === 'fluid-shallow-water') {
+    return { text: 'Shallow-water wave speed c = √(gH) refracting over variable depth.', tone: 'sky' };
+  }
+
+  if (id === 'electrodynamics-lorentz') {
+    const hasE = Math.abs(params.ex || 0) > 0.05 || Math.abs(params.ey || 0) > 0.05 || Math.abs(params.ez || 0) > 0.05;
+    return hasE
+      ? { text: 'Crossed E × B cycloidal guiding-center drift perpendicular to both fields.', tone: 'violet' }
+      : { text: 'Pure Lorentz cyclotron motion — magnetic force does zero work (v² = const).', tone: 'emerald' };
+  }
+
+  if (id === 'quantum-hydrogen-orbitals') {
+    const n = params.n || 1;
+    const l = params.l || 0;
+    const nodes = Math.max(0, n - l - 1);
+    return { text: `Eigenstate (${n},${l},${params.m || 0}) · ${nodes} radial node${nodes === 1 ? '' : 's'} · ${l} angular nodal surface${l === 1 ? '' : 's'}.`, tone: 'violet' };
+  }
+
+  if (id === 'optics-double-slit') {
+    return { text: `Coherent λ = ${params.lambdaNm || 532} nm fringes modulated by sinc²(β) single-slit envelope.`, tone: 'emerald' };
+  }
+
+  if (id === 'thermo-ideal-gas') {
+    return params.isothermal === false
+      ? { text: 'Adiabatic chamber: piston compression heats gas via PV^γ = const work.', tone: 'rose' }
+      : { text: `Isothermal bath (T = ${params.temperatureK || 300} K) relaxing onto Maxwell–Boltzmann curve.`, tone: 'emerald' };
+  }
+
+  if (id === 'relativity-spacetime-geodesics') {
+    return params.relativityOn
+      ? { text: 'Schwarzschild −3GML²/(c²r⁴) correction advancing orbital perihelion per cycle.', tone: 'violet' }
+      : { text: 'Classical Newtonian limit — bound orbits close cleanly without relativistic shift.', tone: 'emerald' };
+  }
+
+  if (id === 'math-vector-calculus') {
+    const div = numOf(/div/i);
+    const curl = numOf(/curl/i);
+    if (Number.isFinite(div) && Math.abs(div) < 0.05 && Number.isFinite(curl) && Math.abs(curl) > 0.2) {
+      return { text: `Incompressible rotational flow: div F ≈ 0 while |curl F| = ${Math.abs(curl).toFixed(2)}.`, tone: 'sky' };
+    }
+    if (Number.isFinite(div) && Math.abs(div) > 0.2 && (!Number.isFinite(curl) || Math.abs(curl) < 0.05)) {
+      return { text: `Irrotational source field: curl F ≈ 0 while div F = ${div.toFixed(2)}.`, tone: 'amber' };
+    }
+    return { text: 'Stokes circulation ∮ F·dr matching integrated curl flux ∬ (∇×F)·dA.', tone: 'emerald' };
+  }
+
+  if (id === 'math-dynamical-eigensystems') {
+    if (params.mode === 'lorenz' || params.mode === 'rossler') {
+      const divRate = params.mode === 'lorenz' ? -((params.sigma || 10) + 1 + (params.beta || 2.667)) : -0.1;
+      return { text: `Phase volume contracting (∇·f = ${divRate.toFixed(2)} < 0) onto strange attractor.`, tone: 'violet' };
+    }
+    const tr = 2 * (params.sigma || 0) + (params.lambda3 || 0);
+    return tr < 0
+      ? { text: `Phase volume contracting (∇·f = tr A = ${tr.toFixed(2)} < 0).`, tone: 'emerald' }
+      : tr > 0
+        ? { text: `Expanding phase flow (∇·f = tr A = +${tr.toFixed(2)} > 0).`, tone: 'rose' }
+        : { text: 'Volume-preserving conservative flow (tr A = 0).', tone: 'sky' };
+  }
+
+  if (id === 'math-complex-conformal') {
+    return params.func === 'log'
+      ? { text: 'Multi-sheeted Riemann helicoid ln(z) — each 2π loop climbs to next branch.', tone: 'violet' }
+      : { text: 'Holomorphic Cauchy–Riemann satisfied — intersecting grid curves stay 90° orthogonal.', tone: 'emerald' };
+  }
+
+  if (id === 'math-fourier-harmonics') {
+    return params.mode === 'membrane'
+      ? { text: '2D Bessel eigenmode J_m(α_{mn} r) standing wave oscillating on clamped drum.', tone: 'violet' }
+      : { text: `Synthesizing target waveform with N = ${params.harmonics || 8} harmonics (Parseval energy converged).`, tone: 'sky' };
+  }
+
+  if (id === 'math-special-functions') {
+    return { text: `Orthogonal basis Y_${params.l || 3}^${params.m || 2} normalized over unit sphere S².`, tone: 'violet' };
+  }
+
+  const m0 = telemetry?.metrics?.[0];
+  return m0 ? { text: `${m0.label}: ${m0.value}`, tone: 'sky' } : { text: 'Live numerical telemetry active.', tone: 'sky' };
+}
+
+const SOLVER_BADGE_OVERRIDES = {
+  'classical-mechanics': ['RK4 (4th-Order)', 'dt ≤ 0.002–0.004 s', 'Rigid Links / Quad Drag'],
+  'classical-rigid-body-top': ['RK4 Quaternion', 'dt ≤ 0.002 s', 'Zero Gimbal Lock'],
+  'classical-central-force': ['Velocity Verlet', 'dt ≤ 0.0025 s', 'Symplectic · Planarity'],
+  'classical-three-body-lagrange': ['RK4 N-Body', 'dt ≤ 0.002 s', 'Point Masses'],
+  'classical-variational-brachistochrone': ['RK4 Arc ODE', 'dt ≤ 0.0025 s', 'Frictionless Track'],
+  'classical-coriolis-foucault': ['RK4 Non-Inertial', 'dt ≤ 0.0025 s', 'Uniform Ω Frame'],
+  'classical-hamiltonian-liouville': ['Störmer–Verlet', 'dt ≤ 0.004 s', 'Symplectic Area Exact'],
+  'classical-coupled-oscillators': ['RK4 (4th-Order)', 'dt ≤ 0.0025 s', 'Linear Hooke + Drive'],
+  'fluid-bernoulli-venturi': ['RK4 Streamlines', 'dt ≤ 0.006 s', 'Steady 1D Continuity'],
+  'fluid-karman-vortex': ['D2Q9 Lattice Boltzmann', '5 substeps/frame', 'Incompressible Ma ≪ 1'],
+  'fluid-magnus-potential': ['RK4 Potential Flow', 'dt ≤ 0.008 s', 'Irrotational Outside Core'],
+  'fluid-shallow-water': ['Staggered Finite-Diff', 'CFL ≤ 0.35 · dt ≤ 0.012', 'Hydrostatic Columns'],
+  'fluid-hydrostatics-torricelli': ['RK4 Coupled ODEs', 'dt ≤ 0.004 s', 'Uniform Fluid Density'],
+  'fluid-viscous-poiseuille': ['Exact NS + RK4 Tracers', 'dt ≤ 0.008 s', 'No-Slip Laminar BC'],
+  'electrodynamics-lorentz': ['RK4 (4th-Order)', 'dt ≤ 0.002 s', 'Non-Relativistic E & B'],
+  'quantum-hydrogen-orbitals': ['Analytical + Monte Carlo', 'Static Eigenstate', 'Born-Oppenheimer Nucleus'],
+  'optics-double-slit': ['Huygens–Fresnel Coherent', 'Multi-Source Sum', 'Fraunhofer Scalar Field'],
+  'thermo-ideal-gas': ['Velocity Verlet + Collisions', 'dt ≤ 0.008 s', 'Elastic Hard Spheres'],
+  'relativity-spacetime-geodesics': ['Relativistic Verlet', 'dt ≤ 0.0025 s', '1PN Schwarzschild Term'],
+  'math-fourier-harmonics': ['Spectral Orthogonal Sum', 'N-Harmonic Exact', 'Periodic / Clamped BC'],
+  'math-complex-conformal': ['Cauchy–Riemann Analytic', 'Pointwise Exact Map', 'Local Angle Preserving'],
+  'math-vector-calculus': ['RK4 Flow + 64-pt Quad', 'dt ≤ 0.01 s', 'Exact Analytical Div/Curl'],
+  'math-special-functions': ['Sturm–Liouville Spectral', 'Closed-Form Harmonics', 'Normalized on S²'],
+  'math-dynamical-eigensystems': ['RK4 Trajectory Flow', 'dt ≤ 0.004 s', 'Autonomous 3D ODE'],
+};
+
+/**
+ * Returns compact [method, timestep/discretization, physical assumption] badges for Block 3.
+ */
+export function getSolverBadges(mod) {
+  if (!mod) return [];
+  if (SOLVER_BADGE_OVERRIDES[mod.id]) {
+    return SOLVER_BADGE_OVERRIDES[mod.id];
+  }
+  return [mod.integratorLabel || 'RK4', 'Fixed Substeps', 'Analytical Model'];
+}
+
+
+
