@@ -1,0 +1,28 @@
+{
+  "name": "phymulation",
+  "version": "1.0.0",
+  "description": "Interactive Computational Physics Studio - A modular, high-precision 3D Physics Simulation Platform",
+  "main": "index.html",
+  "scripts": {
+    "start": "./start.sh",
+    "dev": "python3 server.py 8080"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pratik-STEM/phymulation.git"
+  },
+  "keywords": [
+    "physics",
+    "simulation",
+    "computational-physics",
+    "webgl",
+    "threejs",
+    "education"
+  ],
+  "author": "Pratik",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/Pratik-STEM/phymulation/issues"
+  },
+  "homepage": "https://github.com/Pratik-STEM/phymulation#readme"
+}
