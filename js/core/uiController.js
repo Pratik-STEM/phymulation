@@ -14,7 +14,7 @@ import {
   computeLiveRegimeInsight,
   getSolverBadges,
 } from './interactiveLabLibrary.js?v=40';
-import { buildSetupUrl, labNotebookStore, upcomingBoardStore } from './labStorage.js?v=27';
+import { buildSetupUrl, labNotebookStore, upcomingBoardStore } from './labStorage.js?v=28';
 
 const CATEGORY_ACCENTS = {
   'Mathematical Physics': '#818cf8',
@@ -32,14 +32,33 @@ function escapeHtml(str) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sanitizeMediaUrl(raw) {
+  if (typeof raw !== 'string' || !raw) return '';
+  if (raw.startsWith('/saved_media/')) return raw;
+  if (raw.startsWith('blob:')) return raw;
+  if (/^data:(?:image\/(?:png|jpeg|webp)|video\/(?:mp4|webm));base64,/.test(raw)) return raw;
+  return '';
+}
+
+function isSafeCopyUrl(raw) {
+  if (typeof raw !== 'string' || !raw) return false;
+  try {
+    const parsed = new URL(raw, window.location.origin);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 function renderLatexInto(el, latex, displayMode = false) {
   if (!el) return;
   if (window.katex && typeof window.katex.render === 'function') {
     try {
-      window.katex.render(latex, el, { displayMode, throwOnError: false });
+      window.katex.render(latex, el, { displayMode, throwOnError: false, trust: false, strict: 'ignore' });
       return;
     } catch {
       // Fallback below
@@ -135,7 +154,15 @@ export class UIController {
     this.headerSimNav = document.getElementById('header-sim-nav');
     this.headerSimTools = document.getElementById('header-sim-tools');
     this.toggleRightBtn = document.getElementById('toggle-right-btn');
+    this.fullViewLabel = document.getElementById('full-view-label');
+    this.iconFullViewExpand = document.getElementById('icon-full-view-expand');
+    this.iconFullViewPanel = document.getElementById('icon-full-view-panel');
     this.rightInspector = document.getElementById('right-inspector');
+    this.mobileSheetToggleBtn = document.getElementById('btn-mobile-sheet-toggle');
+    this.mobileSheetSizeLabel = document.getElementById('mobile-sheet-size-label');
+    this.mobileSheetHideBtn = document.getElementById('btn-mobile-sheet-hide');
+    this.mobileShowControlsBtn = document.getElementById('btn-mobile-show-controls');
+    this.popoverPresentBtn = document.getElementById('btn-popover-present');
 
     // Home Gallery Elements
     this.homeSearchInput = document.getElementById('home-search-input');
@@ -234,6 +261,8 @@ export class UIController {
       if (this.inSimulationView) {
         this.callbacks.onReturnHome?.();
       }
+      this.shareExportPopover?.classList.add('hidden');
+      this.menuPopover?.classList.add('hidden');
       requestAnimationFrame(() => {
         if (!targetId || targetId === 'home-gallery-view') {
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -282,7 +311,28 @@ export class UIController {
     );
 
     this.toggleRightBtn?.addEventListener('click', () => {
-      this.rightInspector.classList.toggle('collapsed');
+      this._toggleInspector();
+    });
+    this.mobileSheetHideBtn?.addEventListener('click', () => {
+      this.rightInspector?.classList.add('collapsed');
+      this._syncInspectorToggleUi();
+    });
+    this.mobileShowControlsBtn?.addEventListener('click', () => {
+      this.rightInspector?.classList.remove('collapsed');
+      this._syncInspectorToggleUi();
+    });
+    this.mobileSheetToggleBtn?.addEventListener('click', () => {
+      if (!this.rightInspector) return;
+      if (this.rightInspector.classList.contains('collapsed')) {
+        this.rightInspector.classList.remove('collapsed');
+      } else {
+        this.rightInspector.classList.toggle('mobile-expanded');
+      }
+      this._syncInspectorToggleUi();
+    });
+    this.popoverPresentBtn?.addEventListener('click', () => {
+      this.shareExportPopover?.classList.add('hidden');
+      this.setPresentationMode(!this.presentationMode);
     });
 
     this.homeSearchInput?.addEventListener('input', () => {
@@ -292,6 +342,7 @@ export class UIController {
     // Menu bar simulation picker popover & prev/next navigation
     this.menuPickerBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
+      this.shareExportPopover?.classList.add('hidden');
       const willOpen = this.menuPopover.classList.contains('hidden');
       if (willOpen) this.renderMenuPopover();
       this.menuPopover.classList.toggle('hidden', !willOpen);
@@ -337,6 +388,7 @@ export class UIController {
 
     this.headerShareBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
+      this.menuPopover?.classList.add('hidden');
       this.shareExportPopover?.classList.toggle('hidden');
     });
     this.popoverCopyLinkBtn?.addEventListener('click', () => {
@@ -507,7 +559,7 @@ export class UIController {
       } else if (e.key === '5') {
         toggleAutoOrbit();
       } else if (e.key === ']') {
-        this.rightInspector.classList.toggle('collapsed');
+        this._toggleInspector();
       } else if (e.key === 'v' || e.key === 'V') {
         const maxSec = parseInt(this.recordDurationSelect?.value || '0', 10) || 0;
         this.callbacks.onRecordToggle?.(maxSec);
@@ -533,7 +585,32 @@ export class UIController {
     this.headerSimTools?.classList.add('hidden');
     this.toggleRightBtn?.classList.add('hidden');
     this.menuPopover?.classList.add('hidden');
+    this.shareExportPopover?.classList.add('hidden');
+    this.mobileShowControlsBtn?.classList.remove('is-visible');
     this.renderHomeGallery();
+  }
+
+  _toggleInspector() {
+    if (!this.rightInspector) return;
+    this.rightInspector.classList.toggle('collapsed');
+    this._syncInspectorToggleUi();
+  }
+
+  _syncInspectorToggleUi() {
+    const collapsed = Boolean(this.rightInspector?.classList.contains('collapsed'));
+    const expanded = Boolean(this.rightInspector?.classList.contains('mobile-expanded'));
+    if (this.fullViewLabel) {
+      this.fullViewLabel.textContent = collapsed ? 'Controls' : 'Full View';
+    }
+    this.iconFullViewExpand?.classList.toggle('hidden', collapsed);
+    this.iconFullViewPanel?.classList.toggle('hidden', !collapsed);
+    this.toggleRightBtn?.setAttribute('aria-pressed', String(collapsed));
+    this.toggleRightBtn?.classList.toggle('border-[#38bdf8]/45', collapsed);
+    this.mobileShowControlsBtn?.classList.toggle('is-visible', this.inSimulationView && collapsed);
+    if (this.mobileSheetSizeLabel) {
+      this.mobileSheetSizeLabel.textContent = expanded ? 'Half' : 'Expand';
+    }
+    window.requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
   }
 
   showSimulationView() {
@@ -548,6 +625,10 @@ export class UIController {
     this.headerSimNav?.classList.remove('hidden');
     this.headerSimTools?.classList.remove('hidden');
     this.toggleRightBtn?.classList.remove('hidden');
+    this.menuPopover?.classList.add('hidden');
+    this.shareExportPopover?.classList.add('hidden');
+    this.rightInspector?.classList.remove('mobile-expanded');
+    this._syncInspectorToggleUi();
   }
 
   renderHomeGallery() {
@@ -912,9 +993,10 @@ export class UIController {
       const card = document.createElement('div');
       card.className = 'rounded-lg bg-black border border-white/[0.09] overflow-hidden flex flex-col';
 
+      const safeUrl = sanitizeMediaUrl(item.url);
       if (item.kind === 'video') {
         const video = document.createElement('video');
-        video.src = item.url;
+        if (safeUrl) video.src = safeUrl;
         video.controls = true;
         video.preload = 'metadata';
         video.playsInline = true;
@@ -922,7 +1004,7 @@ export class UIController {
         card.appendChild(video);
       } else {
         const img = document.createElement('img');
-        img.src = item.url;
+        if (safeUrl) img.src = safeUrl;
         img.alt = item.filename;
         img.className = 'w-full aspect-video bg-black object-contain border-b border-white/[0.06]';
         card.appendChild(img);
@@ -952,7 +1034,7 @@ export class UIController {
       actions.className = 'flex items-center gap-1.5 pt-1';
 
       const dl = document.createElement('a');
-      dl.href = item.url;
+      if (safeUrl) dl.href = safeUrl;
       dl.download = item.filename;
       dl.className = 'flex-1 text-center py-1 px-2 rounded bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-[11px] font-medium text-zinc-200 transition-colors';
       dl.textContent = 'Download';
@@ -1034,12 +1116,13 @@ export class UIController {
       copyBtn.className = 'px-2.5 py-1 rounded bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-[11px] font-medium text-zinc-200 transition-colors';
       copyBtn.textContent = 'Copy Link';
       copyBtn.addEventListener('click', async () => {
+        const safeCopyUrl = isSafeCopyUrl(entry.url) ? entry.url : window.location.href;
         try {
-          await navigator.clipboard.writeText(entry.url || window.location.href);
+          await navigator.clipboard.writeText(safeCopyUrl);
           copyBtn.textContent = 'Copied!';
           setTimeout(() => { copyBtn.textContent = 'Copy Link'; }, 1400);
         } catch {
-          this.showToast(entry.url || window.location.href);
+          this.showToast(safeCopyUrl);
         }
       });
 
@@ -1110,7 +1193,7 @@ export class UIController {
   async _copyEmbedCode() {
     if (!this.activeModule) return;
     const url = buildSetupUrl(this.activeModule.id, this.activeParams, this.activeModule, { embed: true });
-    const iframe = `<iframe src="${url}" width="100%" height="560" style="border:0;border-radius:12px;" allowfullscreen loading="lazy"></iframe>`;
+    const iframe = `<iframe src="${escapeHtml(url)}" width="100%" height="560" style="border:0;border-radius:12px;" sandbox="allow-scripts allow-same-origin allow-downloads" allowfullscreen loading="lazy"></iframe>`;
     try {
       await navigator.clipboard.writeText(iframe);
       this.showToast('Embed <iframe> code copied!');
@@ -1124,6 +1207,7 @@ export class UIController {
     this.topHeader?.classList.toggle('hidden', on);
     if (on) {
       this.rightInspector?.classList.add('collapsed');
+      this._syncInspectorToggleUi();
     }
   }
 
@@ -1134,6 +1218,10 @@ export class UIController {
     this.topHeader?.classList.toggle('hidden', on);
     this.rightInspector?.classList.toggle('collapsed', on);
     this.presentationOverlay?.classList.toggle('hidden', !on);
+    this._syncInspectorToggleUi();
+    if (on) {
+      this.mobileShowControlsBtn?.classList.remove('is-visible');
+    }
 
     if (on && this.activeModule) {
       if (this.presentationSimTitle) this.presentationSimTitle.textContent = this.activeModule.title;
@@ -2097,8 +2185,12 @@ export class UIController {
   _exportTelemetryCsv() {
     if (!this.activeModule) return;
     const csvEscape = (v) => {
-      const s = String(v ?? '');
-      return /[,"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      let s = String(v ?? '');
+      // Neutralize spreadsheet formula injection while keeping numeric negatives intact
+      if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(s)) {
+        s = `'${s}`;
+      }
+      return /[,"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
 
     const telemetry = this._lastTelemetry || this.activeModule.getTelemetry();

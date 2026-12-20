@@ -781,7 +781,10 @@ export const relativityGeodesicsModule = {
     const makeNumField = (labelTxt, val, min, max, step, onChange) => {
       const wrap = document.createElement('label');
       wrap.className = 'block space-y-0.5';
-      wrap.innerHTML = `<span class="text-[10px] text-zinc-400">${labelTxt}</span>`;
+      const lblSpan = document.createElement('span');
+      lblSpan.className = 'text-[10px] text-zinc-400';
+      lblSpan.textContent = labelTxt;
+      wrap.appendChild(lblSpan);
       const inp = document.createElement('input');
       inp.type = 'number';
       inp.min = min;
@@ -848,13 +851,19 @@ export const relativityGeodesicsModule = {
         isSel ? 'bg-white/[0.08] border-white/25 text-white' : 'bg-black border-white/[0.07] text-zinc-400 hover:border-white/15'
       }`;
       const hexStr = `#${b.color.toString(16).padStart(6, '0')}`;
-      row.innerHTML = `
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="w-2 h-2 rounded-full shrink-0" style="background:${hexStr}"></span>
-          <span class="text-xs font-medium truncate">${b.name}</span>
-        </div>
-        <span class="text-[10px] font-mono text-zinc-400 shrink-0">m=${b.mass}</span>
-      `;
+      const rowLeft = document.createElement('div');
+      rowLeft.className = 'flex items-center gap-2 min-w-0';
+      const dot = document.createElement('span');
+      dot.className = 'w-2 h-2 rounded-full shrink-0';
+      dot.style.background = hexStr;
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'text-xs font-medium truncate';
+      nameSpan.textContent = b.name;
+      rowLeft.append(dot, nameSpan);
+      const massBadge = document.createElement('span');
+      massBadge.className = 'text-[10px] font-mono text-zinc-400 shrink-0';
+      massBadge.textContent = `m=${b.mass}`;
+      row.append(rowLeft, massBadge);
       row.addEventListener('click', () => {
         this.selectedId = b.id;
         this._syncVisuals();
@@ -875,7 +884,10 @@ export const relativityGeodesicsModule = {
 
       const header = document.createElement('div');
       header.className = 'flex items-center justify-between';
-      header.innerHTML = `<span class="text-xs font-semibold text-white">Edit: ${sel.name}</span>`;
+      const editTitle = document.createElement('span');
+      editTitle.className = 'text-xs font-semibold text-white';
+      editTitle.textContent = `Edit: ${sel.name}`;
+      header.appendChild(editTitle);
 
       if (this.bodies.length > 1) {
         const delBtn = document.createElement('button');

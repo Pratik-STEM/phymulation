@@ -52,13 +52,24 @@ function createMediaRecorder(stream) {
 }
 
 function dataUrlToBlob(dataUrl) {
+  if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) {
+    throw new Error('Invalid image data URL.');
+  }
   const [header, b64] = dataUrl.split(',');
-  const mimeMatch = header.match(/:(.*?);/);
+  if (!b64) throw new Error('Empty image data URL.');
+  const mimeMatch = header.match(/:(image\/png|image\/jpeg|image\/webp);/);
   const mime = mimeMatch ? mimeMatch[1] : 'image/png';
   const bin = atob(b64);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return new Blob([bytes], { type: mime });
+}
+
+function sanitizeClipFilename(name) {
+  return String(name || 'phymulation-clip.mp4')
+    .replace(/[^a-zA-Z0-9._-]+/g, '-')
+    .replace(/^[-.]+/, '')
+    .slice(0, 120) || 'phymulation-clip.mp4';
 }
 
 export class CanvasClipRecorder {
@@ -119,6 +130,11 @@ export class CanvasClipRecorder {
     } catch {
       // fallback below
     }
+    for (const item of this.sessionFallbackItems) {
+      if (item.filename === filename && typeof item.url === 'string' && item.url.startsWith('blob:')) {
+        try { URL.revokeObjectURL(item.url); } catch { /* ignore */ }
+      }
+    }
     this.sessionFallbackItems = this.sessionFallbackItems.filter((item) => item.filename !== filename);
     this.libraryItems = [...this.sessionFallbackItems];
     this.callbacks.onLibraryUpdated?.(this.libraryItems);
@@ -168,7 +184,7 @@ export class CanvasClipRecorder {
       this.mediaRecorder.onstop = async () => {
         const actualMime = this.mediaRecorder?.mimeType || this.chunks[0]?.type || 'video/webm';
         const ext = actualMime.toLowerCase().includes('mp4') ? 'mp4' : this.fallbackExt || 'webm';
-        const filename = `phymulation-${this.activeSimId}-${formatTimestamp()}.${ext}`;
+        const filename = sanitizeClipFilename(`phymulation-${this.activeSimId}-${formatTimestamp()}.${ext}`);
         const blob = new Blob(this.chunks, { type: actualMime });
         this._cleanupStream();
 
@@ -257,7 +273,7 @@ export class CanvasClipRecorder {
 
   captureSnapshot(simId = 'simulation') {
     if (!this.canvas) return;
-    const filename = `phymulation-${simId}-${formatTimestamp()}.png`;
+    const filename = sanitizeClipFilename(`phymulation-${simId}-${formatTimestamp()}.png`);
     this.callbacks.onStatus?.('Capturing PNG snapshot...');
 
     const handleBlob = async (blob) => {
@@ -374,6 +390,12 @@ export class CanvasClipRecorder {
       desktopPath: filename,
       onDesktop: false,
     });
+    while (this.sessionFallbackItems.length > 25) {
+      const dropped = this.sessionFallbackItems.pop();
+      if (dropped?.url && dropped.url.startsWith('blob:')) {
+        try { URL.revokeObjectURL(dropped.url); } catch { /* ignore */ }
+      }
+    }
 
     const a = document.createElement('a');
     a.href = url;

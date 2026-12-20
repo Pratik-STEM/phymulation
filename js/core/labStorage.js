@@ -59,6 +59,42 @@ const DEFAULT_UPCOMING_MODULES = [
   },
 ];
 
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const MAX_NOTEBOOK_ENTRIES = 100;
+const MAX_UPCOMING_ITEMS = 60;
+const MAX_NOTE_LEN = 500;
+const MAX_TITLE_LEN = 110;
+const MAX_URL_LEN = 2048;
+
+function isPlainObject(val) {
+  return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
+}
+
+function isSafeHttpOrRelativeUrl(raw) {
+  if (typeof raw !== 'string' || !raw || raw.length > MAX_URL_LEN) return false;
+  if (raw.startsWith('/') && !raw.startsWith('//')) return true;
+  try {
+    const parsed = new URL(raw, window.location.origin);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+function sanitizeParamsSnapshot(rawParams) {
+  const clean = {};
+  if (!isPlainObject(rawParams)) return clean;
+  let count = 0;
+  for (const [k, v] of Object.entries(rawParams)) {
+    if (UNSAFE_KEYS.has(k) || count >= 40) continue;
+    if (typeof v === 'number' && Number.isFinite(v)) clean[k] = v;
+    else if (typeof v === 'boolean') clean[k] = v;
+    else if (typeof v === 'string') clean[k] = v.slice(0, 80);
+    count++;
+  }
+  return clean;
+}
+
 function safeReadJson(key, fallback) {
   try {
     const raw = window.localStorage?.getItem(key);
@@ -100,6 +136,7 @@ export function applyUrlParamsToModule(mod, params) {
   const specMap = new Map((mod?.parameters || []).map((p) => [p.key, p]));
 
   for (const [key, rawVal] of search.entries()) {
+    if (UNSAFE_KEYS.has(key)) continue;
     const spec = specMap.get(key);
     if (!spec) continue;
     if (spec.type === 'toggle') {
@@ -120,23 +157,36 @@ export function applyUrlParamsToModule(mod, params) {
 export const labNotebookStore = {
   getAll() {
     const list = safeReadJson(NOTEBOOK_KEY, []);
-    return Array.isArray(list) ? list : [];
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter((x) => isPlainObject(x) && typeof x.simId === 'string')
+      .slice(0, MAX_NOTEBOOK_ENTRIES)
+      .map((x) => ({
+        id: typeof x.id === 'string' ? x.id.slice(0, 64) : `nb-${Date.now()}`,
+        simId: x.simId.slice(0, 120),
+        simTitle: typeof x.simTitle === 'string' ? x.simTitle.slice(0, 140) : x.simId.slice(0, 120),
+        category: typeof x.category === 'string' ? x.category.slice(0, 80) : '',
+        note: typeof x.note === 'string' ? x.note.slice(0, MAX_NOTE_LEN) : '',
+        params: sanitizeParamsSnapshot(x.params),
+        url: isSafeHttpOrRelativeUrl(x.url) ? x.url : '',
+        createdAt: Number.isFinite(x.createdAt) ? x.createdAt : 0,
+      }));
   },
 
   add({ simId, simTitle, category, note, params, url }) {
     const entries = this.getAll();
     const item = {
       id: `nb-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      simId,
-      simTitle,
-      category,
-      note: String(note || '').trim(),
-      params: { ...params },
-      url,
+      simId: String(simId || '').slice(0, 120),
+      simTitle: String(simTitle || simId || '').slice(0, 140),
+      category: String(category || '').slice(0, 80),
+      note: String(note || '').trim().slice(0, MAX_NOTE_LEN),
+      params: sanitizeParamsSnapshot(params),
+      url: isSafeHttpOrRelativeUrl(url) ? url : '',
       createdAt: Date.now(),
     };
     entries.unshift(item);
-    safeWriteJson(NOTEBOOK_KEY, entries.slice(0, 100));
+    safeWriteJson(NOTEBOOK_KEY, entries.slice(0, MAX_NOTEBOOK_ENTRIES));
     return item;
   },
 
@@ -152,8 +202,20 @@ export const upcomingBoardStore = {
     const saved = safeReadJson(UPCOMING_KEY, null);
     let items;
     if (saved && Array.isArray(saved.items) && saved.items.length > 0) {
-      items = saved.items;
-    } else {
+      items = saved.items
+        .filter((x) => isPlainObject(x) && typeof x.id === 'string' && typeof x.title === 'string')
+        .slice(0, MAX_UPCOMING_ITEMS)
+        .map((x) => ({
+          id: x.id.slice(0, 64),
+          title: x.title.slice(0, MAX_TITLE_LEN),
+          category: typeof x.category === 'string' ? x.category.slice(0, 60) : 'Planned',
+          summary: typeof x.summary === 'string' ? x.summary.slice(0, 240) : '',
+          votes: Number.isFinite(x.votes) && x.votes >= 0 ? Math.min(1000000, Math.floor(x.votes)) : 0,
+          voted: Boolean(x.voted),
+          userSubmitted: Boolean(x.userSubmitted),
+        }));
+    }
+    if (!items || items.length === 0) {
       items = DEFAULT_UPCOMING_MODULES.map((x) => ({ ...x }));
       safeWriteJson(UPCOMING_KEY, { items });
     }
@@ -179,14 +241,15 @@ export const upcomingBoardStore = {
     const items = this.getItems();
     items.unshift({
       id: `req-${Date.now()}`,
-      title: clean.slice(0, 110),
+      title: clean.slice(0, MAX_TITLE_LEN),
       category: 'Community Request',
       summary: 'Suggested by a visitor—upvote to prioritize next.',
       votes: 1,
       voted: true,
       userSubmitted: true,
     });
-    safeWriteJson(UPCOMING_KEY, { items });
-    return [...items].sort((a, b) => (b.votes || 0) - (a.votes || 0));
+    const trimmed = items.slice(0, MAX_UPCOMING_ITEMS);
+    safeWriteJson(UPCOMING_KEY, { items: trimmed });
+    return [...trimmed].sort((a, b) => (b.votes || 0) - (a.votes || 0));
   },
 };
