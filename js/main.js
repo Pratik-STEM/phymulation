@@ -1,7 +1,7 @@
 import { SceneManager } from './core/sceneManager.js?v=43';
-import { UIController } from './core/uiController.js?v=47';
-import { CanvasClipRecorder } from './core/recorder.js?v=7';
-import { disposeObject3D } from './core/threeHelpers.js?v=32';
+import { UIController } from './core/uiController.js?v=48';
+import { CanvasClipRecorder } from './core/recorder.js?v=8';
+import { disposeObject3D } from './core/threeHelpers.js';
 import { webglThumbnailStudio } from './core/webglThumbnails.js?v=44';
 import { initAmbientMotion } from './core/ambientMotion.js?v=44';
 import { initHeroSandbox } from './core/heroSandbox.js?v=44';

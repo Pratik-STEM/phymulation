@@ -6,6 +6,11 @@
  *   2. Website's Saved Clips & Snapshots Vault (./saved_media/ via /api/clips)
  */
 
+function isLocalStudioHost() {
+  const h = (window.location?.hostname || '').toLowerCase();
+  return h === 'localhost' || h === '127.0.0.1' || h === '[::1]';
+}
+
 function formatTimestamp() {
   const d = new Date();
   const pad = (n) => String(n).padStart(2, '0');
@@ -97,19 +102,21 @@ export class CanvasClipRecorder {
   }
 
   async refreshLibrary() {
-    try {
-      const res = await fetch('/api/clips', { method: 'GET' });
-      if (res.ok) {
-        const data = await res.json();
-        if (data && Array.isArray(data.items)) {
-          this.vaultSupported = true;
-          this.libraryItems = data.items;
-          this.callbacks.onLibraryUpdated?.(this.libraryItems);
-          return this.libraryItems;
+    if (isLocalStudioHost()) {
+      try {
+        const res = await fetch('/api/clips', { method: 'GET' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.items)) {
+            this.vaultSupported = true;
+            this.libraryItems = data.items;
+            this.callbacks.onLibraryUpdated?.(this.libraryItems);
+            return this.libraryItems;
+          }
         }
+      } catch {
+        // Static server or offline fallback below
       }
-    } catch {
-      // Old server or static server
     }
     this.libraryItems = [...this.sessionFallbackItems];
     this.callbacks.onLibraryUpdated?.(this.libraryItems);
@@ -117,18 +124,20 @@ export class CanvasClipRecorder {
   }
 
   async deleteClip(filename) {
-    try {
-      const res = await fetch(`/api/clips?name=${encodeURIComponent(filename)}`, { method: 'DELETE' });
-      if (res.ok) {
-        const data = await res.json();
-        if (data && Array.isArray(data.items)) {
-          this.libraryItems = data.items;
-          this.callbacks.onLibraryUpdated?.(this.libraryItems);
-          return;
+    if (isLocalStudioHost()) {
+      try {
+        const res = await fetch(`/api/clips?name=${encodeURIComponent(filename)}`, { method: 'DELETE' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.items)) {
+            this.libraryItems = data.items;
+            this.callbacks.onLibraryUpdated?.(this.libraryItems);
+            return;
+          }
         }
+      } catch {
+        // fallback below
       }
-    } catch {
-      // fallback below
     }
     for (const item of this.sessionFallbackItems) {
       if (item.filename === filename && typeof item.url === 'string' && item.url.startsWith('blob:')) {
@@ -330,52 +339,54 @@ export class CanvasClipRecorder {
 
   async _saveBlob(blob, filename) {
     let serverResponded = false;
-    try {
-      const res = await fetch('/api/save-clip', {
-        method: 'POST',
-        headers: {
-          'X-Clip-Filename': filename,
-          'Content-Type': blob.type || 'application/octet-stream',
-        },
-        body: blob,
-      });
+    if (isLocalStudioHost()) {
+      try {
+        const res = await fetch('/api/save-clip', {
+          method: 'POST',
+          headers: {
+            'X-Clip-Filename': filename,
+            'Content-Type': blob.type || 'application/octet-stream',
+          },
+          body: blob,
+        });
 
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.ok) {
-          // Also keep session reference if old server.py didn't have /api/clips
-          if (!data.vaultUrl) {
-            const objUrl = URL.createObjectURL(blob);
-            this.sessionFallbackItems.unshift({
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ok) {
+            // Also keep session reference if old server.py didn't have /api/clips
+            if (!data.vaultUrl) {
+              const objUrl = URL.createObjectURL(blob);
+              this.sessionFallbackItems.unshift({
+                filename: data.filename,
+                kind: data.filename.endsWith('.png') ? 'image' : 'video',
+                ext: data.filename.split('.').pop(),
+                sizeBytes: blob.size,
+                createdAt: Date.now() / 1000,
+                url: objUrl,
+                desktopPath: data.path,
+                onDesktop: true,
+                needsServerRestart: true,
+              });
+            }
+            return {
+              method: 'desktop',
               filename: data.filename,
-              kind: data.filename.endsWith('.png') ? 'image' : 'video',
-              ext: data.filename.split('.').pop(),
-              sizeBytes: blob.size,
-              createdAt: Date.now() / 1000,
-              url: objUrl,
-              desktopPath: data.path,
-              onDesktop: true,
-              needsServerRestart: true,
-            });
+              path: data.path,
+              vaultUrl: data.vaultUrl || null,
+              mp4Transcoded: Boolean(data.mp4Transcoded),
+              sizeBytes: data.sizeBytes || blob.size,
+            };
           }
-          return {
-            method: 'desktop',
-            filename: data.filename,
-            path: data.path,
-            vaultUrl: data.vaultUrl || null,
-            mp4Transcoded: Boolean(data.mp4Transcoded),
-            sizeBytes: data.sizeBytes || blob.size,
-          };
         }
-      }
 
-      if (res.status === 500 || res.status === 400) {
-        serverResponded = true;
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error || `Server error (${res.status}) saving clip.`);
+        if (res.status === 500 || res.status === 400 || res.status === 403) {
+          serverResponded = true;
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || `Server error (${res.status}) saving clip.`);
+        }
+      } catch (err) {
+        if (serverResponded) throw err;
       }
-    } catch (err) {
-      if (serverResponded) throw err;
     }
 
     // Fallback: save to in-app session gallery + trigger browser download

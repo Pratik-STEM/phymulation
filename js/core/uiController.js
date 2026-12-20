@@ -1861,12 +1861,16 @@ export class UIController {
     const books = mod.books || extra.books || [];
 
     // BLOCK 1: The Intuition (2–3 concise sentences — what to watch for in 3D)
+    const meta = CARD_METADATA[mod.id] || {};
+    const levelKey = meta.level || 'Undergrad';
+    const levelBadgeText = getCardBadgeText(meta);
+    const levelBadgeCls = DIFFICULTY_STYLES[levelKey]?.badge || 'text-[#93c5fd] bg-white/[0.05] border-white/[0.1]';
     const intuitionCard = document.createElement('div');
     intuitionCard.className = 'p-3 rounded-lg bg-black border border-white/[0.08] space-y-2';
     intuitionCard.innerHTML = `
       <div class="flex items-center justify-between gap-2">
         <span class="text-[10px] font-mono font-semibold uppercase tracking-[0.1em] text-sky-400">1 · The Intuition</span>
-        <span class="text-[10px] font-mono text-zinc-500">What to watch in 3D</span>
+        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded border shrink-0 ${levelBadgeCls}">${escapeHtml(levelBadgeText)}</span>
       </div>
       <p class="text-xs text-zinc-100 leading-relaxed">${escapeHtml(mod.physicalIntuition)}</p>
       <p class="text-[11.5px] text-zinc-400 leading-relaxed">${escapeHtml(mod.description)}</p>
