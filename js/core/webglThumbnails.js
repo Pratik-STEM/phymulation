@@ -20,6 +20,11 @@ const CANVAS2D_ONLY_IDS = new Set([
   'class9-measurements-pendulum',
   'class9-buoyancy-archimedes',
   'class9-thermal-expansion',
+  'class10-light-optics',
+  'class10-eye-dispersion',
+  'class10-dc-circuits',
+  'class10-calorimetry',
+  'class10-radioactivity',
 ]);
 
 // Tailored evolution profiles so every dynamic physics simulation advances to its
@@ -56,6 +61,7 @@ const WARMUP_PROFILES = {
   'electrodynamics-fields-induction': { steps: 95, dt: 0.016, zoom: 0.74 },
   'class8-electromagnet-heating': { steps: 90, dt: 0.016, zoom: 0.74 },
   'class8-sky-astronomy': { steps: 120, dt: 0.016, zoom: 0.74 },
+  'class10-magnetic-effects': { steps: 90, dt: 0.016, zoom: 0.74 },
 };
 
 class WebGLThumbnailStudio {

@@ -278,6 +278,42 @@ export const PRESET_EXPLANATIONS = {
     'Hot Brass-Steel Strip': 'Higher brass α forces the heated bimetallic strip to curve downward toward steel.',
     'Heated Ball Stuck in Ring': 'Thermal expansion widens the heated sphere until it can no longer fit through the ring.',
   },
+  'class10-light-optics': {
+    'Convex Lens (u > 2F)': 'Forms a real, inverted, diminished image between F and 2F.',
+    'Magnifying Glass (u < F)': 'Placing object inside focal length generates an enlarged upright virtual image.',
+    'Glass Slab Lateral Shift': 'Emergent ray stays parallel to incident ray, shifted sideways by d = t sin(i−r)/cos r.',
+    'Diamond TIR (θ_c = 24.4°)': 'High refractive index (2.42) gives tiny critical angle 24.4°, trapping light inside.',
+  },
+  'class10-eye-dispersion': {
+    'Myopia Corrected (−1.25 D)': 'Concave lens diverges rays slightly so focus lands back squarely on the retina.',
+    'Hypermetropia (+2.0 D)': 'Convex lens adds converging power to pull focus forward onto the retina.',
+    'White Light Prism Rainbow': 'Cauchy dispersion splits white light into 7 spectral bands with violet bending most.',
+    'Rayleigh Blue Sky Scatter': 'Short wavelengths scatter as λ⁻⁴, illuminating the daytime sky blue.',
+  },
+  'class10-dc-circuits': {
+    'Parallel Load Sharing': 'Both resistors see full 12 V supply while currents split inversely with R.',
+    'Series Voltage Divider': 'Single current flows through both resistors, dividing supply voltage across them.',
+    'Tungsten Non-Ohmic V–I': 'Heating raises filament resistance, bending the V–I curve downward from linearity.',
+    'Overload Trips 15A MCB!': 'Simultaneous AC + Heater + Fridge pulls >15 A and safely trips the MCB cutoff.',
+  },
+  'class10-magnetic-effects': {
+    'Biot–Savart Circular Loop': '32-segment Biot–Savart sum shows concentric magnetic rings wrapping the copper loop.',
+    'Fleming Left-Hand Kick': 'Orthogonal F, B, I triad shows Lorentz force swinging the wire perpendicular to field.',
+    'DC Split-Ring Motor': 'Split-ring commutator flips current every half-turn so torque keeps spinning one way.',
+    'Step-Up Transformer': 'Raising N_s > N_p steps 220 V AC up proportionally to V_s = V_p (N_s / N_p).',
+  },
+  'class10-calorimetry': {
+    'Aluminum High c Jump': 'High specific heat (900 J/kg·K) lifts equilibrium water temperature strongly.',
+    'Lead Low c Drop': 'Low specific heat (128 J/kg·K) stores little thermal energy per degree.',
+    '0°C Melting Plateau': 'Incoming heat melts ice at constant 0 °C before temperature can rise.',
+    '100°C Boiling Plateau': 'Latent heat of vaporization holds boiling water flat at 100 °C.',
+  },
+  'class10-radioactivity': {
+    'Aluminum Stops α & β': 'Paper halts α, aluminum foil blocks both α and β, while γ penetrates through.',
+    'Rapid Decay (T½ = 3 s)': 'Half of remaining radioactive nuclei decay every 3 seconds.',
+    'U-235 Fission Split': 'Thermal neutron splits Uranium-235 into Ba-141, Kr-92, neutrons, and energy.',
+    'D–T Solar Fusion': 'Fusing Deuterium and Tritium yields Helium-4, a neutron, and 17.6 MeV.',
+  },
 };
 
 function parseNum(str) {
@@ -691,6 +727,58 @@ export const LAB_CHALLENGES = {
     check(params) {
       const ok = params.mode === 'lake' && Number(params.surfaceTempC) <= 0;
       return { passed: ok, statusText: `T = ${Number(params.surfaceTempC).toFixed(1)} °C`, progress: ok ? 1 : 0.35 };
+    },
+  },
+  'class10-light-optics': {
+    title: 'Trigger Total Internal Reflection',
+    goal: 'In TIR mode with n₁ > n₂, push ∠i past critical angle θ_c so ray reflects cleanly.',
+    check(params) {
+      const n1 = Number(params.n1) || 1.52, n2 = Number(params.n2) || 1;
+      const crit = n1 > n2 ? (Math.asin(n2 / n1) * 180) / Math.PI : 90;
+      const ok = params.mode === 'tir' && n1 > n2 && Number(params.incidentDeg) >= crit;
+      return { passed: ok, statusText: `∠i=${params.incidentDeg}° vs θ_c=${crit.toFixed(1)}°`, progress: ok ? 1 : 0.35 };
+    },
+  },
+  'class10-eye-dispersion': {
+    title: 'Correct Myopia With Spectacles',
+    goal: 'Select Myopia and turn on Corrective Lens to land focus directly on the retina.',
+    check(params) {
+      const ok = params.mode === 'eye' && params.defect === 'myopia' && Boolean(params.spectaclesOn);
+      return { passed: ok, statusText: ok ? 'Focused on Retina' : 'Enable Spectacles', progress: ok ? 1 : 0.3 };
+    },
+  },
+  'class10-dc-circuits': {
+    title: 'Trip the 15 A Domestic MCB',
+    goal: 'Open Home Appliances mode and switch on AC + Heater together to exceed 15 A.',
+    check(params, telemetry) {
+      const tripped = (telemetry?.metrics || []).some((m) => String(m.value).includes('TRIPPED'));
+      return { passed: params.mode === 'home' && tripped, statusText: tripped ? 'MCB Tripped!' : 'Load Normal', progress: params.mode === 'home' && tripped ? 1 : 0.25 };
+    },
+  },
+  'class10-magnetic-effects': {
+    title: 'Build a Step-Up Transformer > 400 V',
+    goal: 'In Transformer mode with AC ON, raise N_s so secondary output exceeds 400 V.',
+    check(params, telemetry) {
+      const vs = getMetricNum(telemetry, /transformer/i);
+      const ok = params.mode === 'transformer' && Boolean(params.acInput) && Number.isFinite(vs) && vs > 400;
+      return { passed: ok, statusText: `V_s = ${Number.isFinite(vs) ? vs.toFixed(0) : 0} V`, progress: ok ? 1 : 0.3 };
+    },
+  },
+  'class10-calorimetry': {
+    title: 'Hit the 100 °C Boiling Plateau',
+    goal: 'Open Heating Curve mode and tune Q between 800 kJ and 3000 kJ to observe flat 100 °C boiling.',
+    check(params) {
+      const q = Number(params.heatAddedKj) || 0;
+      const ok = params.mode === 'heating' && q >= 800 && q <= 3000;
+      return { passed: ok, statusText: `Q = ${q} kJ`, progress: ok ? 1 : 0.3 };
+    },
+  },
+  'class10-radioactivity': {
+    title: 'Shield β Rays With Aluminum',
+    goal: 'Select Aluminum Foil or Thick Lead barrier to stop both α and β beams.',
+    check(params) {
+      const ok = params.mode === 'deflection' && (params.barrier === 'aluminum' || params.barrier === 'lead');
+      return { passed: ok, statusText: `Barrier: ${params.barrier}`, progress: ok ? 1 : 0.3 };
     },
   },
 };
@@ -1454,6 +1542,12 @@ const SOLVER_BADGE_OVERRIDES = {
   'class9-measurements-pendulum': ['RK4 Nonlinear Pend.', 'LC 0.1 / 0.01 mm', 'Zero-Error Adjusted'],
   'class9-buoyancy-archimedes': ['Exact Hydrostatic', 'F_B = ρ V_sub g', 'App. Wt Loss Match'],
   'class9-thermal-expansion': ['Analytical Thermal Fit', 'ρ_max at 4 °C', 'α₁ ≠ α₂ Curvature'],
+  'class10-light-optics': ['Analytical Ray + Snell', 'Mirror / Lens / TIR', 'd = t sin(i−r)/cos r'],
+  'class10-eye-dispersion': ['Cauchy 7-Band Tracer', 'Rayleigh λ⁻⁴ → Mie', 'Diopter P Exact'],
+  'class10-dc-circuits': ['MNA Matrix Solver', 'Ax = z · 10⁻¹² S Leak', 'Short-Circuit Guard'],
+  'class10-magnetic-effects': ['32-Seg Biot–Savart', '3D Armature Torque', 'AC/DC & Transformer'],
+  'class10-calorimetry': ['Calorimetry Balance', 'c₁, c_w, L_f, L_v', 'Phase Plateaus Exact'],
+  'class10-radioactivity': ['Stochastic Decay MC', '200 Parent Nuclei', 'A, Z Conserved'],
 };
 
 /**

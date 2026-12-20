@@ -54,6 +54,7 @@ export const class9SoundWavesModule = {
         { value: 'tube', label: 'Mode A — Longitudinal Tube + ΔP Wave' },
         { value: 'synth', label: 'Mode B — Pitch, Loudness & Timbre Synth' },
         { value: 'sonar', label: 'Mode C — Echo & SONAR Rangefinder' },
+        { value: 'resonance', label: 'Mode D — Forced Vibration & Resonance (ICSE 10)' },
       ],
     },
     {
@@ -99,6 +100,7 @@ export const class9SoundWavesModule = {
     { name: 'Vacuum (Zero Sound!)', values: { mode: 'tube', medium: 'vacuum', frequencyHz: 440, amplitude: 0.7 } },
     { name: 'Too Close for Echo (10m)', values: { mode: 'sonar', medium: 'air', targetDistM: 10 } },
     { name: 'Deep Ocean SONAR (240m)', values: { mode: 'sonar', medium: 'water', targetDistM: 240 } },
+    { name: 'Air-Column Resonance (512 Hz)', values: { mode: 'resonance', medium: 'air', frequencyHz: 510 } },
   ],
   cameraDefaults: { iso: { pos: [0, 5, 10], target: [0, 0, 0] } },
 
@@ -207,6 +209,11 @@ export const class9SoundWavesModule = {
 
     if (this.params.mode === 'sonar') {
       this._renderSonar(ctx, w, h, med);
+      this.stage.endFrame();
+      return;
+    }
+    if (this.params.mode === 'resonance') {
+      this._renderResonance(ctx, w, h, f);
       this.stage.endFrame();
       return;
     }
@@ -324,6 +331,33 @@ export const class9SoundWavesModule = {
     ctx.fillStyle = '#94a3b8';
     ctx.font = '12px ui-sans-serif, system-ui, sans-serif';
     ctx.fillText('Click anywhere horizontally to move the cliff/seafloor target', w / 2, h - 28);
+  },
+
+  _renderResonance(ctx, w, h, f) {
+    const f0 = 510;
+    const gamma = 55;
+    const gain = 1 / Math.hypot(1 - (f / f0) * (f / f0), (gamma * f) / (f0 * f0));
+    const ampPx = Math.min(92, gain * 18);
+    const isRes = Math.abs(f - f0) < 35;
+
+    ctx.fillStyle = isRes ? '#34d399' : '#e2e8f0';
+    ctx.font = 'bold 16px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(
+      isRes
+        ? `RESONANCE! Driving f = ${f} Hz matches natural f₀ = ${f0} Hz — peak amplitude!`
+        : `Forced Vibration: f = ${f} Hz vs Natural f₀ = ${f0} Hz (Gain = ${gain.toFixed(2)}×)`,
+      w / 2, 54,
+    );
+
+    // Driven air column + standing resonance peak
+    const bx = w * 0.5 - 40, by = 110, bw = 80, bh = h - 180;
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+    ctx.strokeRect(bx, by, bw, bh);
+    ctx.fillStyle = isRes ? 'rgba(52,211,153,0.32)' : 'rgba(56,189,248,0.16)';
+    const wave = Math.sin(this.simTime * 10) * ampPx;
+    ctx.beginPath();
+    ctx.ellipse(w / 2, by + bh * 0.5, Math.max(12, Math.abs(wave) * 0.7 + 20), bh * 0.42, 0, 0, Math.PI * 2);
+    ctx.fill();
   },
 
   getTelemetry() {

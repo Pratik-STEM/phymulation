@@ -201,4 +201,28 @@ export const CARD_METADATA = {
     hook: 'Bend a bimetallic strip, test ball-and-ring expansion, and see 4 °C water save frozen lakes.',
     level: 'Intro',
   },
+  'class10-light-optics': {
+    hook: 'Master lens/mirror sign rules, slab lateral shift, coin apparent depth, and TIR prisms.',
+    level: 'Intro',
+  },
+  'class10-eye-dispersion': {
+    hook: 'Correct myopia & hypermetropia with spectacles, split white light into 7 bands, and scatter blue skies.',
+    level: 'Intro',
+  },
+  'class10-dc-circuits': {
+    hook: 'Solve DC series/parallel circuits via MNA, plot V–I curves, and trip a 220 V domestic MCB.',
+    level: 'Intro',
+  },
+  'class10-magnetic-effects': {
+    hook: 'Explore 3D Biot–Savart fields, Fleming left-hand wire force, DC motors, AC generators & transformers.',
+    level: 'Intro',
+  },
+  'class10-calorimetry': {
+    hook: 'Mix heated metal cubes in a calorimeter and trace flat 0 °C & 100 °C latent-heat plateaus.',
+    level: 'Intro',
+  },
+  'class10-radioactivity': {
+    hook: 'Shield α/β/γ rays with paper/Al/lead, decay 200 nuclei live, and compare fission vs. fusion.',
+    level: 'Intro',
+  },
 };

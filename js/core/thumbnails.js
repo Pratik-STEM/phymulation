@@ -982,6 +982,58 @@ const THUMBNAIL_DRAWERS = {
     ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(34, h - 24); ctx.quadraticCurveTo(w / 2, 46, w - 34, h - 32); ctx.stroke();
   },
+
+  'class10-light-optics'(ctx, w, h) {
+    ctx.fillStyle = 'rgba(56,189,248,0.22)'; ctx.fillRect(w * 0.25, h * 0.34, w * 0.5, h * 0.32);
+    ctx.strokeStyle = '#F43F5E'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(28, 22); ctx.lineTo(w * 0.4, h * 0.34); ctx.lineTo(w * 0.55, h * 0.66); ctx.lineTo(w - 28, h - 22); ctx.stroke();
+  },
+
+  'class10-eye-dispersion'(ctx, w, h) {
+    const cx = w * 0.44, cy = h * 0.54;
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - 48, cy + 44); ctx.lineTo(cx + 48, cy + 44); ctx.lineTo(cx, cy - 48); ctx.closePath(); ctx.stroke();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(16, cy + 12); ctx.lineTo(cx - 22, cy + 8); ctx.stroke();
+    ['#EF4444', '#EAB308', '#22C55E', '#3B82F6', '#A855F7'].forEach((c, i) => {
+      ctx.strokeStyle = c; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx + 18, cy + 8); ctx.lineTo(w - 18, cy - 16 + i * 16); ctx.stroke();
+    });
+  },
+
+  'class10-dc-circuits'(ctx, w, h) {
+    ctx.strokeStyle = '#64748B'; ctx.lineWidth = 2.5;
+    ctx.strokeRect(42, 34, w - 84, h - 68);
+    ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(32, h / 2 - 8); ctx.lineTo(52, h / 2 - 8); ctx.stroke();
+    drawGlowDot(ctx, w * 0.5, 34, 8, '#34D399');
+  },
+
+  'class10-magnetic-effects'(ctx, w, h) {
+    const cx = w / 2, cy = h / 2;
+    ctx.strokeStyle = '#D97706'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(cx, cy, 40, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#22D3EE'; ctx.lineWidth = 1.6;
+    for (const r of [18, 56, 74]) {
+      ctx.beginPath(); ctx.ellipse(cx, cy, r, r * 0.4, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+  },
+
+  'class10-calorimetry'(ctx, w, h) {
+    ctx.strokeStyle = '#F97316'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(22, h - 22); ctx.lineTo(58, h * 0.62); ctx.lineTo(106, h * 0.62); ctx.lineTo(164, h * 0.34); ctx.lineTo(w - 58, h * 0.34); ctx.lineTo(w - 22, 24); ctx.stroke();
+  },
+
+  'class10-radioactivity'(ctx, w, h) {
+    const cy = h / 2;
+    ctx.strokeStyle = '#F43F5E'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(24, cy); ctx.quadraticCurveTo(w * 0.5, cy - 16, w - 24, cy - 42); ctx.stroke();
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(24, cy); ctx.quadraticCurveTo(w * 0.5, cy + 36, w - 24, cy + 72); ctx.stroke();
+    ctx.strokeStyle = '#34D399'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(24, cy); ctx.lineTo(w - 24, cy); ctx.stroke();
+    ctx.setLineDash([]);
+  },
 };
 
 function drawFallback(ctx, w, h) {

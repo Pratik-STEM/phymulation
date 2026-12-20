@@ -45,6 +45,7 @@ export const class9WorkEnergyMachinesModule = {
         { value: 'lever', label: 'Mode B1 — Class 1/2/3 Lever Builder' },
         { value: 'pulley', label: 'Mode B2 — Pulley Block & Tackle' },
         { value: 'ramp', label: 'Mode B3 — Inclined Plane' },
+        { value: 'moments', label: 'Mode B4 — Metre-Rule Moments & CG (ICSE 10)' },
       ],
     },
     { key: 'frictionMu', label: 'Track / Ramp Friction μ', type: 'range', default: 0.04, min: 0, max: 0.35, step: 0.01, unit: '' },
@@ -61,6 +62,7 @@ export const class9WorkEnergyMachinesModule = {
     { name: 'Negative Work (θ = 140°)', values: { labMode: 'work', workAngleDeg: 140, workForceN: 60 } },
     { name: 'Class 2 Wheelbarrow Lever', values: { labMode: 'lever', fulcrumPos: 0.14, loadPos: 0.45, effortPos: 0.86 } },
     { name: '6-Pulley Block & Tackle', values: { labMode: 'pulley', pulleyCount: 6, frictionMu: 0.05 } },
+    { name: 'Metre-Rule Balance (CG)', values: { labMode: 'moments', fulcrumPos: 0.5, loadPos: 0.25, effortPos: 0.75 } },
   ],
   cameraDefaults: { iso: { pos: [0, 5, 10], target: [0, 0, 0] } },
 
@@ -177,10 +179,48 @@ export const class9WorkEnergyMachinesModule = {
       this._renderPulley(ctx, w, h);
     } else if (mode === 'ramp') {
       this._renderRamp(ctx, w, h);
+    } else if (mode === 'moments') {
+      this._renderMoments(ctx, w, h);
     } else {
       this._renderCoaster(ctx, w, h);
     }
     this.stage.endFrame();
+  },
+
+  _renderMoments(ctx, w, h) {
+    const x0 = 90, x1 = w - 90, barY = h * 0.54;
+    const posX = (f) => x0 + f * (x1 - x0);
+    const cgX = posX(0.5);
+    const fulc = Number(this.params.fulcrumPos) || 0.5;
+    const loadP = Number(this.params.loadPos) || 0.25;
+    const effP = Number(this.params.effortPos) || 0.75;
+    const dACW = Math.abs(fulc - loadP) * 100; // cm
+    const dCW = Math.abs(effP - fulc) * 100; // cm
+    const tauACW = 20 * dACW;
+    const tauCW = 20 * dCW;
+    const net = tauCW - tauACW;
+    const tilt = Math.max(-0.22, Math.min(0.22, net * 0.0005));
+
+    ctx.save();
+    ctx.translate(posX(fulc), barY);
+    ctx.rotate(tilt);
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(x0 - posX(fulc), -8, x1 - x0, 16);
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.arc(cgX - posX(fulc), 0, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fb7185';
+    ctx.fillRect(posX(loadP) - posX(fulc) - 18, -42, 36, 34);
+    ctx.fillStyle = '#34d399';
+    ctx.fillRect(posX(effP) - posX(fulc) - 18, -42, 36, 34);
+    ctx.restore();
+
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.moveTo(posX(fulc), barY + 6); ctx.lineTo(posX(fulc) - 20, barY + 42); ctx.lineTo(posX(fulc) + 20, barY + 42); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = Math.abs(net) < 40 ? '#34d399' : '#fbbf24';
+    ctx.font = 'bold 16px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`ACW = ${tauACW.toFixed(0)} N·cm  vs  CW = ${tauCW.toFixed(0)} N·cm  (${Math.abs(net) < 40 ? 'BALANCED!' : net > 0 ? 'Tilts CW' : 'Tilts ACW'})`, w / 2, 86);
+    ctx.fillStyle = '#38bdf8'; ctx.font = '12px ui-monospace, monospace';
+    ctx.fillText('Blue dot marks Centre of Gravity (50 cm mark)', w / 2, 114);
   },
 
   _renderCoaster(ctx, w, h) {

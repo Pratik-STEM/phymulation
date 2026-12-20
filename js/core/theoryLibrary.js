@@ -886,4 +886,73 @@ export const THEORY_LIBRARY = {
       { title: 'Concise Physics (ICSE Class IX)', authors: 'Selina', level: 'Class 9', ref: 'Ch. Heat and Energy (Anomalous Expansion of Water)' },
     ],
   },
+
+  'class10-light-optics': {
+    completeTheory:
+      'Cartesian sign conventions unify mirror (1/v = 1/f − 1/u) and thin lens (1/v = 1/f + 1/u) equations alongside optical power P = 1/f(m). Refraction obeys Snell’s law n₁ sin i = n₂ sin r; entering parallel glass slabs shifts rays laterally without changing direction. When light moves from denser to rarer past critical angle θ_c = arcsin(n₂/n₁), Total Internal Reflection traps 100% of energy.',
+    mainMathematics: [
+      { title: "Snell's Law, Slab Shift & TIR", text: 'Governs prisms, slabs, optical fibers, and apparent depth:', latex: String.raw`n_1\sin i = n_2\sin r, \quad d = t\frac{\sin(i-r)}{\cos r}, \quad \sin\theta_c = \frac{n_2}{n_1}` },
+    ],
+    books: [
+      { title: 'NCERT Science (Class X)', authors: 'NCERT', level: 'Class 10', ref: 'Ch. Light — Reflection and Refraction' },
+      { title: 'Concise Physics (ICSE Class X)', authors: 'Selina', level: 'Class 10', ref: 'Ch. Refraction at Plane Surfaces & Spectrum' },
+    ],
+  },
+
+  'class10-eye-dispersion': {
+    completeTheory:
+      'Accommodation reshapes the eye’s crystalline lens to focus distant and nearby objects on the retina. Myopia focuses ahead of the retina (corrected by concave −1/d_far lens); hypermetropia focuses behind (corrected by convex 1/0.25 − 1/d_near). Glass disperses white light via Cauchy wavelength dependence n(λ), while tiny air molecules scatter blue light strongly by Rayleigh’s I ∝ λ⁻⁴ law.',
+    mainMathematics: [
+      { title: 'Prescription Diopters & Rayleigh Law', text: 'Exact correcting powers and scattering dependence:', latex: String.raw`P_{\text{myop}} = -\frac{1}{d_{\text{far}}}, \quad n(\lambda) = n_0 + \frac{B}{\lambda^2}, \quad I(\lambda) \propto \lambda^{-4}` },
+    ],
+    books: [
+      { title: 'NCERT Science (Class X)', authors: 'NCERT', level: 'Class 10', ref: 'Ch. The Human Eye and the Colourful World' },
+    ],
+  },
+
+  'class10-dc-circuits': {
+    completeTheory:
+      'Ohm’s law relates voltage, current, and resistance (V = IR), with battery internal resistance r slightly reducing terminal voltage under load. Wire resistance scales as R = ρL/A. In domestic 220 V ring-main circuits, parallel appliances draw additive currents I = ∑P_i / 220 V protected by MCB/Fuse cutoffs, with energy billed in kWh.',
+    mainMathematics: [
+      { title: 'Resistivity, Power & Energy Billing', text: 'Core circuit and domestic supply formulas:', latex: String.raw`R = \rho\frac{L}{A}, \quad P = VI = I^2R, \quad E_{\text{kWh}} = \frac{\sum P_i}{1000}\,t_{\text{h}}` },
+    ],
+    books: [
+      { title: 'NCERT Science (Class X)', authors: 'NCERT', level: 'Class 10', ref: 'Ch. Electricity' },
+      { title: 'Concise Physics (ICSE Class X)', authors: 'Selina', level: 'Class 10', ref: 'Ch. Current Electricity & Household Circuits' },
+    ],
+  },
+
+  'class10-magnetic-effects': {
+    completeTheory:
+      'Electric currents generate magnetic fields (straight wire, circular loop Biot–Savart sum, uniform solenoid axis). Fleming’s Left-Hand Rule gives Lorentz force F = IL × B driving kicking wires and DC split-ring motors. Rotating coils in magnetic fields induce AC EMF ε(t) = NBAω sin(ωt), while laminated-core transformers step AC voltages strictly by turns ratio V_s/V_p = N_s/N_p (zero steady output for DC).',
+    mainMathematics: [
+      { title: 'Biot–Savart, Faraday & Transformer Ratio', text: 'Links magnetic field geometry to motors and transformers:', latex: String.raw`\vec{F} = I(\vec{L}\times\vec{B}), \quad \varepsilon = NBA\omega\sin(\omega t), \quad \frac{V_s}{V_p} = \frac{N_s}{N_p}` },
+    ],
+    books: [
+      { title: 'NCERT Science (Class X)', authors: 'NCERT', level: 'Class 10', ref: 'Ch. Magnetic Effects of Electric Current' },
+      { title: 'Concise Physics (ICSE Class X)', authors: 'Selina', level: 'Class 10', ref: 'Ch. Electromagnetism' },
+    ],
+  },
+
+  'class10-calorimetry': {
+    completeTheory:
+      'Calorimetry conserves thermal energy inside an insulated vessel: heat lost by hot solids equals heat gained by water plus calorimeter. During solid–liquid melting (0 °C) and liquid–gas boiling (100 °C), supplied heat powers latent phase change Q = mL while temperature remains completely flat.',
+    mainMathematics: [
+      { title: 'Method of Mixtures & Latent Heat', text: 'Determines equilibrium T_eq and phase plateaus:', latex: String.raw`m_1c_1(T_1 - T_{\text{eq}}) = (m_wc_w + m_cc_c)(T_{\text{eq}} - T_w), \quad Q = mL` },
+    ],
+    books: [
+      { title: 'Concise Physics (ICSE Class X)', authors: 'Selina', level: 'Class 10', ref: 'Ch. Calorimetry' },
+    ],
+  },
+
+  'class10-radioactivity': {
+    completeTheory:
+      'Unstable nuclei emit α (⁴₂He, heavy, stopped by paper), β⁻ (fast electrons, stopped by aluminum), or neutral γ photons (attenuated by thick lead). Stochastic decay yields N(t) = N₀(½)^(t/T½) conserving both mass number A and atomic number Z. Thermal neutrons trigger U-235 fission whereas high-temperature D–T fusion releases 17.6 MeV.',
+    mainMathematics: [
+      { title: 'Exponential Decay & Balancing Laws', text: 'Tracks parent nuclei and nuclear reaction conservation:', latex: String.raw`N(t) = N_0\left(\frac{1}{2}\right)^{t/T_{1/2}}, \quad {}^A_ZX \xrightarrow{\alpha} {}^{A-4}_{Z-2}Y + {}^4_2\text{He}` },
+    ],
+    books: [
+      { title: 'Concise Physics (ICSE Class X)', authors: 'Selina', level: 'Class 10', ref: 'Ch. Radioactivity' },
+    ],
+  },
 };
