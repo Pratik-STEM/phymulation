@@ -112,22 +112,39 @@ class PhysicsPlatformApp {
       }
     });
 
+    this._simHistoryDepth = 0;
+
     // Route based on URL hash (#sim=<id> opens directly; default shows Home Thumbnail Gallery)
-    const hashId = window.location.hash.startsWith('#sim=') ? decodeURIComponent(window.location.hash.slice(5)) : '';
+    const isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
+    const hashId = this._getSimIdFromHash();
     if (hashId && this.registry.get(hashId)) {
-      this.loadSimulation(hashId);
+      if (!isEmbed) {
+        // Place a clean Catalog entry underneath deep-linked simulations so Android Back returns home
+        const homeUrl = `${window.location.pathname}#home`;
+        history.replaceState({ view: 'home' }, '', homeUrl);
+        this.loadSimulation(hashId, null, { historyMode: 'push' });
+      } else {
+        this.loadSimulation(hashId, null, { historyMode: 'replace' });
+      }
     } else {
+      history.replaceState({ view: 'home' }, '', `${window.location.pathname}${window.location.hash || '#home'}`);
       this.returnHome(false);
     }
 
-    window.addEventListener('hashchange', () => {
-      const targetId = window.location.hash.startsWith('#sim=') ? decodeURIComponent(window.location.hash.slice(5)) : '';
+    // Handle browser Back/Forward (especially Android Chrome hardware/gesture Back)
+    this._onHistoryChange = () => {
+      const targetId = this._getSimIdFromHash();
       if (targetId && this.registry.get(targetId)) {
-        if (this.activeModule?.id !== targetId) this.loadSimulation(targetId);
-      } else {
+        if (this.activeModule?.id !== targetId) {
+          this.loadSimulation(targetId, null, { historyMode: 'none' });
+        }
+      } else if (this.activeModule || this.ui.inSimulationView) {
+        if (this._simHistoryDepth > 0) this._simHistoryDepth--;
         this.returnHome(false);
       }
-    });
+    };
+    window.addEventListener('popstate', this._onHistoryChange);
+    window.addEventListener('hashchange', this._onHistoryChange);
 
     this._lastTime = performance.now();
     this._fpsAccum = 0;
@@ -156,20 +173,34 @@ class PhysicsPlatformApp {
     }
   }
 
-  returnHome(updateHash = true) {
+  _getSimIdFromHash() {
+    const h = window.location.hash || '';
+    return h.startsWith('#sim=') ? decodeURIComponent(h.slice(5)) : '';
+  }
+
+  returnHome(updateHistory = true) {
+    if (updateHistory && history.state?.view === 'sim' && this._simHistoryDepth > 0) {
+      // Pop the pushed simulation entry so Android Back doesn't bounce back into a closed sim
+      history.back();
+      return;
+    }
+
     this._disposeActiveModule();
     this.ui.setPresentationMode(false);
     this.ambientMotion?.setActive(true);
     this.heroSandbox?.setActive(true);
     this.ui.showHomeGallery();
-    if (updateHash && window.location.hash !== '' && window.location.hash !== '#home') {
-      history.pushState(null, '', `${window.location.pathname}#home`);
+
+    if (updateHistory) {
+      history.replaceState({ view: 'home' }, '', `${window.location.pathname}#home`);
     }
   }
 
-  loadSimulation(id, overrideParams = null) {
+  loadSimulation(id, overrideParams = null, { historyMode = 'push' } = {}) {
     const mod = this.registry.get(id);
     if (!mod) return;
+
+    const wasInSim = Boolean(this.activeModule);
 
     webglThumbnailStudio.setPaused(true);
     this.ambientMotion?.setActive(false);
@@ -216,7 +247,17 @@ class PhysicsPlatformApp {
     this.ui.updateHeaderStats(this._currentFps, mod.simTime || 0);
 
     const nextUrl = buildSetupUrl(mod.id, this.activeParams, mod, { embed: isEmbed });
-    history.replaceState(null, '', nextUrl);
+    if (historyMode === 'push' && !isEmbed) {
+      const shouldPush = !wasInSim || history.state?.simId !== mod.id;
+      if (shouldPush) {
+        history.pushState({ view: 'sim', simId: mod.id }, '', nextUrl);
+        this._simHistoryDepth++;
+      } else {
+        history.replaceState({ view: 'sim', simId: mod.id }, '', nextUrl);
+      }
+    } else if (historyMode === 'replace') {
+      history.replaceState({ view: 'sim', simId: mod.id }, '', nextUrl);
+    }
   }
 
   handleParamUpdate(key, shouldReset) {
@@ -233,7 +274,7 @@ class PhysicsPlatformApp {
 
     const isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
     const nextUrl = buildSetupUrl(this.activeModule.id, this.activeParams, this.activeModule, { embed: isEmbed });
-    history.replaceState(null, '', nextUrl);
+    history.replaceState({ view: 'sim', simId: this.activeModule.id }, '', nextUrl);
   }
 
   resetSimulation() {
