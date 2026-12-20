@@ -1,12 +1,12 @@
 import { SceneManager } from './core/sceneManager.js?v=32';
-import { UIController } from './core/uiController.js?v=32';
+import { UIController } from './core/uiController.js?v=33';
 import { CanvasClipRecorder } from './core/recorder.js?v=6';
 import { disposeObject3D } from './core/threeHelpers.js?v=32';
-import { webglThumbnailStudio } from './core/webglThumbnails.js?v=18';
+import { webglThumbnailStudio } from './core/webglThumbnails.js?v=33';
 import { initAmbientMotion } from './core/ambientMotion.js?v=24';
 import { initHeroSandbox } from './core/heroSandbox.js?v=23';
 import { applyUrlParamsToModule, buildSetupUrl } from './core/labStorage.js?v=27';
-import { registerAllSimulations } from './simulations/index.js?v=13';
+import { registerAllSimulations } from './simulations/index.js?v=33';
 
 const ALLOW_SPATIAL_CLICK_MODULES = new Set([
   'relativity-spacetime-geodesics',

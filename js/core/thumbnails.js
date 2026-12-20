@@ -678,6 +678,101 @@ const THUMBNAIL_DRAWERS = {
     ctx.stroke();
     drawGlowDot(ctx, cx, cy + 16, 6, '#FBBF24');
   },
+
+  'classical-newton-collisions'(ctx, w, h) {
+    const topY = 24;
+    const len = 84;
+    const r = 13;
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(w / 2 - 75, topY);
+    ctx.lineTo(w / 2 + 75, topY);
+    ctx.stroke();
+    for (let i = 0; i < 5; i++) {
+      const ax = w / 2 + (i - 2) * (r * 2);
+      const ang = i === 0 ? -0.45 : 0;
+      const bx = ax + len * Math.sin(ang);
+      const by = topY + len * Math.cos(ang);
+      ctx.strokeStyle = 'rgba(148,163,184,0.55)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(ax, topY);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+      drawGlowDot(ctx, bx, by, r * 0.72, i === 0 ? '#38BDF8' : '#E2E8F0');
+    }
+  },
+
+  'optics-lenses-mirrors'(ctx, w, h) {
+    const cx = w / 2, cy = h / 2 + 8;
+    ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+    ctx.beginPath();
+    ctx.moveTo(20, cy);
+    ctx.lineTo(w - 20, cy);
+    ctx.stroke();
+    // Convex lens silhouette
+    ctx.strokeStyle = '#38BDF8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 8, 52, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    // Object & Image arrows + principal rays
+    drawArrow(ctx, 64, cy, 64, cy - 36, '#F59E0B', 2.2);
+    drawArrow(ctx, w - 74, cy, w - 74, cy + 32, '#38BDF8', 2.2);
+    ctx.strokeStyle = '#F43F5E';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(64, cy - 36); ctx.lineTo(cx, cy - 36); ctx.lineTo(w - 74, cy + 32);
+    ctx.moveTo(64, cy - 36); ctx.lineTo(w - 74, cy + 32);
+    ctx.stroke();
+  },
+
+  'optics-standing-waves-doppler'(ctx, w, h) {
+    const cy = h / 2;
+    ctx.strokeStyle = '#38BDF8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const u = i / 100;
+      const x = 32 + u * (w - 64);
+      const y = cy + 38 * Math.sin(u * Math.PI * 3);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(167,139,250,0.45)';
+    ctx.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const u = i / 100;
+      const x = 32 + u * (w - 64);
+      const y = cy - 38 * Math.sin(u * Math.PI * 3);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    for (let k = 0; k <= 3; k++) {
+      drawGlowDot(ctx, 32 + (k / 3) * (w - 64), cy, 4, '#34D399');
+    }
+  },
+
+  'electrodynamics-fields-induction'(ctx, w, h) {
+    const cx = w / 2, cy = h / 2;
+    // Copper solenoid loops
+    ctx.strokeStyle = '#F59E0B';
+    ctx.lineWidth = 2;
+    for (let i = -2; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.ellipse(cx + 35 + i * 10, cy, 12, 34, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    // Bar magnet S/N entering coil
+    ctx.fillStyle = '#3B82F6';
+    ctx.fillRect(cx - 72, cy - 11, 36, 22);
+    ctx.fillStyle = '#EF4444';
+    ctx.fillRect(cx - 36, cy - 11, 36, 22);
+    drawArrow(ctx, cx - 64, cy - 34, cx - 10, cy - 34, '#34D399', 2);
+  },
 };
 
 function drawFallback(ctx, w, h) {

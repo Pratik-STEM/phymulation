@@ -16,6 +16,7 @@ import { classicalCentralForceModule } from './classicalCentralForce.js';
 import { classicalHamiltonianLiouvilleModule } from './classicalHamiltonianLiouville.js';
 import { classicalBrachistochroneModule } from './classicalBrachistochrone.js';
 import { classicalThreeBodyModule } from './classicalThreeBody.js';
+import { classicalNewtonCollisionsModule } from './classicalNewtonCollisions.js';
 
 // Fluid Mechanics
 import { fluidBernoulliVenturiModule } from './fluidBernoulliVenturi.js';
@@ -27,8 +28,11 @@ import { fluidShallowWaterModule } from './fluidShallowWater.js';
 
 // Electrodynamics, Quantum, Optics, Thermo, Relativity
 import { electrodynamicsModule } from './electrodynamics.js';
+import { electrodynamicsFieldsInductionModule } from './electrodynamicsFieldsInduction.js';
 import { quantumOrbitalsModule } from './quantumOrbitals.js';
 import { opticsDoubleSlitModule } from './opticsDoubleSlit.js';
+import { opticsLensesMirrorsModule } from './opticsLensesMirrors.js';
+import { opticsStandingWavesDopplerModule } from './opticsStandingWavesDoppler.js';
 import { thermoIdealGasModule } from './thermoIdealGas.js';
 import { relativityGeodesicsModule } from './relativityGeodesics.js';
 
@@ -49,6 +53,7 @@ export function registerAllSimulations() {
   registry.register(classicalHamiltonianLiouvilleModule);
   registry.register(classicalBrachistochroneModule);
   registry.register(classicalThreeBodyModule);
+  registry.register(classicalNewtonCollisionsModule);
 
   // Fluid Mechanics
   registry.register(fluidBernoulliVenturiModule);
@@ -60,8 +65,11 @@ export function registerAllSimulations() {
 
   // Electrodynamics, Quantum, Optics, Thermo, Relativity
   registry.register(electrodynamicsModule);
+  registry.register(electrodynamicsFieldsInductionModule);
   registry.register(quantumOrbitalsModule);
   registry.register(opticsDoubleSlitModule);
+  registry.register(opticsLensesMirrorsModule);
+  registry.register(opticsStandingWavesDopplerModule);
   registry.register(thermoIdealGasModule);
   registry.register(relativityGeodesicsModule);
 

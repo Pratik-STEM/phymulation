@@ -547,4 +547,91 @@ export const THEORY_LIBRARY = {
       { title: 'Gravitation', authors: 'C. W. Misner, K. S. Thorne & J. A. Wheeler', level: 'PG', ref: 'Ch. 23 & 25' },
     ],
   },
+
+  'classical-newton-collisions': {
+    completeTheory:
+      'Linear momentum p = mv is a conserved vector quantity for any isolated system where net external impulse ∫F_ext dt vanishes. Newton’s Third Law guarantees internal collision impulses between sphere i and sphere j act equally and oppositely (F₁₂ = −F₂₁), keeping p₁ + p₂ constant regardless of whether kinetic energy is conserved. When restitution e = 1, kinetic energy is conserved too; in Newton’s Cradle, equal masses cause sequential pairwise velocity exchange so k incoming balls transfer their exact speed to k outgoing balls.',
+    mainMathematics: [
+      {
+        title: '1D Elastic Final Velocities (e = 1)',
+        text: 'Solving momentum conservation together with kinetic energy conservation yields:',
+        latex: String.raw`v_1' = \frac{m_1 - m_2}{m_1 + m_2}v_1 + \frac{2m_2}{m_1 + m_2}v_2, \qquad v_2' = \frac{2m_1}{m_1 + m_2}v_1 + \frac{m_2 - m_1}{m_1 + m_2}v_2`,
+      },
+      {
+        title: 'Impulse with Restitution e ∈ [0, 1]',
+        text: 'Along the collision normal n̂, normal impulse J determines post-impact separation speed:',
+        latex: String.raw`J = -\frac{(1 + e)(\vec{v}_{\text{rel}}\cdot \hat{n})}{\frac{1}{m_1} + \frac{1}{m_2}}, \qquad \vec{v}_1' = \vec{v}_1 - \frac{J}{m_1}\hat{n}`,
+      },
+    ],
+    books: [
+      { title: 'Fundamentals of Physics', authors: 'D. Halliday, R. Resnick & J. Walker', level: 'HS/UG', ref: 'Ch. 9 (Center of Mass & Linear Momentum)' },
+      { title: 'NCERT Physics Part I (Class XI)', authors: 'NCERT', level: 'HS', ref: 'Ch. 6 (Work, Energy & Collisions)' },
+      { title: 'Conceptual Physics', authors: 'Paul G. Hewitt', level: 'HS', ref: 'Ch. 6 (Momentum)' },
+    ],
+  },
+
+  'optics-lenses-mirrors': {
+    completeTheory:
+      'In paraxial geometric optics (small ray angles θ ≪ 1 rad), spherical refracting surfaces and mirrors obey linear Gaussian imaging 1/d_o + 1/d_i = 1/f. Real images (d_i > 0 for lenses) form where actual light rays converge and appear inverted on a screen; virtual images (d_i < 0) form where backward ray extensions diverge, appearing upright behind the lens as in a magnifying glass. Across planar interfaces, Snell’s Law n₁ sinθ₁ = n₂ sinθ₂ governs refraction and produces Total Internal Reflection whenever light strikes a lower-index boundary past the critical angle θ_c = arcsin(n₂/n₁).',
+    mainMathematics: [
+      {
+        title: 'Gaussian Thin-Lens Formula & Lateral Magnification',
+        text: 'Sign convention: d_o > 0 on object side, f > 0 converging, f < 0 diverging:',
+        latex: String.raw`\frac{1}{d_i} = \frac{1}{f} - \frac{1}{d_o}, \qquad M = \frac{h_i}{h_o} = -\frac{d_i}{d_o}`,
+      },
+      {
+        title: "Snell's Law & Critical TIR Angle",
+        text: 'Refraction stops and 100% reflection occurs when sinθ₂ reaches 1:',
+        latex: String.raw`n_1 \sin\theta_1 = n_2 \sin\theta_2 \implies \sin\theta_c = \frac{n_2}{n_1} \;\; (n_1 > n_2)`,
+      },
+    ],
+    books: [
+      { title: 'Fundamentals of Physics', authors: 'D. Halliday, R. Resnick & J. Walker', level: 'HS/UG', ref: 'Ch. 34 (Images & Thin Lenses)' },
+      { title: 'Physics: Principles with Applications', authors: 'Douglas C. Giancoli', level: 'HS', ref: 'Ch. 23 (Geometric Optics)' },
+      { title: 'Optics (5th Ed.)', authors: 'Eugene Hecht', level: 'UG', ref: 'Ch. 4–5 (Geometrical Optics & Snell’s Law)' },
+    ],
+  },
+
+  'optics-standing-waves-doppler': {
+    completeTheory:
+      'Superposing two equal-amplitude harmonic waves moving in opposite directions creates a stationary standing wave y(x,t) = 2A sin(kx) cos(ωt) where energy no longer propagates down the string. Clamped ends enforce zero displacement y(0)=y(L)=0, quantizing allowed wavelengths to λ_n = 2L/n. For a moving wave emitter with speed v_s, successive circular crests crowd ahead (compressing λ_ahead = (v − v_s)/f₀) and stretch behind; once v_s > v, crests constructively overlap along a conical shock front with Mach half-angle sinθ_M = v/v_s.',
+    mainMathematics: [
+      {
+        title: 'Quantized String Eigenfrequencies',
+        text: 'Wave speed c = √(T/μ) on a string fixed at both ends yields integer harmonics:',
+        latex: String.raw`\lambda_n = \frac{2L}{n}, \qquad f_n = \frac{c}{\lambda_n} = \frac{n}{2L}\sqrt{\frac{T}{\mu}} \;\; (n=1,2,3,\dots)`,
+      },
+      {
+        title: 'Relativistic/Classical Acoustic Doppler Shift',
+        text: 'Stationary observer ahead of (+) or behind (−) moving emitter hears frequency:',
+        latex: String.raw`f_{\text{obs}} = f_0\left(\frac{v}{v \mp v_s}\right), \qquad M = \frac{v_s}{v}`,
+      },
+    ],
+    books: [
+      { title: 'Fundamentals of Physics', authors: 'D. Halliday, R. Resnick & J. Walker', level: 'HS/UG', ref: 'Ch. 16–17 (Waves, Standing Modes & Doppler Effect)' },
+      { title: 'NCERT Physics Part II (Class XI)', authors: 'NCERT', level: 'HS', ref: 'Ch. 15 (Waves & Harmonics)' },
+    ],
+  },
+
+  'electrodynamics-fields-induction': {
+    completeTheory:
+      'Static point charges create a conservative electric field E = Σ k q_i r̂_i / r_i² whose magnitude drops as 1/r² and points away from positive charges toward negative ones. Faraday’s Law unifies electricity and magnetism by showing that an induced electromotive force E = −N dΦ_B/dt arises whenever magnetic flux Φ_B linking a loop changes over time—whether by moving a magnet, rotating a coil, or changing B(t). The minus sign is Lenz’s Law: induced current flows to generate a magnetic field opposing the change in flux, conserving energy.',
+    mainMathematics: [
+      {
+        title: 'Superposition of Electrostatic Fields',
+        text: 'Net force on test charge q₀ is the vector sum of pairwise Coulomb fields:',
+        latex: String.raw`\vec{E}(\vec{r}) = \frac{1}{4\pi\varepsilon_0}\sum_{i} \frac{q_i (\vec{r}-\vec{r}_i)}{|\vec{r}-\vec{r}_i|^3}`,
+      },
+      {
+        title: "Faraday's Law of Electromagnetic Induction",
+        text: 'Axial dipole flux through a coil of radius R gives velocity-proportional EMF:',
+        latex: String.raw`\Phi_B(x) \approx \frac{\mu_0 m_{\text{dip}} R^2}{2(x^2 + R^2)^{3/2}}, \qquad \mathcal{E} = -N\frac{d\Phi_B}{dx} v_x`,
+      },
+    ],
+    books: [
+      { title: 'Fundamentals of Physics', authors: 'D. Halliday, R. Resnick & J. Walker', level: 'HS/UG', ref: 'Ch. 22 & Ch. 30 (Electric Fields & Induction)' },
+      { title: 'NCERT Physics Part I (Class XII)', authors: 'NCERT', level: 'HS', ref: 'Ch. 1 & Ch. 6 (Electric Charges & Electromagnetic Induction)' },
+      { title: 'Introduction to Electrodynamics', authors: 'David J. Griffiths', level: 'UG', ref: 'Ch. 2 & Ch. 7' },
+    ],
+  },
 };

@@ -152,6 +152,30 @@ export const PRESET_EXPLANATIONS = {
     '3D Spiral Sink (σ<0, λ₃<0)': 'With all eigenvalues having negative real parts, every 3D trajectory spirals inexorably inward toward the origin.',
     '3D Saddle-Focus (σ<0, λ₃>0)': 'Negative planar real part σ attracts horizontally while positive λ₃ ejects trajectories vertically along the unstable Y-eigenvector.',
   },
+  'classical-newton-collisions': {
+    "1-Ball Newton's Cradle": 'Momentum transfers sequentially down the equal-mass chain so 1 incoming sphere pops exactly 1 outgoing sphere off the far end.',
+    '2-Ball Symmetry Wave': 'Dropping 2 balls transfers twice the momentum and kinetic energy, forcing exactly 2 balls out so both Σmv and Σ½mv² stay satisfied.',
+    'Heavy vs Light Bounce': 'When a heavy mass hits a lighter stationary mass elastically, the lighter sphere shoots ahead at nearly twice the incoming speed.',
+    '90° Glancing Split': 'In an elastic off-center collision between equal masses, the two outgoing velocity vectors separate at exactly 90°.',
+  },
+  'optics-lenses-mirrors': {
+    'Real Inverted Camera (d₀ > 2f)': 'Placing the object beyond 2f forms a smaller, inverted real image between f and 2f—just like a camera lens.',
+    'Magnifying Glass (Virtual d₀ < f)': 'Bringing an object inside the focal length prevents rays from converging, producing an enlarged upright virtual image.',
+    'Diverging Lens Virtual': 'A concave diverging lens always spreads incoming light, forming a reduced upright virtual image on the object side.',
+    'Diamond TIR (n=2.42, 42°)': 'Diamond’s high index n = 2.42 gives a tiny 24.4° critical angle, trapping rays internally via Total Internal Reflection.',
+  },
+  'optics-standing-waves-doppler': {
+    '3rd Harmonic (4 Nodes)': 'Three vibrating loops resonate between four zero-motion nodal points at frequency f₃ = 3f₁.',
+    'Fundamental n = 1': 'The fundamental mode oscillates in a single loop with wavelength λ₁ = 2L equal to twice the string length.',
+    'Subsonic Doppler (0.6 M)': 'Wavefronts compress ahead of the moving source (higher perceived pitch) and stretch apart behind it.',
+    'Supersonic Mach Cone (1.4 M)': 'Moving faster than the waves leaves trailing wavefronts overlapping along a conical Mach shock boundary.',
+  },
+  'electrodynamics-fields-induction': {
+    'Electric Dipole (+q / −q)': 'Field lines and the free positive test charge arc cleanly out of the +q source and curve straight into −q.',
+    'Like Charge Repulsion (+ / +)': 'Two same-sign charges repel along field lines that bend away from the zero-field symmetry plane between them.',
+    'Slow Coil Dip (Low EMF)': 'Moving the magnet slowly gives gentle dΦ_B/dt, generating modest alternating voltage across the solenoid.',
+    'Fast High-N Surge (Lenz)': 'Multiplying coil turns N and oscillation speed sharply amplifies induced voltage E = −N dΦ_B/dt.',
+  },
 };
 
 function parseNum(str) {
@@ -380,6 +404,40 @@ export const LAB_CHALLENGES = {
     check(params) {
       const ok = params.mode === 'linear' && params.sigma < -0.1 && params.lambda3 > 0.2;
       return { passed: ok, statusText: params.mode === 'linear' ? `σ = ${params.sigma.toFixed(2)} · λ₃ = ${params.lambda3.toFixed(2)}` : `Mode: ${params.mode}`, progress: params.mode === 'linear' ? clamp01((params.sigma < -0.1 ? 0.5 : 0.1) + (params.lambda3 > 0.2 ? 0.5 : 0.1)) : 0.15 };
+    },
+  },
+  'classical-newton-collisions': {
+    title: 'Observe Perfectly Inelastic Capture',
+    goal: 'Switch to 1D Impact and set restitution e = 0.00 so colliding masses stick together while conserving total momentum.',
+    check(params) {
+      const ok = params.mode === 'linear1d' && params.restitution <= 0.02;
+      return { passed: ok, statusText: `Mode=${params.mode} · e=${params.restitution.toFixed(2)}`, progress: clamp01((params.mode === 'linear1d' ? 0.4 : 0.1) + (1 - params.restitution) * 0.6) };
+    },
+  },
+  'optics-lenses-mirrors': {
+    title: 'Build a 2× Magnifying Glass',
+    goal: 'In Converging Lens mode, slide d₀ inside focal length f until upright virtual magnification M ≥ +2.0×.',
+    check(params, telemetry) {
+      const m = getMetricNum(telemetry, /magnification/i);
+      const ok = params.mode === 'converging' && Number.isFinite(m) && m >= 2.0;
+      return { passed: ok, statusText: Number.isFinite(m) ? `M = ${m.toFixed(2)}× (target ≥ +2.0×)` : `Mode: ${params.mode}`, progress: params.mode === 'converging' && Number.isFinite(m) && m > 0 ? clamp01(m / 2.0) : 0.15 };
+    },
+  },
+  'optics-standing-waves-doppler': {
+    title: 'Break the Sound Barrier (Mach > 1.3)',
+    goal: 'Switch to Doppler Wavefronts and accelerate source speed v_s / v ≥ 1.30 to form a crisp Mach shock cone.',
+    check(params) {
+      const ok = params.mode === 'doppler' && params.machRatio >= 1.3;
+      return { passed: ok, statusText: params.mode === 'doppler' ? `M = ${params.machRatio.toFixed(2)}` : 'Mode: Standing', progress: params.mode === 'doppler' ? clamp01(params.machRatio / 1.3) : 0.1 };
+    },
+  },
+  'electrodynamics-fields-induction': {
+    title: 'Peak Faraday EMF > 25 V',
+    goal: 'In Faraday mode, tune Coil Turns N ≥ 12 and Magnet Speed ω ≥ 3.5 rad/s to surge peak induced voltage.',
+    check(params) {
+      const est = params.coilTurns * params.magnetSpeed * params.magnetStrength * 0.72;
+      const ok = params.mode === 'faraday' && params.coilTurns >= 12 && params.magnetSpeed >= 3.5;
+      return { passed: ok, statusText: params.mode === 'faraday' ? `N=${params.coilTurns} · ω=${params.magnetSpeed.toFixed(1)}` : 'Mode: E-Field', progress: params.mode === 'faraday' ? clamp01(est / 42) : 0.1 };
     },
   },
 };
@@ -650,6 +708,38 @@ export function getActiveEquationSpec(mod, params = {}) {
     }
     return { key: 'gr', modeLabel: 'GR Precession', equation: base };
   }
+  if (id === 'classical-newton-collisions') {
+    const isInelastic = (params.restitution ?? 1) < 0.98 && eqs[1];
+    return {
+      key: isInelastic ? 'inelastic' : (params.mode || 'cradle'),
+      modeLabel: isInelastic ? 'Inelastic Energy Loss' : params.mode === 'oblique2d' ? '2D Glancing Split' : "Newton's Cradle",
+      equation: isInelastic ? eqs[1] : base,
+    };
+  }
+  if (id === 'optics-lenses-mirrors') {
+    const isSnell = params.mode === 'snell' && eqs[1];
+    return {
+      key: params.mode || 'converging',
+      modeLabel: isSnell ? "Snell's Law & TIR" : params.mode === 'mirror' ? 'Concave Mirror' : 'Thin Lens Formula',
+      equation: isSnell ? eqs[1] : base,
+    };
+  }
+  if (id === 'optics-standing-waves-doppler') {
+    const isDop = params.mode === 'doppler' && eqs[1];
+    return {
+      key: isDop ? 'doppler' : 'standing',
+      modeLabel: isDop ? 'Doppler & Mach Cone' : 'Standing Harmonics',
+      equation: isDop ? eqs[1] : base,
+    };
+  }
+  if (id === 'electrodynamics-fields-induction') {
+    const isFar = params.mode === 'faraday' && eqs[1];
+    return {
+      key: isFar ? 'faraday' : 'efield',
+      modeLabel: isFar ? "Faraday & Lenz's Law" : "Coulomb's Electric Field",
+      equation: isFar ? eqs[1] : base,
+    };
+  }
 
   return { key: 'default', modeLabel: eqs[0].name, equation: base };
 }
@@ -905,6 +995,52 @@ export function computeLiveRegimeInsight(mod, params = {}, telemetry = null) {
     return { text: `Orthogonal basis Y_${params.l || 3}^${params.m || 2} normalized over unit sphere S².`, tone: 'violet' };
   }
 
+  if (id === 'classical-newton-collisions') {
+    const e = params.restitution ?? 1;
+    return e >= 0.99
+      ? { text: 'Perfectly elastic collision (e = 1.00) — both Σp and kinetic energy K conserved.', tone: 'emerald' }
+      : e <= 0.02
+        ? { text: 'Perfectly inelastic impact (e = 0) — maximum kinetic energy dissipated while Σp holds.', tone: 'rose' }
+        : { text: `Partially inelastic bounce (e = ${e.toFixed(2)}) — momentum exact, ΔK < 0.`, tone: 'amber' };
+  }
+
+  if (id === 'optics-lenses-mirrors') {
+    if (params.mode === 'snell') {
+      const n2 = params.glassN || 1.52;
+      const crit = (Math.asin(Math.min(1, 1 / n2)) * 180) / Math.PI;
+      return { text: `Glass index n = ${n2.toFixed(2)} (critical internal angle θ_c = ${crit.toFixed(1)}°).`, tone: 'sky' };
+    }
+    const f = params.mode === 'diverging' ? -(params.focalMag || 2.2) : (params.focalMag || 2.2);
+    const virtual = f < 0 || (params.objectDist || 4) < f;
+    return virtual
+      ? { text: 'Rays diverge after element — forming an upright virtual image (d_i < 0).', tone: 'violet' }
+      : { text: 'Real inverted image converges where solid principal rays intersect.', tone: 'emerald' };
+  }
+
+  if (id === 'optics-standing-waves-doppler') {
+    if (params.mode === 'doppler') {
+      const m = params.machRatio || 0;
+      return m >= 1.0
+        ? { text: `Supersonic regime (M = ${m.toFixed(2)} ≥ 1) — trailing crests pile onto Mach shock cone.`, tone: 'amber' }
+        : { text: `Subsonic Doppler (M = ${m.toFixed(2)}): crests compress ahead and stretch behind source.`, tone: 'sky' };
+    }
+    const n = Math.round(params.harmonicN || 3);
+    return { text: `Harmonic mode n = ${n}: ${n + 1} zero-displacement nodes trapping standing wave energy.`, tone: 'emerald' };
+  }
+
+  if (id === 'electrodynamics-fields-induction') {
+    if (params.mode === 'faraday') {
+      const emf = Math.abs(numOf(/emf/i));
+      return Number.isFinite(emf) && emf > 0.5
+        ? { text: `Changing magnetic flux driving |E| = ${emf.toFixed(2)} V (opposing flux change via Lenz's law).`, tone: 'emerald' }
+        : { text: 'Turnaround point: zero magnet velocity gives momentarily zero dΦ_B/dt and zero EMF.', tone: 'amber' };
+    }
+    const sameSign = (params.q1 || 0) * (params.q2 || 0) > 0;
+    return sameSign
+      ? { text: 'Same-sign charges create a zero-field saddle point where outward field lines repel.', tone: 'amber' }
+      : { text: 'Opposite charges form a dipole guiding the positive test charge from +q toward −q.', tone: 'sky' };
+  }
+
   const m0 = telemetry?.metrics?.[0];
   return m0 ? { text: `${m0.label}: ${m0.value}`, tone: 'sky' } : { text: 'Live numerical telemetry active.', tone: 'sky' };
 }
@@ -934,6 +1070,10 @@ const SOLVER_BADGE_OVERRIDES = {
   'math-vector-calculus': ['RK4 Flow + 64-pt Quad', 'dt ≤ 0.01 s', 'Exact Analytical Div/Curl'],
   'math-special-functions': ['Sturm–Liouville Spectral', 'Closed-Form Harmonics', 'Normalized on S²'],
   'math-dynamical-eigensystems': ['RK4 Trajectory Flow', 'dt ≤ 0.004 s', 'Autonomous 3D ODE'],
+  'classical-newton-collisions': ['RK4 + Impulse Solver', 'dt ≤ 0.002 s', 'Zero External Net Force'],
+  'optics-lenses-mirrors': ['Gaussian Paraxial + Snell', 'Analytical Ray Trace', 'Thin Lens / Planar Glass'],
+  'optics-standing-waves-doppler': ['Modal + Wave Spheres', 'Exact Analytical', 'Fixed Clamps / Uniform Medium'],
+  'electrodynamics-fields-induction': ['RK4 + Faraday dΦ/dt', 'dt ≤ 0.002 s', 'Quasi-Static Dipole Flux'],
 };
 
 /**

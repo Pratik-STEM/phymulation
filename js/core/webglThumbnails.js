@@ -32,6 +32,10 @@ const WARMUP_PROFILES = {
   'math-vector-calculus': { steps: 220, dt: 0.016, zoom: 0.72 },
   'math-special-functions': { steps: 90, dt: 0.016, zoom: 0.70 },
   'math-dynamical-eigensystems': { steps: 950, dt: 0.025, zoom: 0.68 },
+  'classical-newton-collisions': { steps: 110, dt: 0.016, zoom: 0.72 },
+  'optics-lenses-mirrors': { steps: 10, dt: 0.016, zoom: 0.74 },
+  'optics-standing-waves-doppler': { steps: 65, dt: 0.016, zoom: 0.74 },
+  'electrodynamics-fields-induction': { steps: 95, dt: 0.016, zoom: 0.74 },
 };
 
 class WebGLThumbnailStudio {

@@ -117,4 +117,20 @@ export const CARD_METADATA = {
     hook: 'Drop stars onto warped spacetime and build custom multi-planet orbits.',
     level: 'Grad',
   },
+  'classical-newton-collisions': {
+    hook: "Swing Newton's Cradle balls and collide 3D spheres to test momentum conservation.",
+    level: 'Intro',
+  },
+  'optics-lenses-mirrors': {
+    hook: 'Trace light rays through lenses, mirrors, and glass blocks to watch images flip.',
+    level: 'Intro',
+  },
+  'optics-standing-waves-doppler': {
+    hook: 'Pluck string harmonics and speed up wave emitters into supersonic Mach cones.',
+    level: 'Intro',
+  },
+  'electrodynamics-fields-induction': {
+    hook: 'Plunge a bar magnet through a coil to induce Faraday voltage and Lenz currents.',
+    level: 'Intro',
+  },
 };
