@@ -1,7 +1,7 @@
 import { Chart2D } from './chart2d.js?v=30';
 import { PHYSICS_CATEGORIES } from './registry.js?v=13';
 import { renderSimulationThumbnail } from './thumbnails.js?v=40';
-import { webglThumbnailStudio } from './webglThumbnails.js?v=42';
+import { webglThumbnailStudio } from './webglThumbnails.js?v=43';
 import { THEORY_LIBRARY } from './theoryLibrary.js?v=40';
 import { CARD_METADATA, DIFFICULTY_LEVELS, DIFFICULTY_STYLES } from './cardMetadata.js?v=40';
 import {
@@ -598,9 +598,14 @@ export class UIController {
     }
 
     // Render Categorized Thumbnail Sections
+    if (this._thumbObserver) {
+      this._thumbObserver.disconnect();
+      this._thumbObserver = null;
+    }
     this.homeGallerySections.innerHTML = '';
     let renderedCards = 0;
     const thumbQueue = [];
+    const lazyThumbTargets = [];
 
     for (const group of groups) {
       if (this.selectedGalleryCategory !== 'All' && group.category !== this.selectedGalleryCategory) {
@@ -649,7 +654,14 @@ export class UIController {
 
         const thumbCanvas = document.createElement('canvas');
         thumbCanvas.className = 'w-full h-full block transition-transform duration-300 group-hover:scale-[1.04]';
-        renderSimulationThumbnail(thumbCanvas, mod.id);
+        // Draw above-the-fold posters immediately; defer off-screen 2D canvas drawing
+        // until cards approach the viewport so initial load stays ultra-snappy.
+        if (renderedCards <= 9 || !('IntersectionObserver' in window)) {
+          renderSimulationThumbnail(thumbCanvas, mod.id);
+        } else {
+          thumbCanvas.dataset.simId = mod.id;
+          lazyThumbTargets.push(thumbCanvas);
+        }
 
         const thumbImg = document.createElement('img');
         thumbImg.alt = mod.title;
@@ -658,12 +670,12 @@ export class UIController {
 
         const livePill = document.createElement('span');
         livePill.className =
-          'absolute top-2 left-2.5 z-[2] inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/75 backdrop-blur-sm text-[9px] font-mono uppercase tracking-wider text-emerald-300 opacity-0 group-hover:opacity-100 transition-opacity duration-200';
+          'absolute top-2 left-2.5 z-[2] inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/85 text-[9px] font-mono uppercase tracking-wider text-emerald-300 opacity-0 group-hover:opacity-100 transition-opacity duration-200';
         livePill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span>Live</span>';
 
         const badge = document.createElement('span');
         badge.className =
-          'absolute top-2 right-2 z-[2] px-1.5 py-0.5 rounded bg-[#07090f]/75 backdrop-blur-sm text-[10px] font-mono text-[#8892a4]';
+          'absolute top-2 right-2 z-[2] px-1.5 py-0.5 rounded bg-[#07090f]/90 text-[10px] font-mono text-[#8892a4]';
         badge.textContent = mod.integratorLabel;
 
         thumbWrap.append(thumbCanvas, thumbImg, livePill, badge);
@@ -715,6 +727,27 @@ export class UIController {
       empty.className = 'py-16 text-center text-sm text-[#8892a4] border border-dashed border-white/[0.08] rounded-lg';
       empty.textContent = `No simulations matching "${query}".`;
       this.homeGallerySections.appendChild(empty);
+    }
+
+    if (lazyThumbTargets.length > 0 && 'IntersectionObserver' in window) {
+      this._thumbObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const c = entry.target;
+            const sid = c.dataset.simId;
+            if (sid) {
+              delete c.dataset.simId;
+              renderSimulationThumbnail(c, sid);
+            }
+            this._thumbObserver?.unobserve(c);
+          }
+        },
+        { root: this.homeView || null, rootMargin: '400px 0px', threshold: 0.01 },
+      );
+      for (const c of lazyThumbTargets) {
+        this._thumbObserver.observe(c);
+      }
     }
 
     webglThumbnailStudio.enqueue(thumbQueue);

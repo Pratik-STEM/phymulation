@@ -59,7 +59,7 @@ export function initHeroSandbox({ onOpenSimulation } = {}) {
     return null;
   }
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setClearColor(0x05070c, 1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.25;
@@ -93,7 +93,20 @@ export function initHeroSandbox({ onOpenSimulation } = {}) {
   let activeIdx = dayIndex % DAILY_SCENES.length;
   let activeSim = null;
   let isActive = true;
+  let isInViewport = true;
   let rafId = null;
+
+  const syncRunning = () => {
+    const shouldRun = isActive && isInViewport;
+    if (shouldRun && !rafId) {
+      last = performance.now();
+      syncResize();
+      rafId = requestAnimationFrame(animate);
+    } else if (!shouldRun && rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  };
 
   const syncResize = () => {
     const w = Math.max(1, wrap.clientWidth);
@@ -336,7 +349,7 @@ export function initHeroSandbox({ onOpenSimulation } = {}) {
   let last = performance.now();
   const animate = (now) => {
     rafId = null;
-    if (!isActive) return;
+    if (!isActive || !isInViewport) return;
     const dt = Math.min(0.04, Math.max(0.004, (now - last) / 1000));
     last = now;
 
@@ -346,6 +359,20 @@ export function initHeroSandbox({ onOpenSimulation } = {}) {
     rafId = requestAnimationFrame(animate);
   };
 
+  if ('IntersectionObserver' in window) {
+    const homeRoot = document.getElementById('home-gallery-view') || null;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        isInViewport = entry.isIntersecting;
+        syncRunning();
+      },
+      { root: homeRoot, threshold: 0.02 },
+    );
+    io.observe(wrap);
+  }
+
   rafId = requestAnimationFrame(animate);
 
   return {
@@ -353,14 +380,7 @@ export function initHeroSandbox({ onOpenSimulation } = {}) {
       const val = Boolean(next);
       if (val === isActive) return;
       isActive = val;
-      if (isActive && !rafId) {
-        last = performance.now();
-        syncResize();
-        rafId = requestAnimationFrame(animate);
-      } else if (!isActive && rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
+      syncRunning();
     },
   };
 }

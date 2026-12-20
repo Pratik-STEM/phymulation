@@ -12,6 +12,44 @@ export class SceneManager {
     this.container = container;
     this.gizmoCanvas = gizmoCanvas;
 
+    // Defer WebGLRenderer & gizmoRenderer creation until the first simulation opens
+    // so the Home gallery runs with only a single WebGL context for zero startup stall.
+    this._initialized = false;
+    this.renderer = null;
+    this.controls = null;
+    this.gizmoRenderer = null;
+    this.gizmoScene = null;
+    this.gizmoCamera = null;
+    this.gizmoGroup = null;
+    this._resizeObserver = null;
+
+    // Lightweight JS scene graph & camera (zero GPU allocation)
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0x000000);
+    this.scene.fog = new THREE.FogExp2(0x000000, 0.0075);
+
+    // Simulation Root Group (cleared & disposed on module switch)
+    this.simRoot = new THREE.Group();
+    this.scene.add(this.simRoot);
+
+    const width = Math.max(1, container?.clientWidth || 1);
+    const height = Math.max(1, container?.clientHeight || 1);
+    this.camera = new THREE.PerspectiveCamera(45, width / height, 0.05, 500);
+    this.camera.position.set(10, 7.5, 11);
+
+    this._setupLighting();
+
+    // Smooth camera preset transition state
+    this._camTransition = null;
+    this._raycaster = new THREE.Raycaster();
+    this._clickHandler = null;
+    this._highlightRestore = [];
+  }
+
+  ensureInitialized() {
+    if (this._initialized) return;
+    this._initialized = true;
+
     // Main Renderer
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
@@ -24,21 +62,6 @@ export class SceneManager {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.15;
 
-    // Main Scene
-    this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x000000);
-    this.scene.fog = new THREE.FogExp2(0x000000, 0.0075);
-
-    // Simulation Root Group (cleared & disposed on module switch)
-    this.simRoot = new THREE.Group();
-    this.scene.add(this.simRoot);
-
-    // Camera & OrbitControls
-    const width = Math.max(1, container.clientWidth);
-    const height = Math.max(1, container.clientHeight);
-    this.camera = new THREE.PerspectiveCamera(45, width / height, 0.05, 500);
-    this.camera.position.set(10, 7.5, 11);
-
     this.controls = new OrbitControls(this.camera, this.canvas);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.065;
@@ -47,14 +70,7 @@ export class SceneManager {
     this.controls.autoRotate = false;
     this.controls.autoRotateSpeed = 1.2;
 
-    this._setupLighting();
     this._setupGizmo();
-
-    // Smooth camera preset transition state
-    this._camTransition = null;
-    this._raycaster = new THREE.Raycaster();
-    this._clickHandler = null;
-    this._highlightRestore = [];
     this._bindCanvasClick();
 
     // Responsive ResizeObserver
@@ -145,6 +161,7 @@ export class SceneManager {
   }
 
   resize() {
+    if (!this._initialized || !this.renderer) return;
     const width = Math.max(1, this.container.clientWidth);
     const height = Math.max(1, this.container.clientHeight);
     this.camera.aspect = width / height;
@@ -179,6 +196,7 @@ export class SceneManager {
   }
 
   setAutoOrbit(enabled) {
+    if (!this.controls) return;
     this.controls.autoRotate = Boolean(enabled);
   }
 
@@ -222,6 +240,7 @@ export class SceneManager {
    */
   applyCameraPreset(preset, immediate = false) {
     if (!preset) return;
+    if (!this.controls) return;
     const targetPos = new THREE.Vector3(...preset.pos);
     const targetLook = new THREE.Vector3(...(preset.target || [0, 0, 0]));
 
@@ -243,6 +262,7 @@ export class SceneManager {
   }
 
   render(frameDt = 0.016) {
+    if (!this._initialized || !this.renderer || !this.controls) return;
     if (this._camTransition) {
       this._camTransition.progress = Math.min(1, this._camTransition.progress + frameDt * 4.5);
       const t = 1 - Math.pow(1 - this._camTransition.progress, 3);
@@ -339,9 +359,9 @@ export class SceneManager {
 
   dispose() {
     this.clearHighlight();
-    this._resizeObserver.disconnect();
-    this.controls.dispose();
-    this.renderer.dispose();
+    this._resizeObserver?.disconnect();
+    this.controls?.dispose();
+    this.renderer?.dispose();
     if (this.gizmoRenderer) this.gizmoRenderer.dispose();
   }
 }

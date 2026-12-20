@@ -84,8 +84,33 @@ export function initAmbientMotion() {
     };
   };
 
+  // Pre-rendered radial glow sprites (eliminates 28 createRadialGradient calls per frame)
+  const haloSprites = new Map();
+  const getHaloSprite = (color, r) => {
+    const key = `${color}|${r}`;
+    let sprite = haloSprites.get(key);
+    if (sprite) return sprite;
+    const radius = r * 4.2;
+    const size = Math.max(8, Math.ceil(radius * 2) + 2);
+    const off = document.createElement('canvas');
+    off.width = size;
+    off.height = size;
+    const octx = off.getContext('2d');
+    const c = size * 0.5;
+    const grad = octx.createRadialGradient(c, c, 0, c, c, radius);
+    grad.addColorStop(0, `rgba(${color}, 0.30)`);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    octx.fillStyle = grad;
+    octx.beginPath();
+    octx.arc(c, c, radius, 0, Math.PI * 2);
+    octx.fill();
+    sprite = { canvas: off, half: c };
+    haloSprites.set(key, sprite);
+    return sprite;
+  };
+
   const resize = () => {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     width = canvas.clientWidth || window.innerWidth;
     height = canvas.clientHeight || window.innerHeight;
     canvas.width = Math.max(1, Math.floor(width * dpr));
@@ -400,25 +425,32 @@ export function initAmbientMotion() {
           ctx.stroke();
           ctx.restore();
         } else {
-          for (let k = 1; k < p.trail.length; k++) {
-            const frac = k / p.trail.length;
-            ctx.strokeStyle = `rgba(${p.color}, ${(frac * 0.26).toFixed(3)})`;
-            ctx.lineWidth = p.r * 0.85 * frac;
+          // Batch trail into 3 smooth tapered bands (~6x fewer Canvas2D stroke calls per frame)
+          const len = p.trail.length;
+          const b1 = Math.max(1, Math.floor(len * 0.35));
+          const b2 = Math.max(b1, Math.floor(len * 0.7));
+          const bands = [
+            { start: 1, end: b1, alpha: 0.08, lw: p.r * 0.3 },
+            { start: b1, end: b2, alpha: 0.16, lw: p.r * 0.55 },
+            { start: b2, end: len, alpha: 0.25, lw: p.r * 0.82 },
+          ];
+          for (let bi = 0; bi < bands.length; bi++) {
+            const bd = bands[bi];
+            if (bd.end <= bd.start) continue;
+            ctx.strokeStyle = `rgba(${p.color}, ${bd.alpha})`;
+            ctx.lineWidth = bd.lw;
             ctx.beginPath();
-            ctx.moveTo(p.trail[k - 1].x, p.trail[k - 1].y);
-            ctx.lineTo(p.trail[k].x, p.trail[k].y);
+            ctx.moveTo(p.trail[bd.start - 1].x, p.trail[bd.start - 1].y);
+            for (let k = bd.start; k < bd.end; k++) {
+              ctx.lineTo(p.trail[k].x, p.trail[k].y);
+            }
             ctx.stroke();
           }
         }
       }
 
-      const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4.2);
-      halo.addColorStop(0, `rgba(${p.color}, 0.30)`);
-      halo.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * 4.2, 0, Math.PI * 2);
-      ctx.fill();
+      const halo = getHaloSprite(p.color, p.r);
+      ctx.drawImage(halo.canvas, p.x - halo.half, p.y - halo.half);
 
       ctx.fillStyle = `rgba(${p.color}, 0.62)`;
       ctx.beginPath();

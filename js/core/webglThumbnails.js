@@ -188,32 +188,21 @@ class WebGLThumbnailStudio {
   }
 
   /**
-   * Queue (mod, imgEl) pairs to receive real 3D WebGL snapshots during browser idle windows
-   * so startup motion graphics stay locked at 60 FPS from frame 1.
+   * Apply already-captured 3D WebGL snapshots from cache without blocking startup.
+   * Live 3D WebGL rendering is strictly on-demand when hovering a card so initial
+   * load and background particle motion graphics stay locked at 60 FPS from frame 1.
    */
   enqueue(entries) {
     this.stopHoverPreview();
-    const visible = [];
-    const offscreen = [];
-    const foldY = (window.innerHeight || 900) + 320;
+    this._queue = [];
+    this._cancelScheduledWork();
+    this._running = false;
     for (const entry of entries) {
       if (CANVAS2D_ONLY_IDS.has(entry.mod.id)) continue;
       const cached = this._cache.get(entry.mod.id);
       if (cached) {
         this._applyToImage(entry.img, cached);
-      } else {
-        const rect = entry.img?.getBoundingClientRect?.();
-        if (rect && rect.top <= foldY && rect.bottom >= -120) {
-          visible.push(entry);
-        } else {
-          offscreen.push(entry);
-        }
       }
-    }
-    this._queue = [...visible, ...offscreen];
-
-    if (!this._paused && !this._hoverState && this._queue.length > 0 && !this._running) {
-      this._scheduleNext(110);
     }
   }
 
@@ -350,10 +339,6 @@ class WebGLThumbnailStudio {
       }
       this._cleanupActiveScene(mod);
       this._hoverState = null;
-    }
-
-    if (!this._paused && this._queue.length > 0 && !this._running) {
-      this._scheduleNext(110);
     }
   }
 
