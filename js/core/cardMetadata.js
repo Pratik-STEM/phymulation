@@ -333,4 +333,52 @@ export const CARD_METADATA = {
     hook: 'Shockley diode I–V, smoothed Full-Wave Bridge rectifier, and Boolean logic gates.',
     level: 'UG',
   },
+  'jee-constraint-mechanics': {
+    hook: '[Main+Adv] Movable wedge recoil, stacked friction breakaway, and sliding table chains.',
+    level: 'PG',
+  },
+  'jee-rigid-body-advanced': {
+    hook: '[Adv Heavy] Slipping vs toppling, instant rolling sweet spot, and center of percussion.',
+    level: 'PG',
+  },
+  'jee-shm-gravity-advanced': {
+    hook: '[Main+Adv] Cut-spring t=0⁺ snap, reduced mass ω = √(k/μ), and uniform gravity cavities.',
+    level: 'PG',
+  },
+  'jee-fluids-solids-advanced': {
+    hook: '[Main+Adv] Rotating paraboloid z(r), accelerating tank tilt, and self-weight rod stretch.',
+    level: 'PG',
+  },
+  'jee-thermo-advanced': {
+    hook: '[Main+Adv] Straight-line P–V heat flip V* and bi-directional P–V ↔ V–T ↔ P–T converter.',
+    level: 'PG',
+  },
+  'jee-waves-doppler-advanced': {
+    hook: '[Main+Adv] Composite string junction, end-correction pipe, and oblique Doppler S-curve.',
+    level: 'PG',
+  },
+  'jee-electrostatics-advanced': {
+    hook: '[Adv Heavy] Method of Images plate force, conducting cavities, and capacitor heat loss.',
+    level: 'PG',
+  },
+  'jee-transient-circuits': {
+    hook: '[Main+Adv] RLC damped energy oscillator and 3D resistor cube symmetry (5R/6, 3R/4, 7R/12).',
+    level: 'PG',
+  },
+  'jee-emf-magnetism-advanced': {
+    hook: '[Main+Adv] Iconic R/C/L sliding-rail triad, Boris B-strip reflection, and induced E_ind.',
+    level: 'PG',
+  },
+  'jee-optics-advanced': {
+    hook: '[Main+Adv] Slab-shifted YDSE, silvered lens P_eq = 2P_L + P_M, and moving mirror −m²v_O.',
+    level: 'PG',
+  },
+  'jee-modern-physics-advanced': {
+    hook: '[Adv Only] Coolidge X-ray λ_min + K_α spikes and Bateman sequential decay peak t_max.',
+    level: 'PG',
+  },
+  'jee-main-electronics-labs': {
+    hook: '[Main Only] Zener regulator burnout, logic timing waveforms & tricky 10 VSD = 11 MSD Vernier.',
+    level: 'UG',
+  },
 };

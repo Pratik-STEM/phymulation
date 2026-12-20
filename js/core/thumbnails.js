@@ -1177,6 +1177,65 @@ const THUMBNAIL_DRAWERS = {
     ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.6;
     ctx.beginPath(); ctx.moveTo(24, h - 30); ctx.lineTo(w * 0.65, h - 30); ctx.quadraticCurveTo(w * 0.78, h - 30, w - 28, 24); ctx.stroke();
   },
+
+  'jee-constraint-mechanics'(ctx, w, h) {
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(42, h - 26); ctx.lineTo(w - 60, h - 26); ctx.lineTo(42, 36); ctx.closePath(); ctx.stroke();
+    drawArrow(ctx, w * 0.55, h - 26, w * 0.35, h - 26, '#F43F5E', 2.4);
+  },
+  'jee-rigid-body-advanced'(ctx, w, h) {
+    ctx.save(); ctx.translate(w / 2 + 24, h - 24); ctx.rotate(0.2);
+    ctx.fillStyle = 'rgba(244,63,94,0.35)'; ctx.fillRect(-48, -96, 48, 96); ctx.restore();
+    drawArrow(ctx, 28, h - 90, w / 2 - 22, h - 90, '#FBBF24', 2.6);
+  },
+  'jee-shm-gravity-advanced'(ctx, w, h) {
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(w / 2, h / 2, 52, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#FBBF24'; ctx.beginPath(); ctx.arc(w / 2 + 22, h / 2 - 8, 18, 0, Math.PI * 2); ctx.stroke();
+  },
+  'jee-fluids-solids-advanced'(ctx, w, h) {
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(32, 30); ctx.quadraticCurveTo(w / 2, h - 10, w - 32, 30); ctx.stroke();
+  },
+  'jee-thermo-advanced'(ctx, w, h) {
+    ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(30, 32); ctx.lineTo(w - 30, h - 28); ctx.stroke();
+    drawGlowDot(ctx, w * 0.58, h * 0.58, 6, '#FBBF24');
+  },
+  'jee-waves-doppler-advanced'(ctx, w, h) {
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(24, h * 0.72); ctx.bezierCurveTo(w * 0.48, h * 0.72, w * 0.52, h * 0.24, w - 24, h * 0.24); ctx.stroke();
+  },
+  'jee-electrostatics-advanced'(ctx, w, h) {
+    ctx.strokeStyle = '#34D399'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(w / 2, 24); ctx.lineTo(w / 2, h - 24); ctx.stroke();
+    drawGlowDot(ctx, w / 2 - 42, h / 2, 8, '#F43F5E');
+    ctx.strokeStyle = '#38BDF8'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(w / 2 + 42, h / 2, 8, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+  },
+  'jee-transient-circuits'(ctx, w, h) {
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let i = 0; i <= 70; i++) { const u = i / 70; const x = 22 + u * (w - 44); const y = h / 2 + Math.exp(-u * 2.5) * Math.cos(u * 24) * 42; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+    ctx.stroke();
+  },
+  'jee-emf-magnetism-advanced'(ctx, w, h) {
+    ctx.fillStyle = 'rgba(34,211,238,0.18)'; ctx.fillRect(w * 0.36, 20, w * 0.28, h - 40);
+    ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(24, h / 2); ctx.lineTo(w * 0.36, h / 2); ctx.arc(w * 0.36, h / 2 - 28, 28, Math.PI / 2, -Math.PI / 2, true); ctx.stroke();
+  },
+  'jee-optics-advanced'(ctx, w, h) {
+    ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let i = 0; i <= 70; i++) { const u = i / 70; const y = h - 24 - Math.pow(Math.cos((u - 0.62) * 14), 2) * (h - 54); if (i === 0) ctx.moveTo(24 + u * (w - 48), y); else ctx.lineTo(24 + u * (w - 48), y); }
+    ctx.stroke();
+  },
+  'jee-modern-physics-advanced'(ctx, w, h) {
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(42, h - 22); ctx.quadraticCurveTo(w * 0.35, h - 78, w - 22, h - 26); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w * 0.45, h - 48); ctx.lineTo(w * 0.46, 22); ctx.lineTo(w * 0.48, h - 48); ctx.stroke();
+  },
+  'jee-main-electronics-labs'(ctx, w, h) {
+    ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(24, h - 28); ctx.lineTo(w * 0.25, h - 28); ctx.lineTo(w * 0.25, 28); ctx.lineTo(w * 0.55, 28); ctx.lineTo(w * 0.55, h - 28); ctx.lineTo(w - 24, h - 28); ctx.stroke();
+  },
 };
 
 function drawFallback(ctx, w, h) {

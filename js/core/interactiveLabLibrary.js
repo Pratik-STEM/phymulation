@@ -476,6 +476,78 @@ export const PRESET_EXPLANATIONS = {
     'Smoothed Full-Wave Bridge': 'Filter capacitor bridges rectified half-cycles into low-ripple DC.',
     'XOR Digital Gate': 'Outputs HIGH whenever inputs A and B differ.',
   },
+  'jee-constraint-mechanics': {
+    'Equal-Mass Recoiling Wedge': 'Lighter wedge recoils strongly left as block accelerates down.',
+    'Heavy Fixed-Like Wedge': 'Large M/m ratio approaches fixed-incline behavior.',
+    'Smooth Chain Drop (μ=0)': 'Acceleration climbs linearly with hanging fraction x/L.',
+    'Stacked Block Breakaway': 'Interface breaks static lock right at critical force F_c1.',
+  },
+  'jee-rigid-body-advanced': {
+    'Topples Before Slipping!': 'High push line exceeds h = b/2μ_s so corner tips first.',
+    'Slips Safely Flat': 'Low push keeps normal reaction safely inside base footprint.',
+    'Sweet Spot y = 2L/3 (J_h=0)': 'Center of percussion completely eliminates horizontal hinge jerk.',
+    'Sphere Sweet Spot (0.4 R)': 'Strikes solid sphere at I/mR for zero-friction pure rolling.',
+  },
+  'jee-shm-gravity-advanced': {
+    'Uniform Cavity Field': 'Superposition cancels position terms leaving strictly constant g inside.',
+    'Instant t=0⁺ Cut String': 'Top mass snaps upward while cut string drops tension instantaneously.',
+    'Reduced Mass ω': 'Both blocks oscillate about COM with effective inertia μ = m₁m₂/(m₁+m₂).',
+    'Equal-Mass System': 'Symmetrical μ = m/2 doubles ω² relative to single fixed block.',
+  },
+  'jee-fluids-solids-advanced': {
+    'Fast Vortex Paraboloid': 'Centrifugal head lifts outer rim sharply as ω²r²/2g.',
+    '45° Tilt (a = g)': 'Equal horizontal and vertical g tilt free water surface to exact 45°.',
+    'Clamped Thermal Stress': 'Prevented thermal expansion builds huge compressive stress YαΔT.',
+    'Long Heavy Cable': 'Quadratic L² scaling boosts self-weight stretch rapidly.',
+  },
+  'jee-thermo-advanced': {
+    'Monoatomic Straight Line': 'Pins exact heat-reversal volume V* = (5/8)(P₀/α).',
+    'Diatomic Heat Flip V*': 'Finds tangent adiabat crossing at V* = (7/12)(P₀/α).',
+    'Cycle P–V ↔ V–T ↔ P–T': 'Watch identical thermodynamic states transform across all three planes.',
+    'Negative Heat Cap (1<n<γ)': 'Gas cools even while absorbing work in intermediate polytropic leg.',
+  },
+  'jee-waves-doppler-advanced': {
+    'Into Denser Rope (Inverted!)': 'Reflected pulse flips upside down with π phase reversal.',
+    'Into Lighter Rope (Upright)': 'Entering faster string keeps reflected amplitude positive.',
+    'Lab End Correction (1.25 cm)': 'Accounts for pressure node lying outside the physical rim.',
+    'Fast Oblique Doppler Pass': 'Smooth S-curve sweeps from high approach pitch to low recession.',
+  },
+  'jee-electrostatics-advanced': {
+    'Near-Plate Image Pull': 'Virtual image −q attracts +q with exact inverse-square force kq²/4d².',
+    'Reverse Polarity Heat Spark!': 'Opposing plates maximize wasted redistribution energy H.',
+    'Grounded Cavity Shielding': 'Earthing outer shell clears σ_out to zero completely.',
+    'Isolated Outer Shell (+q)': 'Uniform outer charge distribution hides cavity offset completely.',
+  },
+  'jee-transient-circuits': {
+    'Lossless LC Sloshing': 'Zero resistance exchanges E and B energy forever.',
+    'Underdamped RLC Ringing': 'Exponentially decaying oscillations drain into resistor heat.',
+    '12 Ω Resistor Cube': 'Body = 10 Ω, Face = 9 Ω, Edge = 7 Ω by symmetry.',
+    '24 Ω Resistor Cube': 'Body = 20 Ω, Face = 18 Ω, Edge = 14 Ω by symmetry.',
+  },
+  'jee-emf-magnetism-advanced': {
+    'Inductor Rail SHM!': 'Lossless inductor turns applied constant force into pure SHM!',
+    'Capacitor Effective Mass': 'Inductive back-EMF acts as extra mass B²l²C.',
+    'B-Strip Reflect (d > R)': 'Charge executes full semicircle back out the entry boundary.',
+    'Cylinder Induced E_ind': 'Closed circular electric lines peak at boundary r = R.',
+  },
+  'jee-optics-advanced': {
+    'Slab Shifts 3 Fringes': 'Optical path (μ−1)t translates central maximum toward slab side.',
+    'Silvered Plano-Convex': 'Double refraction plus mirror reflection yields P_eq = 2P_L + P_M.',
+    'Magnified Moving Image': 'Axial velocity scales sharply as −m² times object velocity.',
+    'Thick High-Index Slab': 'Greater optical path shifts bright fringes farther across screen.',
+  },
+  'jee-modern-physics-advanced': {
+    '40 kV X-Ray (0.31 Å Cutoff)': 'Sharp Duane–Hunt cutoff sits at 12400/40000 = 0.31 Å.',
+    '80 kV Hard X-Ray (0.155 Å)': 'Doubling tube voltage halves λ_min and strengthens K spikes.',
+    'Bateman Daughter Peak': 'Daughter B peaks cleanly at exact analytical t_max.',
+    'Slow Daughter Accumulation': 'Slow decay λ₂ holds elevated daughter population longer.',
+  },
+  'jee-main-electronics-labs': {
+    'Regulated at 6.0 V OK': 'Zener clamps load steadily within safe power rating.',
+    'Zener Burnout Warning!': 'Excess input pushes I_Z V_Z past 500 mW safety limit!',
+    'NAND Timing Diagram': 'Output drops LOW only when both input waves overlap HIGH.',
+    '10 VSD = 11 MSD Puzzle': 'Negative-coincidence scale yields LC = 0.1 mm.',
+  },
 };
 
 function parseNum(str) {
@@ -970,6 +1042,18 @@ export const LAB_CHALLENGES = {
   'class12-atoms-spectra': { title: 'Emit Visible Balmer Line', goal: 'Set n_f = 2 and n_i ≥ 3 to emit a visible photon.', check(p) { const ok = p.mode === 'spectra' && p.nFinal === 2 && p.nInit >= 3; return { passed: ok, statusText: `${p.nInit}→${p.nFinal}`, progress: ok ? 1 : 0.3 }; } },
   'class12-nuclei': { title: 'Hold Reactor Critical (k≈1)', goal: 'Adjust control rods so multiplication factor sits near 1.0.', check(p, t) { const k = getMetricNum(t, /reactor/i); const ok = Number.isFinite(k) && Math.abs(k - 1) <= 0.08; return { passed: ok, statusText: `k=${Number.isFinite(k) ? k.toFixed(2) : 0}`, progress: ok ? 1 : 0.3 }; } },
   'class12-semiconductors': { title: 'Forward-Bias Past Knee', goal: 'Slide bias voltage past 0.7 V (Si) to trigger exponential surge.', check(p) { const ok = p.mode === 'iv' && p.biasV >= 0.75; return { passed: ok, statusText: `V=${p.biasV.toFixed(2)} V`, progress: clamp01((p.biasV + 1) / 1.75) }; } },
+  'jee-constraint-mechanics': { title: 'Equal-Mass Wedge Recoil', goal: 'Set M/m = 1.0 to maximize horizontal wedge recoil.', check(p) { return { passed: p.mode === 'wedge' && p.massRatio <= 1.5, statusText: `M/m=${p.massRatio}`, progress: clamp01(1.5 / Math.max(1, p.massRatio)) }; } },
+  'jee-rigid-body-advanced': { title: 'Hit Center of Percussion', goal: 'Set impact y/L between 0.64 and 0.70 so hinge impulse ≈ 0.', check(p) { return { passed: p.mode === 'percussion' && Math.abs(p.hitRatio - 0.67) <= 0.03, statusText: `y/L=${p.hitRatio.toFixed(2)}`, progress: Math.abs(p.hitRatio - 0.67) <= 0.03 ? 1 : 0.35 }; } },
+  'jee-shm-gravity-advanced': { title: 'Inspect Uniform Cavity', goal: 'Open Spherical Gravity Cavity mode.', check(p) { return { passed: p.mode === 'cavity', statusText: p.mode, progress: p.mode === 'cavity' ? 1 : 0.3 }; } },
+  'jee-fluids-solids-advanced': { title: 'Tilt Surface Past 40°', goal: 'Set tank acceleration a ≥ 8.0 m/s².', check(p) { return { passed: p.mode === 'accel_tank' && Math.abs(p.tankAccel) >= 8, statusText: `a=${p.tankAccel}`, progress: clamp01(Math.abs(p.tankAccel) / 8) }; } },
+  'jee-thermo-advanced': { title: 'View All 3 Thermo Planes', goal: 'Switch to Bi-Directional P–V ↔ V–T ↔ P–T converter.', check(p) { return { passed: p.mode === 'convert', statusText: p.mode, progress: p.mode === 'convert' ? 1 : 0.3 }; } },
+  'jee-waves-doppler-advanced': { title: 'Invert Reflected Pulse', goal: 'Set v₂/v₁ ≤ 0.5 to trigger π phase inversion.', check(p) { return { passed: p.mode === 'junction' && p.vRatio <= 0.5, statusText: `v₂/v₁=${p.vRatio}`, progress: p.vRatio <= 0.5 ? 1 : 0.35 }; } },
+  'jee-electrostatics-advanced': { title: 'Trigger Reverse Heat Spark', goal: 'Set opposite polarity voltages in Capacitor Switching mode.', check(p) { return { passed: p.mode === 'caploss' && p.v1 * p.v2 < 0, statusText: `${p.v1}V / ${p.v2}V`, progress: p.mode === 'caploss' && p.v1 * p.v2 < 0 ? 1 : 0.3 }; } },
+  'jee-transient-circuits': { title: 'Solve 3D Resistor Cube', goal: 'Open Resistor Cube Symmetry mode.', check(p) { return { passed: p.mode === 'cube', statusText: p.mode, progress: p.mode === 'cube' ? 1 : 0.3 }; } },
+  'jee-emf-magnetism-advanced': { title: 'Reflect Particle in B-Strip', goal: 'Set d/R ≥ 1.0 in B-Strip mode.', check(p) { return { passed: p.mode === 'bstrip' && p.stripRatio >= 1.0, statusText: `d/R=${p.stripRatio}`, progress: clamp01(p.stripRatio) }; } },
+  'jee-optics-advanced': { title: 'Shift 3+ YDSE Fringes', goal: 'Raise μ and thickness t until fringe shift N ≥ 3.', check(p, t) { const n = getMetricNum(t, /shift/i); return { passed: Number.isFinite(n) && n >= 3, statusText: `N=${Number.isFinite(n) ? n.toFixed(1) : 0}`, progress: clamp01((n || 0) / 3) }; } },
+  'jee-modern-physics-advanced': { title: 'Excite K_α X-Ray Spikes', goal: 'Push Coolidge tube voltage ≥ 40 kV.', check(p) { return { passed: p.mode === 'xray' && p.tubeKv >= 40, statusText: `${p.tubeKv} kV`, progress: clamp01(p.tubeKv / 40) }; } },
+  'jee-main-electronics-labs': { title: 'Detect Zener Burnout', goal: 'Raise V_in or lower R_s until burnout warning triggers.', check(p, t) { const b = String(t?.metrics?.[3]?.value || '').includes('BURNOUT'); return { passed: b, statusText: b ? 'Burnout!' : 'Safe', progress: b ? 1 : 0.3 }; } },
 };
 
 /**
@@ -1764,6 +1848,18 @@ const SOLVER_BADGE_OVERRIDES = {
   'class12-atoms-spectra': ['Rydberg Exact', 'Lyman/Balmer/Paschen', '2πr = nλ Wave'],
   'class12-nuclei': ['Measured BE/A', 'Control Rods (k)', 'N₀ e^(−λt) Decay'],
   'class12-semiconductors': ['Shockley Diode', 'Bridge + Cap Filter', 'Boolean Gates'],
+  'jee-constraint-mechanics': ['Constraint Matrix', 'Wedge Recoil a_M', 'Virtual Work'],
+  'jee-rigid-body-advanced': ['Impulse Criterion', 'h = b / 2μ_s Topple', 'Percussion 2L/3'],
+  'jee-shm-gravity-advanced': ['Superposition', 't=0⁺ Cut String', 'Uniform Cavity'],
+  'jee-fluids-solids-advanced': ['Non-Inertial Fluid', 'tan θ = a/g', 'z = ω²r²/2g'],
+  'jee-thermo-advanced': ['Cycle Converter', 'V* Heat Flip', 'C = C_V + R/(1−n)'],
+  'jee-waves-doppler-advanced': ['Wave Impedance', 'e = (l₂−3l₁)/2', 'Oblique Doppler'],
+  'jee-electrostatics-advanced': ['Method of Images', 'F = kq² / 4d²', 'Heat Loss ½CΔV²'],
+  'jee-transient-circuits': ['DAE Switch Solver', '5R/6 · 3R/4 · 7R/12', 'RLC Ringing'],
+  'jee-emf-magnetism-advanced': ['Boris Pusher', 'R / C / L Rail Triad', 'd/R Reflection'],
+  'jee-optics-advanced': ['Multi-Element', 'P_eq = 2P_L + P_M', 'Slab Fringe Shift'],
+  'jee-modern-physics-advanced': ['Bateman ODE', 'λ_min = 12400/V Å', 'Peak t_max'],
+  'jee-main-electronics-labs': ['Zener Regulator', 'Timing Waveforms', '10 VSD = 11 MSD'],
 };
 
 /**

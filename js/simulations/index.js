@@ -29,6 +29,9 @@ import { class11WorkEnergyCollisionsModule } from './class11WorkEnergyCollisions
 import { class11RotationalMotionModule } from './class11RotationalMotion.js';
 import { class11ElasticitySolidsModule } from './class11ElasticitySolids.js';
 import { class11OscillationsSHMModule } from './class11OscillationsSHM.js';
+import { jeeConstraintMechanicsModule } from './jeeConstraintMechanics.js';
+import { jeeRigidBodyAdvancedModule } from './jeeRigidBodyAdvanced.js';
+import { jeeShmGravityAdvancedModule } from './jeeShmGravityAdvanced.js';
 
 // Fluid Mechanics
 import { fluidBernoulliVenturiModule } from './fluidBernoulliVenturi.js';
@@ -41,6 +44,7 @@ import { class8PressureWindsModule } from './class8PressureWinds.js';
 import { class8DensityFloatationModule } from './class8DensityFloatation.js';
 import { class9BuoyancyArchimedesModule } from './class9BuoyancyArchimedes.js';
 import { class11FluidsExtendedModule } from './class11FluidsExtended.js';
+import { jeeFluidsSolidsAdvancedModule } from './jeeFluidsSolidsAdvanced.js';
 
 // Electrodynamics, Quantum, Optics, Thermo, Relativity
 import { electrodynamicsModule } from './electrodynamics.js';
@@ -57,12 +61,17 @@ import { class12MagnetismMatterModule } from './class12MagnetismMatter.js';
 import { class12InductionLenzModule } from './class12InductionLenz.js';
 import { class12AcCircuitsModule } from './class12AcCircuits.js';
 import { class12SemiconductorsModule } from './class12Semiconductors.js';
+import { jeeElectrostaticsAdvancedModule } from './jeeElectrostaticsAdvanced.js';
+import { jeeTransientCircuitsModule } from './jeeTransientCircuits.js';
+import { jeeEmfMagnetismAdvancedModule } from './jeeEmfMagnetismAdvanced.js';
+import { jeeMainElectronicsLabsModule } from './jeeMainElectronicsLabs.js';
 import { quantumOrbitalsModule } from './quantumOrbitals.js';
 import { class9AtomicModelsModule } from './class9AtomicModels.js';
 import { class10RadioactivityModule } from './class10Radioactivity.js';
 import { class12PhotoelectricModule } from './class12Photoelectric.js';
 import { class12AtomsSpectraModule } from './class12AtomsSpectra.js';
 import { class12NucleiModule } from './class12Nuclei.js';
+import { jeeModernPhysicsAdvancedModule } from './jeeModernPhysicsAdvanced.js';
 import { opticsDoubleSlitModule } from './opticsDoubleSlit.js';
 import { opticsLensesMirrorsModule } from './opticsLensesMirrors.js';
 import { opticsStandingWavesDopplerModule } from './opticsStandingWavesDoppler.js';
@@ -75,6 +84,8 @@ import { class11WavesAcousticsModule } from './class11WavesAcoustics.js';
 import { class12EmWavesModule } from './class12EmWaves.js';
 import { class12RayOpticsModule } from './class12RayOptics.js';
 import { class12WaveOpticsModule } from './class12WaveOptics.js';
+import { jeeOpticsAdvancedModule } from './jeeOpticsAdvanced.js';
+import { jeeWavesDopplerAdvancedModule } from './jeeWavesDopplerAdvanced.js';
 import { thermoIdealGasModule } from './thermoIdealGas.js';
 import { class8MatterParticlesModule } from './class8MatterParticles.js';
 import { class9ThermalExpansionModule } from './class9ThermalExpansion.js';
@@ -82,6 +93,7 @@ import { class10CalorimetryModule } from './class10Calorimetry.js';
 import { class11ThermalPropertiesModule } from './class11ThermalProperties.js';
 import { class11ThermodynamicsModule } from './class11Thermodynamics.js';
 import { class11KineticTheoryModule } from './class11KineticTheory.js';
+import { jeeThermoAdvancedModule } from './jeeThermoAdvanced.js';
 import { relativityGeodesicsModule } from './relativityGeodesics.js';
 import { class8SkyAstronomyModule } from './class8SkyAstronomy.js';
 import { class11GravitationModule } from './class11Gravitation.js';
@@ -116,6 +128,9 @@ export function registerAllSimulations() {
   registry.register(class11RotationalMotionModule);
   registry.register(class11ElasticitySolidsModule);
   registry.register(class11OscillationsSHMModule);
+  registry.register(jeeConstraintMechanicsModule);
+  registry.register(jeeRigidBodyAdvancedModule);
+  registry.register(jeeShmGravityAdvancedModule);
 
   // Fluid Mechanics
   registry.register(fluidBernoulliVenturiModule);
@@ -128,6 +143,7 @@ export function registerAllSimulations() {
   registry.register(class8DensityFloatationModule);
   registry.register(class9BuoyancyArchimedesModule);
   registry.register(class11FluidsExtendedModule);
+  registry.register(jeeFluidsSolidsAdvancedModule);
 
   // Electrodynamics, Quantum, Optics, Thermo, Relativity
   registry.register(electrodynamicsModule);
@@ -144,12 +160,17 @@ export function registerAllSimulations() {
   registry.register(class12InductionLenzModule);
   registry.register(class12AcCircuitsModule);
   registry.register(class12SemiconductorsModule);
+  registry.register(jeeElectrostaticsAdvancedModule);
+  registry.register(jeeTransientCircuitsModule);
+  registry.register(jeeEmfMagnetismAdvancedModule);
+  registry.register(jeeMainElectronicsLabsModule);
   registry.register(quantumOrbitalsModule);
   registry.register(class9AtomicModelsModule);
   registry.register(class10RadioactivityModule);
   registry.register(class12PhotoelectricModule);
   registry.register(class12AtomsSpectraModule);
   registry.register(class12NucleiModule);
+  registry.register(jeeModernPhysicsAdvancedModule);
   registry.register(opticsDoubleSlitModule);
   registry.register(opticsLensesMirrorsModule);
   registry.register(opticsStandingWavesDopplerModule);
@@ -162,6 +183,8 @@ export function registerAllSimulations() {
   registry.register(class12EmWavesModule);
   registry.register(class12RayOpticsModule);
   registry.register(class12WaveOpticsModule);
+  registry.register(jeeOpticsAdvancedModule);
+  registry.register(jeeWavesDopplerAdvancedModule);
   registry.register(thermoIdealGasModule);
   registry.register(class8MatterParticlesModule);
   registry.register(class9ThermalExpansionModule);
@@ -169,6 +192,7 @@ export function registerAllSimulations() {
   registry.register(class11ThermalPropertiesModule);
   registry.register(class11ThermodynamicsModule);
   registry.register(class11KineticTheoryModule);
+  registry.register(jeeThermoAdvancedModule);
   registry.register(relativityGeodesicsModule);
   registry.register(class8SkyAstronomyModule);
   registry.register(class11GravitationModule);

@@ -46,6 +46,18 @@ const CANVAS2D_ONLY_IDS = new Set([
   'class12-atoms-spectra',
   'class12-nuclei',
   'class12-semiconductors',
+  'jee-constraint-mechanics',
+  'jee-rigid-body-advanced',
+  'jee-shm-gravity-advanced',
+  'jee-fluids-solids-advanced',
+  'jee-thermo-advanced',
+  'jee-waves-doppler-advanced',
+  'jee-electrostatics-advanced',
+  'jee-transient-circuits',
+  'jee-emf-magnetism-advanced',
+  'jee-optics-advanced',
+  'jee-modern-physics-advanced',
+  'jee-main-electronics-labs',
 ]);
 
 // Tailored evolution profiles so every dynamic physics simulation advances to its

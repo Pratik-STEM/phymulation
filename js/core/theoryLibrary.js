@@ -1092,4 +1092,65 @@ export const THEORY_LIBRARY = {
     mainMathematics: [{ title: 'Shockley Diode Law', text: 'p–n junction conduction:', latex: String.raw`I=I_s\left(e^{V/nV_T}-1\right)` }],
     books: [{ title: 'NCERT Physics Part II (Class XII)', authors: 'NCERT', level: 'Class 12', ref: 'Ch. 14 (Semiconductor Electronics)' }],
   },
+
+  'jee-constraint-mechanics': {
+    completeTheory: '[Main+Adv] Movable wedge constraints conserve horizontal momentum while virtual work ∑T·a = 0 governs pulley systems. Sliding chains experience variable acceleration proportional to hanging fraction.',
+    mainMathematics: [{ title: 'Movable Wedge Recoil', text: 'Exact smooth floor formula:', latex: String.raw`a_M = \frac{mg\sin\theta\cos\theta}{M+m\sin^2\theta}` }],
+    books: [{ title: 'Pathfinder for Olympiad & JEE Adv', authors: 'Arvind Tiwari', level: 'JEE Adv', ref: 'Kinematics & NLM' }],
+  },
+  'jee-rigid-body-advanced': {
+    completeTheory: '[Adv Heavy] Toppling beats slipping whenever push height h > b/2μ_s. Instant pure rolling occurs at impulse height I/mR; hinged rods feel zero hinge impulse at Center of Percussion y = 2L/3.',
+    mainMathematics: [{ title: 'Toppling & Percussion', text: 'Exact impulse identities:', latex: String.raw`F_{\text{top}} = \frac{mgb}{2h}, \quad y_{\text{perc}} = \frac{2}{3}L` }],
+    books: [{ title: 'Problems in General Physics', authors: 'I. E. Irodov', level: 'JEE Adv', ref: 'Rigid Body Dynamics' }],
+  },
+  'jee-shm-gravity-advanced': {
+    completeTheory: '[Main+Adv] Springs maintain continuous force right at t=0⁺ when adjacent strings snap. Off-center spherical planet cavities hold strictly uniform gravitational fields g = −(4/3)πGρd by superposition.',
+    mainMathematics: [{ title: 'Cavity & Reduced Mass', text: 'Exact analytical forms:', latex: String.raw`\vec{g}_{\text{cav}} = -\frac{4}{3}\pi G\rho\,\vec{d}, \quad \omega = \sqrt{\frac{k}{\mu}}` }],
+    books: [{ title: 'Concepts of Physics Vol. 1', authors: 'H. C. Verma', level: 'JEE', ref: 'Gravitation & SHM' }],
+  },
+  'jee-fluids-solids-advanced': {
+    completeTheory: '[Main+Adv] Uniform horizontal acceleration tilts liquid surfaces by tan θ = a/g; uniform rotation shapes exact paraboloids z(r) = ω²r²/2g. Heavy rods stretch ΔL = ρgL²/2Y under self weight.',
+    mainMathematics: [{ title: 'Paraboloid & Self Weight', text: 'Hydrostatic & elastic forms:', latex: String.raw`z(r)=z_0+\frac{\omega^2 r^2}{2g}, \quad \Delta L = \frac{\rho g L^2}{2Y}` }],
+    books: [{ title: 'Problems in General Physics', authors: 'I. E. Irodov', level: 'JEE Adv', ref: 'Fluid Mechanics & Elasticity' }],
+  },
+  'jee-thermo-advanced': {
+    completeTheory: '[Main+Adv] Straight-line P = P₀ − αV curves cross adiabats tangentially at V* = [γ/(γ+1)](P₀/α), reversing heat transfer dQ from absorbed to rejected.',
+    mainMathematics: [{ title: 'Polytropic Heat Capacity', text: 'Flips negative for 1 < n < γ:', latex: String.raw`C = C_V + \frac{R}{1-n}, \quad V^* = \frac{\gamma}{\gamma+1}\frac{P_0}{\alpha}` }],
+    books: [{ title: 'Concepts of Physics Vol. 2', authors: 'H. C. Verma', level: 'JEE', ref: 'Thermodynamics' }],
+  },
+  'jee-waves-doppler-advanced': {
+    completeTheory: '[Main+Adv] Wave speed jumps across string junctions invert reflected pulses entering denser media (A_r < 0). Open resonance tubes include end correction e = (l₂−3l₁)/2.',
+    mainMathematics: [{ title: 'Junction & End Correction', text: 'Exact reflection and pipe formulas:', latex: String.raw`A_r = \frac{v_2-v_1}{v_2+v_1}A_i, \quad e = \frac{l_2-3l_1}{2}` }],
+    books: [{ title: 'Concepts of Physics Vol. 1', authors: 'H. C. Verma', level: 'JEE', ref: 'Sound Waves' }],
+  },
+  'jee-electrostatics-advanced': {
+    completeTheory: '[Adv Heavy] Grounded infinite conducting plates replace boundary conditions via virtual opposite image charge −q yielding F = kq²/(4d²). Reconnecting capacitors loses H = ½C_eq(V₁−V₂)².',
+    mainMathematics: [{ title: 'Image Force & Heat Loss', text: 'Exact results:', latex: String.raw`F_{\text{img}} = \frac{kq^2}{4d^2}, \quad H = \frac{C_1C_2}{2(C_1+C_2)}(V_1-V_2)^2` }],
+    books: [{ title: 'Introduction to Electrodynamics', authors: 'D. J. Griffiths', level: 'JEE Adv / UG', ref: 'Method of Images' }],
+  },
+  'jee-transient-circuits': {
+    completeTheory: '[Main+Adv] Uncharged C acts as short wire and unenergized L as open wire at t = 0⁺. Mirror symmetry reduces uniform 3D resistor cubes to 5R/6, 3R/4, and 7R/12.',
+    mainMathematics: [{ title: 'Cube Equivalent Resistances', text: 'By equipotential folding:', latex: String.raw`R_{\text{body}}=\frac{5}{6}R, \quad R_{\text{face}}=\frac{3}{4}R, \quad R_{\text{edge}}=\frac{7}{12}R` }],
+    books: [{ title: 'Pathfinder for Olympiad & JEE Adv', authors: 'Arvind Tiwari', level: 'JEE Adv', ref: 'Current Electricity' }],
+  },
+  'jee-emf-magnetism-advanced': {
+    completeTheory: '[Main+Adv] Sliding rails across R, C, or L yield terminal speed, constant effective-mass acceleration a = F/(m+B²l²C), or lossless SHM ω = Bl/√(mL). Finite B-strips reflect charges when d ≥ R.',
+    mainMathematics: [{ title: 'Rail Triad Dynamics', text: 'R vs C vs L equations:', latex: String.raw`a_C = \frac{F}{m+B^2l^2C}, \quad \omega_L = \frac{Bl}{\sqrt{mL}}` }],
+    books: [{ title: 'Problems in General Physics', authors: 'I. E. Irodov', level: 'JEE Adv', ref: 'Electromagnetic Induction' }],
+  },
+  'jee-optics-advanced': {
+    completeTheory: '[Main+Adv] Dielectric slabs over one YDSE slit shift central max by (μ−1)t/λ fringes. Silvered lenses combine power as P_eq = 2P_L + P_M; mirror image axial speed obeys −m²v_O.',
+    mainMathematics: [{ title: 'Silvered & Slab Shift', text: 'Multi-element identities:', latex: String.raw`P_{\text{eq}} = 2P_L + P_M, \quad N_{\text{shift}} = \frac{(\mu-1)t}{\lambda}` }],
+    books: [{ title: 'Concepts of Physics Vol. 1', authors: 'H. C. Verma', level: 'JEE', ref: 'Geometrical & Wave Optics' }],
+  },
+  'jee-modern-physics-advanced': {
+    completeTheory: '[Adv Only] Bremsstrahlung X-rays cut off sharply at λ_min = 12400/V Å regardless of target metal. Sequential radioactive decay peaks daughter B exactly at t_max = ln(λ₂/λ₁)/(λ₂−λ₁).',
+    mainMathematics: [{ title: 'Duane–Hunt & Bateman Peak', text: 'Exact JEE Advanced formulas:', latex: String.raw`\lambda_{\min}=\frac{12400}{V}\,\text{\AA}, \quad t_{\max}=\frac{\ln(\lambda_2/\lambda_1)}{\lambda_2-\lambda_1}` }],
+    books: [{ title: 'Concepts of Physics Vol. 2', authors: 'H. C. Verma', level: 'JEE Adv', ref: 'X-Rays & Nuclei' }],
+  },
+  'jee-main-electronics-labs': {
+    completeTheory: '[Main Only] Zener diodes clamp V_out at V_Z past breakdown until P_Z exceeds P_Z,max. Non-standard Verniers compute general least count LC = |1 − M/N| × MSD.',
+    mainMathematics: [{ title: 'Zener & General Vernier', text: 'JEE Main Unit 19 & 20:', latex: String.raw`I_Z = \frac{V_{\text{in}}-V_Z}{R_s} - \frac{V_Z}{R_L}, \quad \text{LC} = \left|1-\frac{M}{N}\right|\text{MSD}` }],
+    books: [{ title: 'NCERT Physics Part II (Class XII)', authors: 'NCERT', level: 'JEE Main', ref: 'Electronic Devices & Practicals' }],
+  },
 };
