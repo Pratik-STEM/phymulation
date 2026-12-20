@@ -3,7 +3,14 @@ import { PHYSICS_CATEGORIES } from './registry.js?v=13';
 import { renderSimulationThumbnail } from './thumbnails.js?v=44';
 import { webglThumbnailStudio } from './webglThumbnails.js?v=44';
 import { THEORY_LIBRARY } from './theoryLibrary.js?v=40';
-import { CARD_METADATA, DIFFICULTY_LEVELS, DIFFICULTY_STYLES } from './cardMetadata.js?v=40';
+import {
+  CARD_METADATA,
+  DIFFICULTY_LEVELS,
+  DIFFICULTY_STYLES,
+  matchesLevelFilter,
+  getCardBadgeText,
+  getShortLevelText,
+} from './cardMetadata.js?v=47';
 import {
   PRESET_EXPLANATIONS,
   LAB_CHALLENGES,
@@ -634,7 +641,8 @@ export class UIController {
   renderHomeGallery() {
     if (!this.homeGallerySections || !this.homeCategoryPills) return;
     const query = this.homeSearchInput?.value || '';
-    const groups = this.registry.getGrouped(query);
+    const qNorm = query.trim().toLowerCase().replace(/\bjee mains\b/g, 'jee main');
+    const groups = this.registry.getGrouped(qNorm ? '' : query);
     const totalCount = this.registry.getAll().length;
 
     // Render Category Filter Pills (Tellurion pill rhythm)
@@ -697,10 +705,25 @@ export class UIController {
         continue;
       }
 
-      const filteredItems =
-        this.selectedDifficulty === 'All Levels'
-          ? group.items
-          : group.items.filter((m) => (CARD_METADATA[m.id]?.level || 'Undergrad') === this.selectedDifficulty);
+      const filteredItems = group.items.filter((m) => {
+        const meta = CARD_METADATA[m.id];
+        if (!matchesLevelFilter(meta, this.selectedDifficulty)) return false;
+        if (!qNorm) return true;
+        const haystack = [
+          m.title,
+          m.category,
+          m.description,
+          m.physicalIntuition,
+          meta?.level || '',
+          meta?.badgeLabel || '',
+          ...(meta?.levels || []),
+          ...(m.tags || []),
+          ...(m.equations || []).map((e) => e.name),
+        ]
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(qNorm);
+      });
 
       if (filteredItems.length === 0) continue;
 
@@ -725,6 +748,7 @@ export class UIController {
         const meta = CARD_METADATA[mod.id] || {};
         const hookText = meta.hook || mod.description;
         const level = meta.level || 'Undergrad';
+        const levelBadgeText = getCardBadgeText(meta);
         const levelBadgeCls = DIFFICULTY_STYLES[level]?.badge || 'text-[#93c5fd] bg-white/[0.05] border-white/[0.1]';
 
         const card = document.createElement('button');
@@ -778,7 +802,7 @@ export class UIController {
           </div>
           <div class="flex items-center justify-between gap-2 pt-0.5">
             <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-white/[0.04] text-[#6b7fa3] truncate">${escapeHtml(mod.category)}</span>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded border shrink-0 ${levelBadgeCls}">${escapeHtml(level)}</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded border shrink-0 ${levelBadgeCls}">${escapeHtml(levelBadgeText)}</span>
           </div>
         `;
 
@@ -1290,9 +1314,11 @@ export class UIController {
             ? 'bg-white/[0.1] border-white/25 text-white'
             : 'bg-black/60 border-white/[0.06] hover:border-white/20 hover:bg-white/[0.05] text-zinc-300'
         }`;
+        const itemMeta = CARD_METADATA[mod.id];
+        const shortLvl = getShortLevelText(itemMeta);
         btn.innerHTML = `
           <span class="text-xs font-medium truncate">${escapeHtml(mod.title)}</span>
-          ${isActive ? '<span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>' : '<span class="text-[10px] font-mono text-zinc-600 shrink-0">Open</span>'}
+          ${isActive ? '<span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>' : `<span class="text-[9.5px] font-mono text-zinc-500 shrink-0">${escapeHtml(shortLvl)}</span>`}
         `;
         btn.addEventListener('click', () => this._openSimulationFromMenu(mod.id));
         col.appendChild(btn);

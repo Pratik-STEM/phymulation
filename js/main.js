@@ -1,5 +1,5 @@
 import { SceneManager } from './core/sceneManager.js?v=43';
-import { UIController } from './core/uiController.js?v=46';
+import { UIController } from './core/uiController.js?v=47';
 import { CanvasClipRecorder } from './core/recorder.js?v=7';
 import { disposeObject3D } from './core/threeHelpers.js?v=32';
 import { webglThumbnailStudio } from './core/webglThumbnails.js?v=44';
