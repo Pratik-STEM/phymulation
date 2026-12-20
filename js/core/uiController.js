@@ -1,7 +1,7 @@
 import { Chart2D } from './chart2d.js?v=30';
 import { PHYSICS_CATEGORIES } from './registry.js?v=13';
 import { renderSimulationThumbnail } from './thumbnails.js?v=40';
-import { webglThumbnailStudio } from './webglThumbnails.js?v=40';
+import { webglThumbnailStudio } from './webglThumbnails.js?v=42';
 import { THEORY_LIBRARY } from './theoryLibrary.js?v=40';
 import { CARD_METADATA, DIFFICULTY_LEVELS, DIFFICULTY_STYLES } from './cardMetadata.js?v=40';
 import {

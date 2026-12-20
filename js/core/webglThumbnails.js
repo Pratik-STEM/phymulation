@@ -110,6 +110,9 @@ class WebGLThumbnailStudio {
     this._running = false;
     this._paused = false;
     this._rafId = null;
+    this._timerId = null;
+    this._idleId = null;
+    this._initialDelayDone = false;
 
     this._hoverState = null;
     this._hoverRafId = null;
@@ -120,6 +123,50 @@ class WebGLThumbnailStudio {
     this._camera = null;
   }
 
+  _cancelScheduledWork() {
+    if (this._rafId) {
+      cancelAnimationFrame(this._rafId);
+      this._rafId = null;
+    }
+    if (this._timerId) {
+      clearTimeout(this._timerId);
+      this._timerId = null;
+    }
+    if (this._idleId && typeof cancelIdleCallback === 'function') {
+      cancelIdleCallback(this._idleId);
+      this._idleId = null;
+    }
+  }
+
+  _scheduleNext(delayMs = 110) {
+    this._cancelScheduledWork();
+    if (this._paused || this._hoverState || this._queue.length === 0) {
+      this._running = false;
+      return;
+    }
+    this._running = true;
+    const wait = this._initialDelayDone ? delayMs : 950;
+    this._timerId = setTimeout(() => {
+      this._timerId = null;
+      this._initialDelayDone = true;
+      if (this._paused || this._hoverState || this._queue.length === 0) {
+        this._running = false;
+        return;
+      }
+      if (typeof requestIdleCallback === 'function') {
+        this._idleId = requestIdleCallback(
+          () => {
+            this._idleId = null;
+            this._processNext();
+          },
+          { timeout: 1000 },
+        );
+      } else {
+        this._rafId = requestAnimationFrame(() => this._processNext());
+      }
+    }, wait);
+  }
+
   getCached(simId) {
     return this._cache.get(simId) || null;
   }
@@ -128,43 +175,45 @@ class WebGLThumbnailStudio {
     this._paused = Boolean(paused);
     if (this._paused) {
       this.stopHoverPreview();
-      if (this._rafId) {
-        cancelAnimationFrame(this._rafId);
-        this._rafId = null;
-        this._running = false;
-      }
+      this._cancelScheduledWork();
+      this._running = false;
     }
   }
 
   clearQueue() {
     this.stopHoverPreview();
     this._queue = [];
-    if (this._rafId) {
-      cancelAnimationFrame(this._rafId);
-      this._rafId = null;
-    }
+    this._cancelScheduledWork();
     this._running = false;
   }
 
   /**
-   * Queue (mod, imgEl) pairs to receive real 3D WebGL snapshots one per animation frame.
+   * Queue (mod, imgEl) pairs to receive real 3D WebGL snapshots during browser idle windows
+   * so startup motion graphics stay locked at 60 FPS from frame 1.
    */
   enqueue(entries) {
     this.stopHoverPreview();
-    this._queue = [];
+    const visible = [];
+    const offscreen = [];
+    const foldY = (window.innerHeight || 900) + 320;
     for (const entry of entries) {
       if (CANVAS2D_ONLY_IDS.has(entry.mod.id)) continue;
       const cached = this._cache.get(entry.mod.id);
       if (cached) {
         this._applyToImage(entry.img, cached);
       } else {
-        this._queue.push(entry);
+        const rect = entry.img?.getBoundingClientRect?.();
+        if (rect && rect.top <= foldY && rect.bottom >= -120) {
+          visible.push(entry);
+        } else {
+          offscreen.push(entry);
+        }
       }
     }
+    this._queue = [...visible, ...offscreen];
 
     if (!this._paused && !this._hoverState && this._queue.length > 0 && !this._running) {
-      this._running = true;
-      this._rafId = requestAnimationFrame(() => this._processNext());
+      this._scheduleNext(110);
     }
   }
 
@@ -180,11 +229,8 @@ class WebGLThumbnailStudio {
     if (!this._ensureRenderer()) return;
 
     // Pause snapshot queue cleanly while hovering
-    if (this._rafId) {
-      cancelAnimationFrame(this._rafId);
-      this._rafId = null;
-      this._running = false;
-    }
+    this._cancelScheduledWork();
+    this._running = false;
 
     const profile = WARMUP_PROFILES[mod.id] || { steps: 140, dt: 0.016, zoom: 0.74 };
     const params = {};
@@ -307,8 +353,7 @@ class WebGLThumbnailStudio {
     }
 
     if (!this._paused && this._queue.length > 0 && !this._running) {
-      this._running = true;
-      this._rafId = requestAnimationFrame(() => this._processNext());
+      this._scheduleNext(110);
     }
   }
 
@@ -424,7 +469,7 @@ class WebGLThumbnailStudio {
     }
 
     if (!this._paused && !this._hoverState && this._queue.length > 0) {
-      this._rafId = requestAnimationFrame(() => this._processNext());
+      this._scheduleNext(110);
     } else {
       this._running = false;
     }
@@ -512,6 +557,7 @@ class WebGLThumbnailStudio {
 
     const context = {
       params,
+      isThumbnail: true,
       applyCameraPreset: (preset) => {
         if (preset?.pos && preset?.target) {
           cameraPreset = preset;
