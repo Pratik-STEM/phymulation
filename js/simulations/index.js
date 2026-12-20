@@ -17,6 +17,7 @@ import { classicalHamiltonianLiouvilleModule } from './classicalHamiltonianLiouv
 import { classicalBrachistochroneModule } from './classicalBrachistochrone.js';
 import { classicalThreeBodyModule } from './classicalThreeBody.js';
 import { classicalNewtonCollisionsModule } from './classicalNewtonCollisions.js';
+import { class8ForcesFrictionModule } from './class8ForcesFriction.js';
 
 // Fluid Mechanics
 import { fluidBernoulliVenturiModule } from './fluidBernoulliVenturi.js';
@@ -25,16 +26,24 @@ import { fluidHydrostaticsTorricelliModule } from './fluidHydrostaticsTorricelli
 import { fluidKarmanVortexModule } from './fluidKarmanVortex.js';
 import { fluidMagnusPotentialModule } from './fluidMagnusPotential.js';
 import { fluidShallowWaterModule } from './fluidShallowWater.js';
+import { class8PressureWindsModule } from './class8PressureWinds.js';
+import { class8DensityFloatationModule } from './class8DensityFloatation.js';
 
 // Electrodynamics, Quantum, Optics, Thermo, Relativity
 import { electrodynamicsModule } from './electrodynamics.js';
 import { electrodynamicsFieldsInductionModule } from './electrodynamicsFieldsInduction.js';
+import { class8ElectromagnetHeatingModule } from './class8ElectromagnetHeating.js';
+import { class8ElectrostaticsModule } from './class8Electrostatics.js';
 import { quantumOrbitalsModule } from './quantumOrbitals.js';
 import { opticsDoubleSlitModule } from './opticsDoubleSlit.js';
 import { opticsLensesMirrorsModule } from './opticsLensesMirrors.js';
 import { opticsStandingWavesDopplerModule } from './opticsStandingWavesDoppler.js';
+import { class8LightOpticsModule } from './class8LightOptics.js';
+import { class8SoundLabModule } from './class8SoundLab.js';
 import { thermoIdealGasModule } from './thermoIdealGas.js';
+import { class8MatterParticlesModule } from './class8MatterParticles.js';
 import { relativityGeodesicsModule } from './relativityGeodesics.js';
+import { class8SkyAstronomyModule } from './class8SkyAstronomy.js';
 
 export function registerAllSimulations() {
   // Mathematical Physics
@@ -54,6 +63,7 @@ export function registerAllSimulations() {
   registry.register(classicalBrachistochroneModule);
   registry.register(classicalThreeBodyModule);
   registry.register(classicalNewtonCollisionsModule);
+  registry.register(class8ForcesFrictionModule);
 
   // Fluid Mechanics
   registry.register(fluidBernoulliVenturiModule);
@@ -62,16 +72,24 @@ export function registerAllSimulations() {
   registry.register(fluidKarmanVortexModule);
   registry.register(fluidMagnusPotentialModule);
   registry.register(fluidShallowWaterModule);
+  registry.register(class8PressureWindsModule);
+  registry.register(class8DensityFloatationModule);
 
   // Electrodynamics, Quantum, Optics, Thermo, Relativity
   registry.register(electrodynamicsModule);
   registry.register(electrodynamicsFieldsInductionModule);
+  registry.register(class8ElectromagnetHeatingModule);
+  registry.register(class8ElectrostaticsModule);
   registry.register(quantumOrbitalsModule);
   registry.register(opticsDoubleSlitModule);
   registry.register(opticsLensesMirrorsModule);
   registry.register(opticsStandingWavesDopplerModule);
+  registry.register(class8LightOpticsModule);
+  registry.register(class8SoundLabModule);
   registry.register(thermoIdealGasModule);
+  registry.register(class8MatterParticlesModule);
   registry.register(relativityGeodesicsModule);
+  registry.register(class8SkyAstronomyModule);
 
   return registry;
 }

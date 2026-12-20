@@ -4,6 +4,16 @@ import { disposeObject3D } from './threeHelpers.js';
 const THUMB_WIDTH = 640;
 const THUMB_HEIGHT = 360;
 
+const CANVAS2D_ONLY_IDS = new Set([
+  'class8-forces-friction',
+  'class8-pressure-winds',
+  'class8-matter-particles',
+  'class8-light-optics',
+  'class8-density-floatation',
+  'class8-sound-lab',
+  'class8-electrostatics',
+]);
+
 // Tailored evolution profiles so every dynamic physics simulation advances to its
 // complete, recognizable state (full attractors, full orbits, full helix, full vortices)
 // while keeping close-up framing centered on the subject.
@@ -36,6 +46,8 @@ const WARMUP_PROFILES = {
   'optics-lenses-mirrors': { steps: 10, dt: 0.016, zoom: 0.74 },
   'optics-standing-waves-doppler': { steps: 65, dt: 0.016, zoom: 0.74 },
   'electrodynamics-fields-induction': { steps: 95, dt: 0.016, zoom: 0.74 },
+  'class8-electromagnet-heating': { steps: 90, dt: 0.016, zoom: 0.74 },
+  'class8-sky-astronomy': { steps: 120, dt: 0.016, zoom: 0.74 },
 };
 
 class WebGLThumbnailStudio {
@@ -88,6 +100,7 @@ class WebGLThumbnailStudio {
     this.stopHoverPreview();
     this._queue = [];
     for (const entry of entries) {
+      if (CANVAS2D_ONLY_IDS.has(entry.mod.id)) continue;
       const cached = this._cache.get(entry.mod.id);
       if (cached) {
         this._applyToImage(entry.img, cached);
@@ -106,7 +119,7 @@ class WebGLThumbnailStudio {
    * Streams live 3D animated frames directly onto a hovered card's canvas.
    */
   startHoverPreview(mod, targetCanvas, targetImg) {
-    if (this._paused || !mod || !targetCanvas) return;
+    if (this._paused || !mod || !targetCanvas || CANVAS2D_ONLY_IDS.has(mod.id)) return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (this._hoverState?.mod?.id === mod.id && this._hoverState?.canvas === targetCanvas) return;
 
@@ -129,6 +142,7 @@ class WebGLThumbnailStudio {
     let cameraPreset = mod.cameraDefaults?.iso || { pos: [10, 7.5, 11], target: [0, 0.6, 0] };
     const context = {
       params,
+      isThumbnail: true,
       applyCameraPreset: (preset) => {
         if (preset?.pos && preset?.target) cameraPreset = preset;
       },

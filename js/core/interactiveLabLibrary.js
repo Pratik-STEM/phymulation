@@ -176,6 +176,60 @@ export const PRESET_EXPLANATIONS = {
     'Slow Coil Dip (Low EMF)': 'Moving the magnet slowly gives gentle dΦ_B/dt, generating modest alternating voltage across the solenoid.',
     'Fast High-N Surge (Lenz)': 'Multiplying coil turns N and oscillation speed sharply amplifies induced voltage E = −N dΦ_B/dt.',
   },
+  'class8-electromagnet-heating': {
+    'Soft Iron Magnet (40T)': 'Soft iron core boosts magnetic field strength by μ_r ≈ 8, deflecting the compass sharply and lifting paperclips.',
+    'Reversed Polarity Test': 'Flipping battery polarity reverses coil current direction—swinging the compass needle cleanly to the opposite angle.',
+    'Glowing Nichrome Heater': 'High-resistivity Nichrome heats rapidly under I²R power, glowing dull red to bright orange without melting.',
+    'Overloaded Thin Fuse': 'Thin Tin-Lead fuse wire heats past its 232 °C melting point, snapping open with sparks to protect the circuit.',
+  },
+  'class8-forces-friction': {
+    'Balanced Static Lock': 'When net push stays below f_s,max = μ_s mg, interlocking surface bumps lock the crate at zero acceleration.',
+    'Break Static Threshold': 'Pushing past μ_s mg breaks static friction so weaker kinetic friction μ_k takes over and speeds up the crate.',
+    'Ice Zero-Drag Glide': 'Smooth ice lowers μ_s to 0.08, allowing small forces to accelerate the crate effortlessly.',
+    'Long Wrench High Torque': 'Doubling lever arm d doubles turning torque τ = F·d on the nut or door hinge.',
+  },
+  'class8-pressure-winds': {
+    'Sharp Nail High Pressure': 'Concentrating 80 N onto a tiny 1.5 cm² tip skyrockets pressure P = F/A and sinks deep into the foam.',
+    'Wide vs Upright Brick': 'Spreading the same brick weight over its wide 180 cm² face cuts pressure to one-third compared to upright.',
+    'Middle Hole Max Range': 'Torricelli jets satisfy R = 2√(h(H−h)), peaking symmetrically when the hole sits halfway down the tank.',
+    'Spinning Tropical Cyclone': 'Coriolis deflection twists radial inflow toward the warm Low-Pressure eye into a rotating vortex.',
+  },
+  'class8-matter-particles': {
+    'Vibrating Solid Crystal (-12°C)': 'Lennard-Jones cohesion locks cold particles into an ordered hexagonal crystal vibrating gently in place.',
+    'Flowing Liquid Pool (36°C)': 'Warming gives particles enough energy to slide freely over neighbors while pooling near the bottom.',
+    'Hot Gas Expansion (130°C)': 'High thermal speeds break interparticle attraction, filling the entire chamber up to the piston.',
+    'Compressed Gas Piston': 'Large empty spaces between gas particles let the piston compress easily compared to dense liquids or solids.',
+  },
+  'class8-light-optics': {
+    'Convex Lens Real Inverted': 'Light from outside focal length f converges on the far side into an inverted real image captured on a screen.',
+    'Magnifying Virtual Image': 'Placing the candle closer than f makes rays diverge, producing an enlarged upright virtual image.',
+    'Concave Mirror Focus': 'Parallel rays reflect through focal point F while spherical mirror curvature forms a real inverted focus.',
+    'Plane Mirror Laser Protractor': 'Incident laser rays always satisfy ∠i = ∠r while plane mirrors laterally invert virtual images.',
+  },
+  'class8-sky-astronomy': {
+    'Summer Solstice (Day 172)': 'Northern hemisphere tilts maximally toward the Sun (+23.4° declination), bringing high noon sun and long days.',
+    'Solar Eclipse Alignment': 'Moon sits directly between Earth and Sun along the synodic New Moon alignment.',
+    'Full Moon / Lunar Eclipse': 'Earth sits between Sun and Moon, lighting 100% of the Moon’s Earth-facing hemisphere.',
+    'Kolkata Sundial Sweep': 'Track the vertical gnomon shadow sweeping clockwise across N-E-S-W from sunrise to sunset at 22.6° N.',
+  },
+  'class8-density-floatation': {
+    'Wood Floats (52% Sub)': 'Pine wood (520 kg/m³) displaces just 52% of its volume in fresh water before buoyant force balances weight.',
+    'Stone Displaces Eureka': 'Denser irregular stone sinks completely, overflowing an exact volume ΔV equal to its own size into the beaker.',
+    'Rubber Floats in Saltwater': 'Dissolved salt raises liquid density to 1150 kg/m³, floating rubber (1120 kg/m³) that sinks in fresh water.',
+    'Iceberg Tip (92% Sub)': 'Ice sits slightly below water density (917 kg/m³), keeping ~92% hidden beneath the surface.',
+  },
+  'class8-sound-lab': {
+    'Middle C Guitar (262 Hz)': 'Fundamental plucked string tone at 262 Hz with soft triangle overtones and λ ≈ 1.31 m.',
+    'High Pitch Whistle (740 Hz)': 'Nearly triples frequency, crowding oscilloscope crests and compressions tightly together.',
+    'Deep Loud Drum (120 Hz)': 'Large membrane amplitude drives wide air-dot swings and high decibel loudness at low pitch.',
+    'Soft Whisper Wave': 'Tiny vibration amplitude keeps frequency identical while lowering decibels dramatically.',
+  },
+  'class8-electrostatics': {
+    'Glass Rod Induction (+)': 'Positive glass rod held near pulls (−) electrons up to the cap, leaving (+) charges repelling both gold leaves.',
+    'Ebonite Conduction (−)': 'Direct contact shares excess (−) charge onto the electroscope so leaves remain permanently diverged.',
+    'Protected Lightning Rod': 'Sharp grounded copper spike safely channels thundercloud discharge straight to Earth.',
+    'Unprotected Roof Strike': 'Without a conductor, induced (+) charge builds on the roof edge creating severe strike risk.',
+  },
 };
 
 function parseNum(str) {
@@ -438,6 +492,91 @@ export const LAB_CHALLENGES = {
       const est = params.coilTurns * params.magnetSpeed * params.magnetStrength * 0.72;
       const ok = params.mode === 'faraday' && params.coilTurns >= 12 && params.magnetSpeed >= 3.5;
       return { passed: ok, statusText: params.mode === 'faraday' ? `N=${params.coilTurns} · ω=${params.magnetSpeed.toFixed(1)}` : 'Mode: E-Field', progress: params.mode === 'faraday' ? clamp01(est / 42) : 0.1 };
+    },
+  },
+  'class8-electromagnet-heating': {
+    title: 'Flip Compass or Blow Thin Fuse',
+    goal: 'Either flip battery polarity with Switch ON (Mode A) or find minimum cells needed to melt Thin Tin-Lead Fuse (Mode B).',
+    check(params, telemetry) {
+      if (params.mode === 'electromagnet') {
+        const ok = Boolean(params.switchOn) && Boolean(params.polarityFlip) && params.turnsN >= 30;
+        return { passed: ok, statusText: `Polarity=${params.polarityFlip ? 'Flipped (−)' : 'Normal (+)'}`, progress: ok ? 1 : (params.switchOn ? 0.45 : 0.1) };
+      }
+      const blown = (telemetry?.metrics || []).some((m) => String(m.value).includes('BLOWN'));
+      const ok = params.wireMaterial === 'fuse' && blown;
+      return { passed: ok, statusText: ok ? `Fuse blown at ${params.cells} cells` : 'Use Thin Tin-Lead Fuse', progress: ok ? 1 : params.wireMaterial === 'fuse' ? 0.5 : 0.15 };
+    },
+  },
+  'class8-forces-friction': {
+    title: 'Break Static Friction on Carpet',
+    goal: 'Select Rough Carpet (μ_s = 0.65) with mass ≥ 6 kg and push hard enough to break static lock.',
+    check(params, telemetry) {
+      const acc = Math.abs(getMetricNum(telemetry, /acceleration/i));
+      const ok = params.surface === 'carpet' && params.massKg >= 6 && Number.isFinite(acc) && acc > 0.2;
+      return { passed: ok, statusText: `Surface=${params.surface} · a=${Number.isFinite(acc) ? acc.toFixed(2) : 0} m/s²`, progress: ok ? 1 : params.surface === 'carpet' ? 0.45 : 0.15 };
+    },
+  },
+  'class8-pressure-winds': {
+    title: 'Spin Up a Cyclone Eye',
+    goal: 'Open Tab 3 (Wind), enable Top-Down Cyclone View, and set ΔT ≥ 20 °C between Left & Right ground pads.',
+    check(params) {
+      const dT = Math.abs(params.tempRight - params.tempLeft);
+      const ok = params.mode === 'wind' && Boolean(params.cycloneView) && dT >= 20;
+      return { passed: ok, statusText: `Cyclone=${params.cycloneView ? 'On' : 'Off'} · ΔT=${dT}°C`, progress: params.mode === 'wind' ? clamp01((params.cycloneView ? 0.5 : 0.1) + Math.min(0.5, dT / 40)) : 0.1 };
+    },
+  },
+  'class8-matter-particles': {
+    title: 'Boil Water Above 110 °C',
+    goal: 'Heat the Water model from solid (< 0 °C) past 110 °C to transition into an energetic expanding gas.',
+    check(params) {
+      const ok = params.substance === 'water' && params.tempC >= 110;
+      return { passed: ok, statusText: `T = ${params.tempC} °C (target ≥ 110 °C)`, progress: clamp01((params.tempC + 20) / 130) };
+    },
+  },
+  'class8-light-optics': {
+    title: 'Capture a Real Magnified Image',
+    goal: 'Choose Convex Lens and tune |u| between f and 2f so a Real Inverted image forms with |m| > 1.2.',
+    check(params, telemetry) {
+      const m = Math.abs(getMetricNum(telemetry, /magnification/i));
+      const isReal = (telemetry?.metrics || []).some((x) => String(x.value).includes('Real'));
+      const ok = params.element === 'convex_lens' && isReal && Number.isFinite(m) && m > 1.2;
+      return { passed: ok, statusText: Number.isFinite(m) ? `|m|=${m.toFixed(2)}× · ${isReal ? 'Real' : 'Virtual'}` : 'Convex Lens', progress: params.element === 'convex_lens' && isReal ? clamp01(m / 1.2) : 0.2 };
+    },
+  },
+  'class8-sky-astronomy': {
+    title: 'Inspect Solstice vs Zero Tilt',
+    goal: 'Set Day 172 (Summer Solstice) and compare solar altitude at your latitude with Earth Axial Tilt toggled.',
+    check(params) {
+      const ok = Math.abs(params.dayOfYear - 172) < 12;
+      return { passed: ok, statusText: `Day ${Math.floor(params.dayOfYear)} · Tilt ${params.earthTiltOn ? '23.5°' : '0°'}`, progress: clamp01(1 - Math.abs(params.dayOfYear - 172) / 180) };
+    },
+  },
+  'class8-density-floatation': {
+    title: 'Float Rubber Using Saltwater',
+    goal: 'Select Rubber Stopper (1120 kg/m³) and switch Liquid Medium to Saltwater (1150) or Glycerin (1260) so it floats.',
+    check(params, telemetry) {
+      const isFloating = (telemetry?.metrics || []).some((m) => m.label === 'State' && String(m.value).includes('Floating'));
+      const ok = params.material === 'rubber' && isFloating;
+      return { passed: ok, statusText: `${params.material} in ${params.fluid}`, progress: ok ? 1 : params.material === 'rubber' ? 0.5 : 0.15 };
+    },
+  },
+  'class8-sound-lab': {
+    title: 'High Pitch + Loud Decibel',
+    goal: 'Raise Frequency above 600 Hz and push Amplitude ≥ 0.80 so the oscilloscope packs crests tightly above 85 dB.',
+    check(params) {
+      const ok = Number(params.frequencyHz) >= 600 && Number(params.amplitude) >= 0.8;
+      const pF = clamp01((Number(params.frequencyHz) - 110) / 490);
+      const pA = clamp01(Number(params.amplitude) / 0.8);
+      return { passed: ok, statusText: `f=${Math.round(params.frequencyHz)} Hz · A=${Number(params.amplitude).toFixed(2)}`, progress: 0.5 * (pF + pA) };
+    },
+  },
+  'class8-electrostatics': {
+    title: 'Diverge Leaves Past 35°',
+    goal: 'Rub the charged rod and hold near (induction) or touch (conduction) the electroscope cap until θ ≥ 35°.',
+    check(params, telemetry) {
+      const ang = getMetricNum(telemetry, /angle/i);
+      const ok = params.mode === 'electroscope' && Number.isFinite(ang) && ang >= 35;
+      return { passed: ok, statusText: Number.isFinite(ang) ? `θ = ${ang.toFixed(1)}° (target ≥ 35°)` : 'Switch to Electroscope', progress: params.mode === 'electroscope' && Number.isFinite(ang) ? clamp01(ang / 35) : 0.1 };
     },
   },
 };
@@ -740,6 +879,38 @@ export function getActiveEquationSpec(mod, params = {}) {
       equation: isFar ? eqs[1] : base,
     };
   }
+  if (id === 'class8-electromagnet-heating') {
+    const isHeat = params.mode === 'heating' && eqs[1];
+    return { key: isHeat ? 'heating' : 'electromagnet', modeLabel: isHeat ? 'Joule Heating & Fuse' : 'Electromagnet & Compass', equation: isHeat ? eqs[1] : base };
+  }
+  if (id === 'class8-forces-friction') {
+    const isT = params.sceneMode === 'torque' && eqs[1];
+    return { key: isT ? 'torque' : 'track', modeLabel: isT ? 'Torque τ = F·d' : 'Static & Kinetic Friction', equation: isT ? eqs[1] : base };
+  }
+  if (id === 'class8-pressure-winds') {
+    const isW = params.mode === 'wind' && eqs[1];
+    return { key: params.mode || 'solid', modeLabel: isW ? 'Winds & Cyclone' : params.mode === 'liquid' ? 'Liquid Pressure & Jets' : 'Solid Pressure P = F/A', equation: isW ? eqs[1] : base };
+  }
+  if (id === 'class8-light-optics') {
+    const isPl = params.element === 'plane_mirror' && eqs[1];
+    return { key: params.element || 'convex_lens', modeLabel: isPl ? 'Law of Reflection' : 'Mirror & Lens Formula', equation: isPl ? eqs[1] : base };
+  }
+  if (id === 'class8-sky-astronomy') {
+    const isDay = params.timeRate === 'hour';
+    return { key: isDay ? 'sundial' : 'orbit', modeLabel: isDay ? 'Sundial & Solar Altitude' : 'Sun–Earth–Moon Orbits', equation: isDay || !eqs[1] ? base : eqs[1] };
+  }
+  if (id === 'class8-density-floatation') {
+    const isCyl = params.vesselMode === 'cylinder';
+    return { key: isCyl ? 'cylinder' : 'eureka', modeLabel: isCyl ? 'Measuring Cylinder (ΔV)' : 'Eureka Overflow Can', equation: isCyl && eqs[1] ? eqs[1] : base };
+  }
+  if (id === 'class8-sound-lab') {
+    const isDrum = params.instrument === 'drum';
+    return { key: isDrum ? 'drum' : 'string', modeLabel: isDrum ? 'Vibrating Drum & dB' : 'String Pitch & Longitudinal Wave', equation: base };
+  }
+  if (id === 'class8-electrostatics') {
+    const isL = params.mode === 'lightning' && eqs[1];
+    return { key: isL ? 'lightning' : 'electroscope', modeLabel: isL ? 'Thundercloud & Lightning Rod' : 'Gold-Leaf Electroscope', equation: isL ? eqs[1] : base };
+  }
 
   return { key: 'default', modeLabel: eqs[0].name, equation: base };
 }
@@ -1041,6 +1212,84 @@ export function computeLiveRegimeInsight(mod, params = {}, telemetry = null) {
       : { text: 'Opposite charges form a dipole guiding the positive test charge from +q toward −q.', tone: 'sky' };
   }
 
+  if (id === 'class8-electromagnet-heating') {
+    if (params.mode === 'heating') {
+      const blown = (telemetry?.metrics || []).some((m) => String(m.value).includes('BLOWN'));
+      return blown
+        ? { text: 'Fuse melted past 232 °C — circuit cleanly broken (I = 0.00 A)!', tone: 'rose' }
+        : { text: `Joule heating I²R warming ${params.wireMaterial} wire against ambient cooling.`, tone: 'amber' };
+    }
+    if (!params.switchOn) return { text: 'Switch OPEN — zero coil current, compass points to geographic North.', tone: 'amber' };
+    return { text: `${params.coreMaterial === 'soft_iron' ? 'Soft iron core (8×)' : 'Air/Wood core (1×)'} magnetizing coil — compass settles at θ_target.`, tone: 'emerald' };
+  }
+
+  if (id === 'class8-forces-friction') {
+    if (params.sceneMode === 'torque') return { text: `Moment τ = ${(params.torqueForceN * params.leverArmM).toFixed(1)} N·m turning around hinge pivot.`, tone: 'emerald' };
+    const acc = Math.abs(numOf(/acceleration/i));
+    return Number.isFinite(acc) && acc < 0.02
+      ? { text: 'Balanced forces: static friction equals applied push (a = 0).', tone: 'amber' }
+      : { text: 'Unbalanced F_net = ma accelerating crate against kinetic sliding friction.', tone: 'emerald' };
+  }
+
+  if (id === 'class8-pressure-winds') {
+    if (params.mode === 'wind') {
+      return params.cycloneView
+        ? { text: `Coriolis cyclone swirling ${params.northHemisphere ? 'counterclockwise (N)' : 'clockwise (S)'} around Low-Pressure eye.`, tone: 'sky' }
+        : { text: 'Thermal convection: warm air rises (L) while cooler dense air rushes in along ground (H → L).', tone: 'emerald' };
+    }
+    if (params.mode === 'liquid') return { text: 'Hydrostatic pressure P = P_atm + ρgh increases with depth; middle hole gives max range R.', tone: 'sky' };
+    return { text: 'Smaller contact area concentrates force into higher pressure P = F/A on the foam.', tone: 'amber' };
+  }
+
+  if (id === 'class8-matter-particles') {
+    const T = params.tempC ?? 20;
+    return T < 0
+      ? { text: 'Low kinetic energy — Lennard-Jones attraction locks particles into a vibrating solid.', tone: 'sky' }
+      : T < 100
+        ? { text: 'Liquid phase: particles slide past neighbors and slowly diffuse injected dye.', tone: 'emerald' }
+        : { text: 'Gas phase: fast particles overcome cohesion and expand rapidly to fill the piston.', tone: 'rose' };
+  }
+
+  if (id === 'class8-light-optics') {
+    if (params.element === 'plane_mirror') return { text: 'Law of reflection exact: ∠i = ∠r with upright laterally inverted image.', tone: 'emerald' };
+    const isReal = (telemetry?.metrics || []).some((m) => String(m.value).includes('Real'));
+    return isReal
+      ? { text: 'Real inverted image converges where solid principal rays intersect.', tone: 'emerald' }
+      : { text: 'Diverging rays extrapolate back along dashed lines to an upright virtual image.', tone: 'violet' };
+  }
+
+  if (id === 'class8-sky-astronomy') {
+    const alt = numOf(/altitude/i);
+    return Number.isFinite(alt) && alt > 0
+      ? { text: `Sun at α = ${alt.toFixed(1)}° above horizon — gnomon sundial casts sharp directional shadow.`, tone: 'amber' }
+      : { text: 'Local nighttime on observer pin — watch Earth’s tilted axis & synodic lunar phase.', tone: 'sky' };
+  }
+
+  if (id === 'class8-density-floatation') {
+    const st = (telemetry?.metrics || []).find((m) => m.label === 'State')?.value || '';
+    return String(st).includes('Floating')
+      ? { text: `Buoyancy balances weight (ρ_obj < ρ_fluid) — object floats stably: ${st}.`, tone: 'emerald' }
+      : { text: `Object denser than fluid (ρ_obj > ρ_fluid) — sinks and displaces full volume ΔV.`, tone: 'amber' };
+  }
+
+  if (id === 'class8-sound-lab') {
+    const f = Number(params.frequencyHz) || 262;
+    const pitchWord = f >= 520 ? 'High pitch' : f <= 180 ? 'Low bass pitch' : 'Midrange pitch';
+    return { text: `${pitchWord} (${f.toFixed(0)} Hz) · λ = ${(343 / Math.max(1, f)).toFixed(2)} m · ${params.audioEnabled ? 'Web Audio live.' : 'Click Audio toggle to hear tone.'}`, tone: 'emerald' };
+  }
+
+  if (id === 'class8-electrostatics') {
+    if (params.mode === 'lightning') {
+      return params.lightningRodInstalled
+        ? { text: 'Grounded copper lightning rod diverts storm cloud charge safely into Earth.', tone: 'emerald' }
+        : { text: 'No lightning rod installed — induced charge builds on the exposed roof edge!', tone: 'rose' };
+    }
+    const ang = numOf(/angle/i);
+    return Number.isFinite(ang) && ang > 8
+      ? { text: `Gold leaves repel at θ = ${ang.toFixed(1)}° via ${params.interactionMode === 'touch' ? 'permanent conduction' : 'temporary induction'}.`, tone: 'amber' }
+      : { text: 'Electroscope near neutral — rub rod or hold near brass cap to deflect leaves.', tone: 'sky' };
+  }
+
   const m0 = telemetry?.metrics?.[0];
   return m0 ? { text: `${m0.label}: ${m0.value}`, tone: 'sky' } : { text: 'Live numerical telemetry active.', tone: 'sky' };
 }
@@ -1074,6 +1323,15 @@ const SOLVER_BADGE_OVERRIDES = {
   'optics-lenses-mirrors': ['Gaussian Paraxial + Snell', 'Analytical Ray Trace', 'Thin Lens / Planar Glass'],
   'optics-standing-waves-doppler': ['Modal + Wave Spheres', 'Exact Analytical', 'Fixed Clamps / Uniform Medium'],
   'electrodynamics-fields-induction': ['RK4 + Faraday dΦ/dt', 'dt ≤ 0.002 s', 'Quasi-Static Dipole Flux'],
+  'class8-electromagnet-heating': ['RK4 Compass + Thermal', 'dt ≤ 0.002–0.005 s', 'Soft Iron μ_r=8 / Joule I²R'],
+  'class8-forces-friction': ['RK4 1D + Torque Solver', 'dt ≤ 0.0025 s', 'μ_k ≈ 0.8 μ_s Stick-Slip'],
+  'class8-pressure-winds': ['Hydrostatic + 2D Advect', '600 Tracer Streaks', 'Coriolis Cyclone Eye'],
+  'class8-matter-particles': ['Velocity Verlet + O(N) LJ', '160+ Particles', 'Berendsen Thermostat'],
+  'class8-light-optics': ['Analytical Ray Bench 2D', 'Exact Intersections', 'Gaussian Sign Convention'],
+  'class8-sky-astronomy': ['Solar Ephemeris + 3D', '23.5° Tilt · 29.53 d Moon', 'Classroom Visibility Scale'],
+  'class8-density-floatation': ['RK4 Buoyancy ODE', 'dt ≤ 0.005 s', 'Archimedes ΔV = V_sub'],
+  'class8-sound-lab': ['Harmonic + Web Audio', 'Oscillator + GainNode', 'v = 343 m/s · Muted Default'],
+  'class8-electrostatics': ['RK4 Spring-Damped Leaf', 'θ ∝ |q_leaves|', 'Charge Conservation'],
 };
 
 /**

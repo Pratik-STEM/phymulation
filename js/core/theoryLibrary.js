@@ -634,4 +634,163 @@ export const THEORY_LIBRARY = {
       { title: 'Introduction to Electrodynamics', authors: 'David J. Griffiths', level: 'UG', ref: 'Ch. 2 & Ch. 7' },
     ],
   },
+
+  'class8-electromagnet-heating': {
+    completeTheory:
+      'Electric current has two foundational physical effects taught in Class 8 science: Oersted’s magnetic effect (a current-carrying wire deflects a nearby compass needle, amplified strongly when wound into a coil around a high-permeability soft iron core) and Joule’s heating effect (current passing through resistive wires converts electrical energy into thermal energy P = I²R). Safety fuses intentionally use thin, low-melting-point alloys like Tin-Lead so fault currents melt the link before appliance wiring overheats.',
+    mainMathematics: [
+      {
+        title: 'Electromagnet Field Scaling & Damped Compass',
+        text: 'Soft iron multiplies magnetic flux density relative to air or wood:',
+        latex: String.raw`B_{\text{coil}} \propto \mu_r N I, \qquad \theta_{\text{target}} = \arctan\!\left(\frac{B_{\text{coil}}}{B_{\text{earth}}}\right)`,
+      },
+      {
+        title: 'Joule Heating Thermal Balance',
+        text: 'Wire temperature rises until I²R heating balances convective cooling:',
+        latex: String.raw`R = \rho\frac{L}{A}, \qquad \frac{dT}{dt} = \alpha I^2 R - \beta(T - T_{\text{room}})`,
+      },
+    ],
+    books: [
+      { title: 'NCERT Science (Class VIII / VII)', authors: 'NCERT', level: 'Class 8', ref: 'Ch. Electric Current and Its Effects' },
+      { title: 'Conceptual Physics', authors: 'Paul G. Hewitt', level: 'HS', ref: 'Ch. 23–24 (Electric Current & Magnetism)' },
+    ],
+  },
+
+  'class8-forces-friction': {
+    completeTheory:
+      'Forces change velocity only when unbalanced (F_net ≠ 0). Between surfaces in contact, microscopic irregularities interlock to produce friction opposing impending or actual sliding. Static friction automatically matches any gentle push up to f_s,max = μ_s N before breaking into slightly lower kinetic friction f_k = μ_k N. For rotational hinges and wrenches (ICSE Class 8 moment of force), turning effectiveness equals τ = F × d.',
+    mainMathematics: [
+      {
+        title: 'Static Threshold vs. Kinetic Sliding',
+        text: 'Friction switches from self-adjusting static lock to constant kinetic drag:',
+        latex: String.raw`|f_s| \le \mu_s m g, \qquad f_k = -\text{sgn}(v)\mu_k m g \;\; (\mu_k \approx 0.8\mu_s)`,
+      },
+      {
+        title: 'Moment of Force (Torque)',
+        text: 'Pushing farther from the pivot requires proportionally less force:',
+        latex: String.raw`\tau = F_{\perp} \cdot d`,
+      },
+    ],
+    books: [
+      { title: 'NCERT Science (Class VIII)', authors: 'NCERT', level: 'Class 8', ref: 'Ch. Force and Pressure & Ch. Friction' },
+      { title: 'Concise Physics (ICSE Class VIII)', authors: 'R. P. Goyal', level: 'Class 8', ref: 'Ch. Force and Pressure (Moment of Force)' },
+    ],
+  },
+
+  'class8-pressure-winds': {
+    completeTheory:
+      'Pressure measures force per unit area (P = F/A): reducing contact area sharply concentrates stress, letting sharp nails pierce and thin bag straps dig in. Liquids exert pressure increasing linearly with depth (P = P_atm + ρgh), launching parabolic jets farthest from the mid-depth hole. In the atmosphere, uneven solar heating warms air so it expands and rises (forming a Low-Pressure L zone), pulling cooler High-Pressure H air inward—and Earth’s rotation deflects that inflow into spinning cyclones.',
+    mainMathematics: [
+      {
+        title: 'Hydrostatic Pressure & Torricelli Range',
+        text: 'Horizontal jet range peaks when hole depth h = H/2:',
+        latex: String.raw`P = P_{\text{atm}} + \rho g h, \qquad v = \sqrt{2gh}, \qquad R = 2\sqrt{h(H - h)}`,
+      },
+      {
+        title: 'Cyclonic Inflow & Swirl Profile',
+        text: 'Winds spiral inward around a calm eye radius r_eye:',
+        latex: String.raw`v_r = -\frac{k}{r}, \qquad v_\theta = \pm \frac{\Gamma}{r}\left(1 - e^{-(r/r_{\text{eye}})^2}\right)`,
+      },
+    ],
+    books: [
+      { title: 'NCERT Science (Class VII / VIII)', authors: 'NCERT', level: 'Class 8', ref: 'Force and Pressure & Winds, Storms and Cyclones' },
+      { title: 'Fundamentals of Physics', authors: 'D. Halliday, R. Resnick & J. Walker', level: 'HS/UG', ref: 'Ch. 14 (Fluids)' },
+    ],
+  },
+
+  'class8-matter-particles': {
+    completeTheory:
+      'Macroscopic states of matter—solid, liquid, gas—emerge directly from the competition between thermal kinetic energy and interparticle Lennard-Jones forces. At low temperature, particles lack energy to escape potential wells and vibrate in packed solid lattices resisting compression. Heating adds motion so particles slide past one another (liquid), diffuse faster (ink drop spreading), and eventually break free completely into a compressible gas.',
+    mainMathematics: [
+      {
+        title: 'Lennard-Jones Pair Force',
+        text: 'Short-range repulsion (r⁻¹³) prevents overlap while longer-range attraction (r⁻⁷) binds solids and liquids:',
+        latex: String.raw`F(r) = 24\varepsilon\left(\frac{2\sigma^{12}}{r^{13}} - \frac{\sigma^6}{r^7}\right)`,
+      },
+    ],
+    books: [
+      { title: 'NCERT Science (Class VIII / IX)', authors: 'NCERT', level: 'Class 8', ref: 'Matter in Our Surroundings & Particulate Nature' },
+      { title: 'Conceptual Chemistry / Physics', authors: 'Paul G. Hewitt', level: 'HS', ref: 'States of Matter & Thermal Motion' },
+    ],
+  },
+
+  'class8-light-optics': {
+    completeTheory:
+      'Specular reflection obeys ∠i = ∠r across flat or curved mirrors, forming laterally inverted virtual images in plane mirrors and converging/diverging ray bundles in spherical mirrors and lenses. Real images appear where solid rays intersect (and project cleanly onto a screen), whereas virtual images form only along backward dashed extensions where diverging rays seem to originate.',
+    mainMathematics: [
+      {
+        title: 'Analytical Mirror & Lens Formulae',
+        text: 'Cartesian sign conventions yield exact image location v and magnification m:',
+        latex: String.raw`\text{Mirror: }\frac{1}{v}=\frac{1}{f}-\frac{1}{u},\; m=-\frac{v}{u} \qquad \text{Lens: }\frac{1}{v}=\frac{1}{f}+\frac{1}{u},\; m=\frac{v}{u}`,
+      },
+    ],
+    books: [
+      { title: 'NCERT Science (Class VIII / X)', authors: 'NCERT', level: 'Class 8–10', ref: 'Light: Reflection, Mirrors & Lenses' },
+      { title: 'Optics (5th Ed.)', authors: 'Eugene Hecht', level: 'UG', ref: 'Ch. 4–5 (Ray Tracing & Imaging)' },
+    ],
+  },
+
+  'class8-sky-astronomy': {
+    completeTheory:
+      'Earth’s 24-hour spin generates day, night, and sweeping sundial shadows; its 23.5° tilted 365.25-day orbit causes seasonal variations in solar declination δ and day length; and the Moon’s 29.53-day synodic cycle produces all eight lunar phases plus occasional eclipses whenever the 5.1° tilted lunar orbit aligns closely with the ecliptic plane at New or Full Moon.',
+    mainMathematics: [
+      {
+        title: 'Solar Altitude & Declination Angles',
+        text: 'Determines sun height α above horizon for gnomon sundial shadows:',
+        latex: String.raw`\sin\alpha = \sin\phi\sin\delta + \cos\phi\cos\delta\cos H, \qquad \delta \approx 23.44^\circ \sin\!\left(\frac{2\pi(\text{day}-81)}{365}\right)`,
+      },
+    ],
+    books: [
+      { title: 'NCERT Science (Class VIII)', authors: 'NCERT', level: 'Class 8', ref: 'Keeping Time with the Skies / Stars and the Solar System' },
+      { title: 'Astronomy: A Self-Teaching Guide', authors: 'Dinah L. Moché', level: 'HS', ref: 'Ch. 1–3 (Earth, Moon Phases & Eclipses)' },
+    ],
+  },
+
+  'class8-density-floatation': {
+    completeTheory:
+      'Density ρ = m/V compares how tightly mass is packed inside any solid or liquid. By Archimedes’ principle, immersing an object displaces an equal volume ΔV of liquid, generating an upward buoyant force F_b equal to the weight of that displaced fluid. If ρ_obj < ρ_fluid, the object floats with fraction ρ_obj/ρ_fluid submerged; if ρ_obj > ρ_fluid, it sinks while losing apparent weight equal to F_b. A Eureka overflow can directly catches displaced liquid from irregular solids like stones.',
+    mainMathematics: [
+      {
+        title: 'Density & Archimedes Buoyancy',
+        text: 'Displaced volume equals submerged volume and governs upthrust F_b:',
+        latex: String.raw`\rho = \frac{m}{V}, \qquad F_b = \rho_{\text{fluid}}\,g\,V_{\text{sub}}, \qquad \frac{V_{\text{sub}}}{V_{\text{obj}}} = \min\!\left(\frac{\rho_{\text{obj}}}{\rho_{\text{fluid}}},\,1\right)`,
+      },
+    ],
+    books: [
+      { title: 'NCERT Science (Class IX / VIII)', authors: 'NCERT', level: 'Class 8–9', ref: 'Gravitation — Buoyancy & Archimedes’ Principle' },
+      { title: 'Concise Physics (ICSE Class VIII)', authors: 'R. P. Goyal', level: 'Class 8', ref: 'Ch. Physical Quantities & Measurement (Density)' },
+    ],
+  },
+
+  'class8-sound-lab': {
+    completeTheory:
+      'Sound is a longitudinal mechanical wave produced by vibrating objects such as plucked strings or drum membranes. As the source moves forward and backward, it creates traveling compressions (high air density) and rarefactions (low air density) moving near 343 m/s in air. Higher vibration frequency f (Hz) creates a sharper pitch, while larger vibration amplitude A produces greater loudness measured on the logarithmic decibel (dB) scale.',
+    mainMathematics: [
+      {
+        title: 'Wave Speed & Decibel Level',
+        text: 'Pitch scales with f, wavelength obeys v = fλ, and loudness follows log amplitude:',
+        latex: String.raw`s(x,t) = A\sin(kx - \omega t), \qquad v = f\lambda, \qquad L_{\text{dB}} = 20\log_{10}\!\left(\frac{A}{A_{\text{ref}}}\right)`,
+      },
+    ],
+    books: [
+      { title: 'NCERT Science (Class VIII)', authors: 'NCERT', level: 'Class 8', ref: 'Ch. Sound — Amplitude, Frequency & Pitch' },
+      { title: 'Conceptual Physics', authors: 'Paul G. Hewitt', level: 'HS', ref: 'Ch. 20 (Sound)' },
+    ],
+  },
+
+  'class8-electrostatics': {
+    completeTheory:
+      'Triboelectric rubbing transfers electrons between materials, giving a glass rod rubbed with silk a net positive (+) charge and an ebonite rod rubbed with wool a net negative (−) charge while conserving total charge (q_rod + q_cloth = 0). Inside a Gold-Leaf Electroscope, holding a charged rod near the brass cap separates charges by induction, whereas touching transfers charge permanently by conduction. Like charges repel both gold leaves so θ ∝ |q_leaves|. Sharp grounded copper lightning rods safely divert storm cloud discharges into Earth.',
+    mainMathematics: [
+      {
+        title: 'Charge Conservation & Leaf Divergence',
+        text: 'Induction separates charges temporarily; conduction shares net charge permanently:',
+        latex: String.raw`q_{\text{rod}} + q_{\text{cloth}} = 0, \qquad q_{\text{leaves}} = q_{\text{scope}} - q_{\text{cap,ind}}, \qquad \theta_{\text{target}} \propto |q_{\text{leaves}}|`,
+      },
+    ],
+    books: [
+      { title: 'NCERT Science (Class VIII)', authors: 'NCERT', level: 'Class 8', ref: 'Ch. Some Natural Phenomena (Electroscope & Lightning)' },
+      { title: 'Concise Physics (ICSE Class VIII)', authors: 'R. P. Goyal', level: 'Class 8', ref: 'Ch. Electricity — Static Charges & Lightning Conductor' },
+    ],
+  },
 };

@@ -133,4 +133,40 @@ export const CARD_METADATA = {
     hook: 'Plunge a bar magnet through a coil to induce Faraday voltage and Lenz currents.',
     level: 'Intro',
   },
+  'class8-electromagnet-heating': {
+    hook: 'Lift paperclips with an iron-core electromagnet, flip compass poles, and blow thin fuses.',
+    level: 'Intro',
+  },
+  'class8-forces-friction': {
+    hook: 'Push a crate over ice, wood, or carpet, zoom into surface bumps, and test wrench torque.',
+    level: 'Intro',
+  },
+  'class8-pressure-winds': {
+    hook: 'Indent foam with P = F/A, compare 3 tank jets, and spin up a Coriolis tropical cyclone.',
+    level: 'Intro',
+  },
+  'class8-matter-particles': {
+    hook: 'Heat crystals from solid to gas, compress a piston, and release dye to watch diffusion.',
+    level: 'Intro',
+  },
+  'class8-light-optics': {
+    hook: 'Drag a candle across mirrors and lenses to trace real, virtual, and protractor rays.',
+    level: 'Intro',
+  },
+  'class8-sky-astronomy': {
+    hook: 'Orbit a tilted Earth and inclined Moon with live Moon Phase and Sundial shadow HUDs.',
+    level: 'Intro',
+  },
+  'class8-density-floatation': {
+    hook: 'Drop wood, ice, stone, or iron into a Eureka can or cylinder to measure ΔV and ρ = m/V.',
+    level: 'Intro',
+  },
+  'class8-sound-lab': {
+    hook: 'Pluck a string or strike a drum with an oscilloscope, air-dot tube, dB meter, and Web Audio.',
+    level: 'Intro',
+  },
+  'class8-electrostatics': {
+    hook: 'Rub glass or ebonite rods, test electroscope induction vs. conduction, and ground lightning.',
+    level: 'Intro',
+  },
 };

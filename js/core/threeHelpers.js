@@ -299,3 +299,138 @@ export function disposeObject3D(root) {
     }
   });
 }
+
+/**
+ * Shared Retina-sharp Canvas2D viewport overlay helper for 2D physics labs and 3D corner HUD insets.
+ * Automatically ignores DOM calls in non-DOM test harnesses and removes its element on dispose().
+ */
+export class ViewportCanvas2D {
+  constructor(opts = {}) {
+    this.interactive = opts.interactive !== false;
+    this.pointerEvents = opts.pointerEvents !== undefined ? opts.pointerEvents : this.interactive;
+    this.className = opts.className || 'absolute inset-0 w-full h-full block z-[2]';
+    this.canvas = null;
+    this.ctx = null;
+    this.width = 900;
+    this.height = 560;
+    this.dpr = 1;
+    this._onResize = null;
+    this._handlers = [];
+
+    if (opts.disabled || typeof document === 'undefined') return;
+    const container = document.getElementById('viewport-container');
+    if (!container) return;
+
+    const canvas = document.createElement('canvas');
+    canvas.className = this.className;
+    if (!this.pointerEvents) canvas.style.pointerEvents = 'none';
+    container.appendChild(canvas);
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+
+    this._syncSize();
+    if (typeof ResizeObserver !== 'undefined') {
+      this._ro = new ResizeObserver(() => this._syncSize());
+      this._ro.observe(container);
+    }
+    this._onResize = () => this._syncSize();
+    window.addEventListener('resize', this._onResize);
+  }
+
+  _syncSize() {
+    if (!this.canvas) return;
+    const rect = this.canvas.getBoundingClientRect();
+    const w = Math.max(240, Math.round(rect.width || 900));
+    const h = Math.max(180, Math.round(rect.height || 560));
+    const dpr = Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 2);
+    if (this.width !== w || this.height !== h || this.dpr !== dpr || this.canvas.width !== Math.round(w * dpr)) {
+      this.width = w;
+      this.height = h;
+      this.dpr = dpr;
+      this.canvas.width = Math.round(w * dpr);
+      this.canvas.height = Math.round(h * dpr);
+    }
+  }
+
+  beginFrame(bgColor = '#03050a') {
+    if (!this.ctx) return null;
+    this._syncSize();
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.scale(this.dpr, this.dpr);
+    if (bgColor) {
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, this.width, this.height);
+    } else {
+      ctx.clearRect(0, 0, this.width, this.height);
+    }
+    return ctx;
+  }
+
+  endFrame() {
+    if (this.ctx) this.ctx.restore();
+  }
+
+  on(evt, fn) {
+    if (!this.canvas) return;
+    this.canvas.addEventListener(evt, fn);
+    this._handlers.push([evt, fn]);
+  }
+
+  localPos(e) {
+    if (!this.canvas) return { x: 0, y: 0 };
+    const r = this.canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  dispose() {
+    if (this._ro) this._ro.disconnect();
+    if (this._onResize && typeof window !== 'undefined') {
+      window.removeEventListener('resize', this._onResize);
+    }
+    if (this.canvas) {
+      for (const [evt, fn] of this._handlers) {
+        this.canvas.removeEventListener(evt, fn);
+      }
+      this.canvas.remove();
+      this.canvas = null;
+      this.ctx = null;
+    }
+    this._handlers = [];
+  }
+}
+
+export function drawArrow2D(ctx, x1, y1, x2, y2, color = '#38bdf8', width = 2.4, label = '') {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 3) return;
+  const ang = Math.atan2(dy, dx);
+  const head = Math.min(11, Math.max(6, len * 0.25));
+
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - head * Math.cos(ang - 0.42), y2 - head * Math.sin(ang - 0.42));
+  ctx.lineTo(x2 - head * Math.cos(ang + 0.42), y2 - head * Math.sin(ang + 0.42));
+  ctx.closePath();
+  ctx.fill();
+
+  if (label) {
+    ctx.font = '600 11px "IBM Plex Mono", monospace';
+    ctx.textBaseline = 'bottom';
+    ctx.textAlign = dx >= 0 ? 'left' : 'right';
+    ctx.fillText(label, x2 + (dx >= 0 ? 5 : -5), y2 - 4);
+  }
+  ctx.restore();
+}
+
