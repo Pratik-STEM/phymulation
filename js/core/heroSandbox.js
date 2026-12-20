@@ -59,7 +59,7 @@ export function initHeroSandbox({ onOpenSimulation } = {}) {
     return null;
   }
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0x05070c, 1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.25;
@@ -360,7 +360,6 @@ export function initHeroSandbox({ onOpenSimulation } = {}) {
   };
 
   if ('IntersectionObserver' in window) {
-    const homeRoot = document.getElementById('home-gallery-view') || null;
     const io = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
@@ -368,7 +367,7 @@ export function initHeroSandbox({ onOpenSimulation } = {}) {
         isInViewport = entry.isIntersecting;
         syncRunning();
       },
-      { root: homeRoot, threshold: 0.02 },
+      { root: null, threshold: 0.02 },
     );
     io.observe(wrap);
   }

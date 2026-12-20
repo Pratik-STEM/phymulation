@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { disposeObject3D } from './threeHelpers.js';
 
-const THUMB_WIDTH = 640;
-const THUMB_HEIGHT = 360;
+const THUMB_WIDTH = 1280;
+const THUMB_HEIGHT = 720;
 
 const CANVAS2D_ONLY_IDS = new Set([
   'class8-forces-friction',
@@ -254,6 +254,8 @@ class WebGLThumbnailStudio {
         targetCanvas.width = THUMB_WIDTH;
         targetCanvas.height = THUMB_HEIGHT;
       }
+      ctx2d.imageSmoothingEnabled = true;
+      ctx2d.imageSmoothingQuality = 'high';
 
       this._hoverState = {
         mod,
@@ -265,6 +267,7 @@ class WebGLThumbnailStudio {
         baseOffset: offset,
         startedAt: performance.now(),
         lastTick: performance.now(),
+        hasRendered: false,
       };
 
       if (targetImg) {
@@ -300,6 +303,7 @@ class WebGLThumbnailStudio {
 
           this._renderer.render(this._scene, this._camera);
           st.ctx2d.drawImage(this._renderer.domElement, 0, 0, st.canvas.width, st.canvas.height);
+          st.hasRendered = true;
         } catch {
           this.stopHoverPreview();
           return;
@@ -321,11 +325,11 @@ class WebGLThumbnailStudio {
       this._hoverRafId = null;
     }
     if (this._hoverState) {
-      const { mod, img } = this._hoverState;
+      const { mod, img, hasRendered } = this._hoverState;
       if (img && img.isConnected) {
-        if (!this._cache.has(mod.id) && this._renderer) {
+        if (hasRendered && !this._cache.has(mod.id) && this._renderer) {
           try {
-            const url = this._renderer.domElement.toDataURL('image/jpeg', 0.91);
+            const url = this._renderer.domElement.toDataURL('image/png');
             this._cache.set(mod.id, url);
             img.src = url;
           } catch {

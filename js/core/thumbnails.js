@@ -11,7 +11,7 @@ export function renderSimulationThumbnail(canvas, simId) {
 
   const w = 320;
   const h = 180;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.max(2, Math.min(window.devicePixelRatio || 1, 3));
   canvas.width = w * dpr;
   canvas.height = h * dpr;
 

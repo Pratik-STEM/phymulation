@@ -4,6 +4,27 @@
   color-scheme: dark;
 }
 
+/* Allow native Chrome pull-to-refresh on the home gallery; lock viewport only in 3D sim mode */
+html,
+body:not(.sim-mode) {
+  overscroll-behavior-y: auto;
+}
+
+body.sim-mode {
+  height: 100vh;
+  height: 100dvh;
+  width: 100vw;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#section-upcoming,
+#section-about,
+#section-contribute,
+#section-credits {
+  scroll-margin-top: 64px;
+}
+
 /* Editorial Tellurion-style top bar links */
 .nav-editorial-link {
   position: relative;

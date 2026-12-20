@@ -55,9 +55,9 @@
     }
   </script>
 
-  <link rel="stylesheet" href="./css/styles.css?v=29" />
+  <link rel="stylesheet" href="./css/styles.css?v=30" />
 </head>
-<body class="h-screen w-screen overflow-hidden flex flex-col bg-black text-[#e8eaf0] font-sans select-none antialiased">
+<body class="min-h-screen w-full overflow-x-hidden flex flex-col bg-black text-[#e8eaf0] font-sans select-none antialiased">
 
   <!-- File Protocol Helper Banner -->
   <div id="file-protocol-warning" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-6">
@@ -82,7 +82,7 @@
   </script>
 
   <!-- TOP HEADER BAR (EDITORIAL, HUMANISTIC TELLURION-INSPIRED NAV) -->
-  <header class="h-14 shrink-0 bg-black/85 backdrop-blur-md border-b border-white/[0.06] z-30">
+  <header class="sticky top-0 h-14 shrink-0 bg-black/85 backdrop-blur-md border-b border-white/[0.06] z-30">
     <div class="h-full w-full px-4 sm:px-5 flex items-center justify-between gap-4">
       <!-- Left: Orbital P Logo + Editorial Links / Simulation Breadcrumb -->
       <div class="flex items-center gap-4 min-w-0">
@@ -310,7 +310,7 @@
   </header>
 
   <!-- VIEW 1: MAIN GALLERY HOME SCREEN (TELLURION-INSPIRED EDITORIAL GALLERY ON PURE BLACK) -->
-  <section id="home-gallery-view" class="relative flex-1 min-h-0 overflow-y-auto bg-black custom-scrollbar">
+  <section id="home-gallery-view" class="relative flex-1 bg-black">
     <canvas id="ambient-bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
     <div class="relative z-[1] max-w-[1280px] mx-auto px-5 sm:px-7 py-6 sm:py-8 space-y-5">
 
@@ -764,6 +764,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/main.js?v=43"></script>
+  <script type="module" src="./js/main.js?v=44"></script>
 </body>
 </html>

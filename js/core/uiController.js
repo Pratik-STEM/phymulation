@@ -1,7 +1,7 @@
 import { Chart2D } from './chart2d.js?v=30';
 import { PHYSICS_CATEGORIES } from './registry.js?v=13';
-import { renderSimulationThumbnail } from './thumbnails.js?v=40';
-import { webglThumbnailStudio } from './webglThumbnails.js?v=43';
+import { renderSimulationThumbnail } from './thumbnails.js?v=44';
+import { webglThumbnailStudio } from './webglThumbnails.js?v=44';
 import { THEORY_LIBRARY } from './theoryLibrary.js?v=40';
 import { CARD_METADATA, DIFFICULTY_LEVELS, DIFFICULTY_STYLES } from './cardMetadata.js?v=40';
 import {
@@ -226,7 +226,7 @@ export class UIController {
   _bindGlobalEvents() {
     this.brandHomeBtn?.addEventListener('click', () => {
       this.callbacks.onReturnHome?.();
-      this.homeView?.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
     this.backHomeBtn?.addEventListener('click', () => this.callbacks.onReturnHome?.());
 
@@ -236,7 +236,7 @@ export class UIController {
       }
       requestAnimationFrame(() => {
         if (!targetId || targetId === 'home-gallery-view') {
-          this.homeView?.scrollTo({ top: 0, behavior: 'smooth' });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
           const el = document.getElementById(targetId);
           el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -258,14 +258,15 @@ export class UIController {
       { btnId: 'btn-nav-about', secId: 'section-about' },
       { btnId: 'btn-nav-upcoming', secId: 'section-upcoming' },
     ];
-    this.homeView?.addEventListener(
+    window.addEventListener(
       'scroll',
       () => {
-        const containerTop = this.homeView.getBoundingClientRect().top;
+        if (this.inSimulationView) return;
+        const headerBottom = 56;
         let activeBtnId = 'btn-nav-simulations';
         for (const item of sectionOrder) {
           const sec = document.getElementById(item.secId);
-          if (sec && sec.getBoundingClientRect().top - containerTop <= 140) {
+          if (sec && sec.getBoundingClientRect().top - headerBottom <= 140) {
             activeBtnId = item.btnId;
             break;
           }
@@ -522,6 +523,7 @@ export class UIController {
 
   showHomeGallery() {
     this.inSimulationView = false;
+    document.body.classList.remove('sim-mode');
     webglThumbnailStudio.setPaused(false);
     this.homeView?.classList.remove('hidden');
     this.simView?.classList.add('hidden');
@@ -536,6 +538,8 @@ export class UIController {
 
   showSimulationView() {
     this.inSimulationView = true;
+    document.body.classList.add('sim-mode');
+    window.scrollTo(0, 0);
     webglThumbnailStudio.setPaused(true);
     this.homeView?.classList.add('hidden');
     this.simView?.classList.remove('hidden');
@@ -743,7 +747,7 @@ export class UIController {
             this._thumbObserver?.unobserve(c);
           }
         },
-        { root: this.homeView || null, rootMargin: '400px 0px', threshold: 0.01 },
+        { root: null, rootMargin: '400px 0px', threshold: 0.01 },
       );
       for (const c of lazyThumbTargets) {
         this._thumbObserver.observe(c);
@@ -781,7 +785,7 @@ export class UIController {
           this._revealObserver.unobserve(el);
         }
       },
-      { root: this.homeView || null, rootMargin: '40px 0px', threshold: 0.04 },
+      { root: null, rootMargin: '40px 0px', threshold: 0.04 },
     );
 
     cards.forEach((c) => this._revealObserver.observe(c));
