@@ -1,0 +1,117 @@
+import * as THREE from 'three';
+import { ViewportCanvas2D } from '../core/threeHelpers.js';
+import { drawLivePlot } from '../utils/livePlotter.js';
+import { wavelengthToRgb, ydseIntensity } from '../utils/intensityShader.js';
+
+export const class12WaveOpticsModule = {
+  id: 'class12-wave-optics',
+  title: 'Wave Optics, YDSE & Malus Polarization',
+  category: 'Optics & Waves',
+  tags: ['Class 12', 'Ch 10', 'YDSE', 'Diffraction', 'Malus Law', 'Brewster Angle', 'Missing Orders'],
+  integratorLabel: 'Fraunhofer Shader Kernel',
+  description:
+    'Realistic double-slit YDSE modulated by single-slit diffraction envelope I(θ) = I₀ cos²β (sin α/α)² revealing missing orders (d/a ∈ ℤ) with spectral RGB mapping—plus 3-Polarizer Malus’s Law (insert 45° middle polarizer between crossed filters!).',
+  physicalIntuition:
+    'Crossed 0° and 90° polarizers block 100% of light—yet sliding a 45° polarizer BETWEEN them restores 12.5% transmission because Malus’s law projects polarization step-by-step. In YDSE, setting d/a = 3 hides every 3rd interference bright fringe!',
+  derivationSummary:
+    'Evaluates exact combined interference–diffraction intensity via ydseIntensity(sin θ, λ, a, d), maps λ → RGB via wavelengthToRgb(), and computes 3-polarizer output I = I₀·½·cos²(θ₂)·cos²(90° − θ₂).',
+  equations: [
+    {
+      name: 'Combined YDSE + Diffraction & Malus Law',
+      latex: String.raw`I(\theta) = I_0\cos^2\beta\left(\frac{\sin\alpha}{\alpha}\right)^2, \qquad I = I_0\cos^2\theta`,
+      legend: [
+        { symbol: String.raw`\beta, \alpha`, meaning: 'πd sin θ/λ (interference) & πa sin θ/λ (diffraction)', units: 'rad' },
+      ],
+    },
+  ],
+  parameters: [
+    {
+      key: 'mode',
+      label: 'Lab Mode',
+      type: 'select',
+      default: 'ydse',
+      options: [
+        { value: 'ydse', label: 'Mode B — YDSE + Single-Slit Envelope' },
+        { value: 'malus', label: 'Mode C — 3-Polarizer Malus Law (0°/θ/90°)' },
+      ],
+    },
+    { key: 'lambdaNm', label: 'Wavelength λ', type: 'range', default: 532, min: 400, max: 700, step: 4, unit: 'nm', group: 'ydse' },
+    { key: 'slitWidthUm', label: 'Slit Width a', type: 'range', default: 12, min: 4, max: 40, step: 1, unit: 'μm', group: 'ydse' },
+    { key: 'slitSepUm', label: 'Slit Separation d', type: 'range', default: 36, min: 12, max: 120, step: 2, unit: 'μm', group: 'ydse' },
+    { key: 'doubleSlit', label: 'Double Slit (off = Single)', type: 'toggle', default: true, group: 'ydse' },
+    { key: 'midAngleDeg', label: 'Middle Polarizer θ₂', type: 'range', default: 45, min: 0, max: 90, step: 5, unit: '°', group: 'malus' },
+  ],
+  presets: [
+    { name: 'Missing Order (d/a = 3)', values: { mode: 'ydse', lambdaNm: 532, slitWidthUm: 12, slitSepUm: 36, doubleSlit: true } },
+    { name: 'Single-Slit Diffraction', values: { mode: 'ydse', doubleSlit: false, lambdaNm: 633 } },
+    { name: '45° Polarizer Restores Light!', values: { mode: 'malus', midAngleDeg: 45 } },
+    { name: 'Crossed Blocked (θ₂ = 0°)', values: { mode: 'malus', midAngleDeg: 0 } },
+  ],
+  cameraDefaults: { iso: { pos: [0, 5, 10], target: [0, 0, 0] } },
+
+  init(simRoot, context) {
+    this.params = context.params;
+    this.stage = new ViewportCanvas2D({ interactive: false });
+    this.reset();
+  },
+
+  reset() {
+    this._render2D();
+  },
+
+  step() {
+    this._render2D();
+  },
+
+  _render2D() {
+    const ctx = this.stage?.beginFrame('#060911');
+    if (!ctx) return;
+    const w = this.stage.width || 900, h = this.stage.height || 540;
+
+    if (this.params.mode === 'malus') {
+      const th = ((Number(this.params.midAngleDeg) || 0) * Math.PI) / 180;
+      const trans = Math.pow(Math.cos(th), 2) * Math.pow(Math.sin(th), 2) * 100;
+      ctx.fillStyle = trans > 1 ? '#34d399' : '#f43f5e';
+      ctx.font = 'bold 20px ui-monospace, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`0° → ${this.params.midAngleDeg}° → 90°  ·  Transmitted = ${trans.toFixed(1)}% of I₁`, w / 2, h * 0.45);
+      ctx.fillStyle = `rgba(56, 189, 248, ${Math.min(1, trans / 25)})`;
+      ctx.beginPath(); ctx.arc(w / 2, h * 0.65, 42, 0, Math.PI * 2); ctx.fill();
+      this.stage.endFrame();
+      return;
+    }
+
+    const lam = Number(this.params.lambdaNm) || 532;
+    const [r, g, b] = wavelengthToRgb(lam);
+    const col = `rgb(${r},${g},${b})`;
+    const pts = [];
+    for (let i = -100; i <= 100; i++) {
+      const sinT = (i / 100) * 0.08;
+      pts.push({ x: sinT * 100, y: ydseIntensity(sinT, lam, Number(this.params.slitWidthUm), Number(this.params.slitSepUm), Boolean(this.params.doubleSlit)) });
+    }
+    drawLivePlot(ctx, { x: 36, y: 66, w: w - 72, h: h - 110 }, {
+      title: `${this.params.doubleSlit ? 'YDSE + Envelope' : 'Single-Slit'} · λ=${lam}nm · d/a=${(this.params.slitSepUm / this.params.slitWidthUm).toFixed(1)}`,
+      xLabel: 'sin θ (%)', yLabel: 'I/I₀',
+      data: pts, xMin: -8, xMax: 8, yMin: 0, yMax: 1.08,
+      color: col, shadeToZero: true, shadeColor: `rgba(${r},${g},${b},0.22)`,
+    });
+    this.stage.endFrame();
+  },
+
+  getTelemetry() {
+    const th = ((Number(this.params.midAngleDeg) || 0) * Math.PI) / 180;
+    const trans = Math.pow(Math.cos(th), 2) * Math.pow(Math.sin(th), 2) * 100;
+    return {
+      metrics: [
+        { label: 'Wavelength λ', value: `${this.params.lambdaNm} nm`, color: 'text-emerald-400' },
+        { label: 'Ratio d/a', value: `${(this.params.slitSepUm / Math.max(1, this.params.slitWidthUm)).toFixed(2)}`, color: 'text-amber-400' },
+        { label: 'Malus Trans.', value: `${trans.toFixed(1)}%`, color: 'text-sky-400' },
+        { label: 'Brewster Glass', value: '56.7°', color: 'text-cyan-400' },
+      ],
+      charts: [],
+    };
+  },
+
+  dispose() {
+    this.stage?.dispose();
+  },
+};

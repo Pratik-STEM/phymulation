@@ -36,6 +36,16 @@ const CANVAS2D_ONLY_IDS = new Set([
   'class11-kinetic-theory',
   'class11-oscillations-shm',
   'class11-waves-acoustics',
+  'class12-potential-capacitance',
+  'class12-current-electricity',
+  'class12-magnetism-matter',
+  'class12-ac-circuits',
+  'class12-ray-optics',
+  'class12-wave-optics',
+  'class12-photoelectric',
+  'class12-atoms-spectra',
+  'class12-nuclei',
+  'class12-semiconductors',
 ]);
 
 // Tailored evolution profiles so every dynamic physics simulation advances to its
@@ -75,6 +85,10 @@ const WARMUP_PROFILES = {
   'class10-magnetic-effects': { steps: 90, dt: 0.016, zoom: 0.74 },
   'class11-rotational-motion': { steps: 90, dt: 0.016, zoom: 0.74 },
   'class11-gravitation': { steps: 240, dt: 0.016, zoom: 0.76 },
+  'class12-electrostatics-gauss': { steps: 60, dt: 0.016, zoom: 0.74 },
+  'class12-magnetism-lorentz': { steps: 220, dt: 0.016, zoom: 0.74 },
+  'class12-induction-lenz': { steps: 90, dt: 0.016, zoom: 0.74 },
+  'class12-em-waves': { steps: 90, dt: 0.016, zoom: 0.74 },
 };
 
 class WebGLThumbnailStudio {

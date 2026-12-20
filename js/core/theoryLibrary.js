@@ -1021,4 +1021,75 @@ export const THEORY_LIBRARY = {
     mainMathematics: [{ title: 'Beats, Doppler & Mach Angle', text: 'Acoustics and shock cones:', latex: String.raw`f' = f\,\frac{v\pm v_o}{v\mp v_s}, \quad \sin\theta_{\text{Mach}} = \frac{v}{v_s}` }],
     books: [{ title: 'NCERT Physics Part II (Class XI)', authors: 'NCERT', level: 'Class 11', ref: 'Ch. 14 (Waves)' }],
   },
+
+  'class12-electrostatics-gauss': {
+    completeTheory: 'Gauss’s law equates net electric flux through any closed surface to q_enc/ε₀ independent of position or shape. Electric dipoles in uniform E experience torque τ = p × E and potential energy U = −p·E.',
+    mainMathematics: [{ title: 'Gauss Law & Dipole', text: 'Surface flux and torque:', latex: String.raw`\oint\vec{E}\cdot d\vec{A}=\frac{q_{\text{enc}}}{\varepsilon_0}, \quad \vec{\tau}=\vec{p}\times\vec{E}` }],
+    books: [{ title: 'NCERT Physics Part I (Class XII)', authors: 'NCERT', level: 'Class 12', ref: 'Ch. 1 (Electric Charges & Fields)' }],
+  },
+  'class12-potential-capacitance': {
+    completeTheory: 'Equipotential surfaces cross E = −∇V perpendicularly so moving charge along them performs zero work. Dielectrics increase capacitance K×; constant-V mode stores extra energy ½CV² while isolated Q-mode drops U = Q²/2C.',
+    mainMathematics: [{ title: 'Dielectric Capacitance', text: 'Energy under V vs Q constraints:', latex: String.raw`C = K\frac{\varepsilon_0 A}{d}, \quad U=\tfrac{1}{2}CV^2=\frac{Q^2}{2C}` }],
+    books: [{ title: 'NCERT Physics Part I (Class XII)', authors: 'NCERT', level: 'Class 12', ref: 'Ch. 2 (Potential & Capacitance)' }],
+  },
+  'class12-current-electricity': {
+    completeTheory: 'Metallic resistance increases with temperature as lattice vibrations shorten relaxation time τ in v_d = eEτ/m. Maximum load power occurs when R_L = r; Wheatstone/Meter bridges balance when l/(100−l) = R/S.',
+    mainMathematics: [{ title: 'Drift & Bridge Balance', text: 'Microscopic and practical laws:', latex: String.raw`v_d=\frac{eE\tau}{m}, \quad \frac{l}{100-l}=\frac{R}{S}` }],
+    books: [{ title: 'NCERT Physics Part I (Class XII)', authors: 'NCERT', level: 'Class 12', ref: 'Ch. 3 (Current Electricity)' }],
+  },
+  'class12-magnetism-lorentz': {
+    completeTheory: 'Magnetic Lorentz force does zero work, rotating velocity strictly orthogonally so particles follow circles or helices. The symplectic Boris Pusher preserves kinetic energy exactly over long trajectories.',
+    mainMathematics: [{ title: 'Helical Radius & Pitch', text: 'Lorentz motion in uniform B:', latex: String.raw`r=\frac{mv\sin\theta}{qB}, \quad p=\frac{2\pi mv\cos\theta}{qB}` }],
+    books: [{ title: 'NCERT Physics Part I (Class XII)', authors: 'NCERT', level: 'Class 12', ref: 'Ch. 4 (Moving Charges & Magnetism)' }],
+  },
+  'class12-magnetism-matter': {
+    completeTheory: 'Ferromagnetic domains align with external H until thermal energy above Curie temperature T_C restores paramagnetic disorder. Soft iron shows narrow hysteresis loss ideal for transformers; steel stays permanently magnetized.',
+    mainMathematics: [{ title: 'Susceptibility & Curie Law', text: 'Material response:', latex: String.raw`\mu_r=1+\chi, \quad \chi\propto\frac{1}{T}` }],
+    books: [{ title: 'NCERT Physics Part I (Class XII)', authors: 'NCERT', level: 'Class 12', ref: 'Ch. 5 (Magnetism & Matter)' }],
+  },
+  'class12-induction-lenz': {
+    completeTheory: 'Induced EMF opposes the flux change causing it (ε = −N dΦ/dt), generating mechanical braking forces F_B = B²l²v/R on rails and swirling eddy currents inside solid copper tubes.',
+    mainMathematics: [{ title: 'Faraday–Lenz & Motional EMF', text: 'Conserves power Fv = ε²/R:', latex: String.raw`\varepsilon=-N\frac{d\Phi}{dt}, \quad \varepsilon=Blv` }],
+    books: [{ title: 'NCERT Physics Part I (Class XII)', authors: 'NCERT', level: 'Class 12', ref: 'Ch. 6 (Electromagnetic Induction)' }],
+  },
+  'class12-ac-circuits': {
+    completeTheory: 'Inductive and capacitive reactances oppose in phase across series LCR circuits. At resonance ω₀ = 1/√(LC), impedance hits R, current peaks sharply (Q-factor), and power factor cos φ equals unity.',
+    mainMathematics: [{ title: 'Impedance & Q-Factor', text: 'Steady-state AC phasors:', latex: String.raw`Z=\sqrt{R^2+(X_L-X_C)^2}, \quad Q=\frac{1}{R}\sqrt{\frac{L}{C}}` }],
+    books: [{ title: 'NCERT Physics Part I (Class XII)', authors: 'NCERT', level: 'Class 12', ref: 'Ch. 7 (Alternating Current)' }],
+  },
+  'class12-em-waves': {
+    completeTheory: 'Electromagnetic waves propagate orthogonally with E ⊥ B ⊥ S at speed v = c/n, compressing wavelength λ/n inside dielectrics while preserving frequency.',
+    mainMathematics: [{ title: 'Poynting Flux', text: 'Energy propagation vector:', latex: String.raw`\vec{S}=\frac{1}{\mu_0}(\vec{E}\times\vec{B}), \quad v=\frac{c}{n}` }],
+    books: [{ title: 'NCERT Physics Part I (Class XII)', authors: 'NCERT', level: 'Class 12', ref: 'Ch. 8 (Electromagnetic Waves)' }],
+  },
+  'class12-ray-optics': {
+    completeTheory: 'Lens Maker formula depends on index ratio n₂/n₁ so glass convex lenses flip diverging in CS₂. Minimum prism deviation δ_m yields n = sin((A+δ_m)/2)/sin(A/2); telescopes magnify by f_o/f_e.',
+    mainMathematics: [{ title: 'Lens Maker & Prism', text: 'Refractive instruments:', latex: String.raw`\frac{1}{f}=\left(\frac{n_2}{n_1}-1\right)\left(\frac{1}{R_1}-\frac{1}{R_2}\right)` }],
+    books: [{ title: 'NCERT Physics Part II (Class XII)', authors: 'NCERT', level: 'Class 12', ref: 'Ch. 9 (Ray Optics)' }],
+  },
+  'class12-wave-optics': {
+    completeTheory: 'Realistic YDSE fringes ride beneath a single-slit sinc² diffraction envelope, creating missing orders whenever d/a is an integer. Malus’s law I = I₀ cos²θ restores light when a 45° polarizer sits between crossed filters.',
+    mainMathematics: [{ title: 'YDSE + Envelope & Malus', text: 'Wave optics intensity:', latex: String.raw`I(\theta)=I_0\cos^2\beta\left(\frac{\sin\alpha}{\alpha}\right)^2` }],
+    books: [{ title: 'NCERT Physics Part II (Class XII)', authors: 'NCERT', level: 'Class 12', ref: 'Ch. 10 (Wave Optics)' }],
+  },
+  'class12-photoelectric': {
+    completeTheory: 'Photons must exceed cathode work function φ₀ to eject electrons regardless of intensity. Stopping potential V₀ rises linearly with frequency with universal slope h/e; de Broglie waves give λ_e ≈ 12.27/√V Å.',
+    mainMathematics: [{ title: 'Einstein & de Broglie', text: 'Quantum wave-particle duality:', latex: String.raw`K_{\max}=h\nu-\phi_0, \quad \lambda_e=\frac{12.27}{\sqrt{V}}\,\text{\AA}` }],
+    books: [{ title: 'NCERT Physics Part II (Class XII)', authors: 'NCERT', level: 'Class 12', ref: 'Ch. 11 (Dual Nature)' }],
+  },
+  'class12-atoms-spectra': {
+    completeTheory: 'Only orbits fitting integer de Broglie waves (2πr = nλ) survive constructive interference. Transitions release discrete Lyman, Balmer, and Paschen spectral photons predicted by Rydberg’s formula.',
+    mainMathematics: [{ title: 'Rydberg Transitions', text: 'Quantized hydrogen emission:', latex: String.raw`\frac{1}{\lambda}=R\left(\frac{1}{n_f^2}-\frac{1}{n_i^2}\right)` }],
+    books: [{ title: 'NCERT Physics Part II (Class XII)', authors: 'NCERT', level: 'Class 12', ref: 'Ch. 12 (Atoms)' }],
+  },
+  'class12-nuclei': {
+    completeTheory: 'Binding energy per nucleon peaks at Fe-56 (8.79 MeV), driving energy release by fusing light nuclei and splitting heavy U-235. Cadmium control rods tune multiplication factor k near unity.',
+    mainMathematics: [{ title: 'Nuclear Size & Decay', text: 'Mass-energy & half-life:', latex: String.raw`R=R_0A^{1/3}, \quad N(t)=N_0e^{-\lambda t}` }],
+    books: [{ title: 'NCERT Physics Part II (Class XII)', authors: 'NCERT', level: 'Class 12', ref: 'Ch. 13 (Nuclei)' }],
+  },
+  'class12-semiconductors': {
+    completeTheory: 'Forward biasing shrinks the depletion barrier past knee voltage (0.7 V Si, 0.3 V Ge) for exponential Shockley conduction. Bridge rectifiers + capacitors smooth AC to DC; logic gates implement Boolean algebra.',
+    mainMathematics: [{ title: 'Shockley Diode Law', text: 'p–n junction conduction:', latex: String.raw`I=I_s\left(e^{V/nV_T}-1\right)` }],
+    books: [{ title: 'NCERT Physics Part II (Class XII)', authors: 'NCERT', level: 'Class 12', ref: 'Ch. 14 (Semiconductor Electronics)' }],
+  },
 };

@@ -277,4 +277,60 @@ export const CARD_METADATA = {
     hook: 'Acoustic beats envelope, organ-pipe harmonics, and supersonic Mach shock cones.',
     level: 'UG',
   },
+  'class12-electrostatics-gauss': {
+    hook: '3D Gaussian flux shells (Φ = q_enc/ε₀) and oscillating electric dipole τ = p × E.',
+    level: 'UG',
+  },
+  'class12-potential-capacitance': {
+    hook: 'Equipotential contours perpendicular to E and dielectric slabs in V-const vs Q-const.',
+    level: 'UG',
+  },
+  'class12-current-electricity': {
+    hook: 'Drude lattice drift, V = ε − Ir max power curve, 100 cm Meter Bridge, and RC charging.',
+    level: 'UG',
+  },
+  'class12-magnetism-lorentz': {
+    hook: 'Symplectic Boris Pusher helices, circles, and E×B cycloids with zero energy drift.',
+    level: 'UG',
+  },
+  'class12-magnetism-matter': {
+    hook: '2D domain alignment with Curie disorder (770°C) and soft-iron vs steel B–H hysteresis.',
+    level: 'UG',
+  },
+  'class12-induction-lenz': {
+    hook: '3D Faraday–Lenz plunging magnet, eddy-current tube braking, and LR current growth.',
+    level: 'UG',
+  },
+  'class12-ac-circuits': {
+    hook: 'Rotating LCR phasors, impedance Z, cos φ power factor, resonance curve & Q-factor.',
+    level: 'UG',
+  },
+  'class12-em-waves': {
+    hook: '3D transverse E ⊥ B plane wave, Poynting flux S, and circular polarization in dielectrics.',
+    level: 'UG',
+  },
+  'class12-ray-optics': {
+    hook: 'Watch a glass convex lens flip diverging in CS₂, prism δ–i curve, and telescope M.',
+    level: 'UG',
+  },
+  'class12-wave-optics': {
+    hook: 'YDSE + single-slit missing orders and 3-polarizer Malus transmission through crossed filters.',
+    level: 'UG',
+  },
+  'class12-photoelectric': {
+    hook: 'Lenard–Einstein emission thresholds, stopping potential K_max–ν, and de Broglie λ_e.',
+    level: 'UG',
+  },
+  'class12-atoms-spectra': {
+    hook: 'Rydberg hydrogen line spectra (Lyman/Balmer/Paschen) and 2πr = nλ standing waves.',
+    level: 'UG',
+  },
+  'class12-nuclei': {
+    hook: 'Measured BE/A curve (Fe-56 peak), Cadmium control rods (k), and exponential decay.',
+    level: 'UG',
+  },
+  'class12-semiconductors': {
+    hook: 'Shockley diode I–V, smoothed Full-Wave Bridge rectifier, and Boolean logic gates.',
+    level: 'UG',
+  },
 };

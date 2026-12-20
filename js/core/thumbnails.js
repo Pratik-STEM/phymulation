@@ -1101,6 +1101,82 @@ const THUMBNAIL_DRAWERS = {
     }
     drawGlowDot(ctx, w * 0.72, h / 2, 5, '#F43F5E');
   },
+
+  'class12-electrostatics-gauss'(ctx, w, h) {
+    ctx.strokeStyle = '#22D3EE'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.arc(w / 2, h / 2, 42, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    drawGlowDot(ctx, w / 2 + 12, h / 2, 8, '#F43F5E');
+  },
+  'class12-potential-capacitance'(ctx, w, h) {
+    ctx.fillStyle = '#F43F5E'; ctx.fillRect(w * 0.25, h * 0.34, w * 0.5, 8);
+    ctx.fillStyle = '#38BDF8'; ctx.fillRect(w * 0.25, h * 0.62, w * 0.5, 8);
+    ctx.fillStyle = 'rgba(167,139,250,0.45)'; ctx.fillRect(w * 0.25, h * 0.42, w * 0.32, h * 0.2);
+  },
+  'class12-current-electricity'(ctx, w, h) {
+    ctx.strokeStyle = '#D97706'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(26, h * 0.64); ctx.lineTo(w - 26, h * 0.64); ctx.stroke();
+    drawGlowDot(ctx, w * 0.42, h * 0.54, 7, '#34D399');
+  },
+  'class12-magnetism-lorentz'(ctx, w, h) {
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const t = i / 60;
+      const x = 36 + t * (w - 72);
+      const y = h / 2 + Math.sin(t * Math.PI * 6) * 32;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  },
+  'class12-magnetism-matter'(ctx, w, h) {
+    ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.ellipse(w / 2, h / 2, 68, 30, -0.45, 0, Math.PI * 2); ctx.stroke();
+  },
+  'class12-induction-lenz'(ctx, w, h) {
+    ctx.strokeStyle = '#D97706'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(w / 2 + 16, h / 2, 34, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#F43F5E'; ctx.fillRect(w / 2 - 64, h / 2 - 12, 46, 24);
+  },
+  'class12-ac-circuits'(ctx, w, h) {
+    drawArrow(ctx, w / 2, h / 2, w / 2 + 52, h / 2 - 22, '#38BDF8', 2.4);
+    drawArrow(ctx, w / 2, h / 2, w / 2 + 44, h / 2 + 16, '#34D399', 2.4);
+    ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.beginPath(); ctx.arc(w / 2, h / 2, 56, 0, Math.PI * 2); ctx.stroke();
+  },
+  'class12-em-waves'(ctx, w, h) {
+    ctx.strokeStyle = '#F43F5E'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let i = 0; i <= 60; i++) { const u = i / 60; const x = 22 + u * (w - 44); const y = h / 2 + Math.sin(u * Math.PI * 4) * 32; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+    ctx.stroke();
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    for (let i = 0; i <= 60; i++) { const u = i / 60; const x = 22 + u * (w - 44); const y = h / 2 + Math.sin(u * Math.PI * 4) * 14; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+    ctx.stroke();
+  },
+  'class12-ray-optics'(ctx, w, h) {
+    ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(28, 32); ctx.quadraticCurveTo(w / 2, h - 18, w - 28, 36); ctx.stroke();
+  },
+  'class12-wave-optics'(ctx, w, h) {
+    ctx.fillStyle = 'rgba(52,211,153,0.28)'; ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i <= 80; i++) { const u = i / 80 - 0.5; const a = u * 18; const s = a === 0 ? 1 : Math.sin(a) / a; const y = h - 24 - s * s * Math.cos(u * 46) * Math.cos(u * 46) * (h - 54); if (i === 0) ctx.moveTo(24 + (i / 80) * (w - 48), y); else ctx.lineTo(24 + (i / 80) * (w - 48), y); }
+    ctx.stroke();
+  },
+  'class12-photoelectric'(ctx, w, h) {
+    ctx.strokeStyle = '#A855F7'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(28, h - 24); ctx.lineTo(w * 0.42, h - 24); ctx.lineTo(w - 28, 28); ctx.stroke();
+  },
+  'class12-atoms-spectra'(ctx, w, h) {
+    [22, 38, 54].forEach((r, i) => { ctx.strokeStyle = i === 1 ? '#34D399' : 'rgba(148,163,184,0.35)'; ctx.beginPath(); ctx.arc(w / 2, h / 2, r, 0, Math.PI * 2); ctx.stroke(); });
+  },
+  'class12-nuclei'(ctx, w, h) {
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(24, h - 22); ctx.quadraticCurveTo(w * 0.34, 24, w - 24, 48); ctx.stroke();
+  },
+  'class12-semiconductors'(ctx, w, h) {
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(24, h - 30); ctx.lineTo(w * 0.65, h - 30); ctx.quadraticCurveTo(w * 0.78, h - 30, w - 28, 24); ctx.stroke();
+  },
 };
 
 function drawFallback(ctx, w, h) {

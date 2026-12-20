@@ -392,6 +392,90 @@ export const PRESET_EXPLANATIONS = {
     '6 Hz Acoustic Beats': '256 Hz + 262 Hz produce clear 6 Hz amplitude pulsing.',
     'Closed Pipe 3rd Harmonic': 'Closed boundary allows only odd standing harmonics (1, 3, 5…).',
   },
+  'class12-electrostatics-gauss': {
+    'Off-Center Enclosed +4 μC': 'Moving +4 μC off-center alters local flux density while keeping Φ_net locked.',
+    'External Charge (Φ_net = 0)': 'Field lines entering one side exit the opposite side, summing net flux to zero.',
+    'Dipole Torque Oscillation': 'Restoring torque τ = p × E oscillates dipole about stable 0° alignment.',
+    'Near Unstable 170° Peak': 'Potential energy U = −p·E peaks near 180° before tipping sharply.',
+  },
+  'class12-potential-capacitance': {
+    'Constant V + Dielectric In': 'Extra charge flows in from battery, boosting capacitance and stored energy U.',
+    'Isolated Q + Dielectric In': 'Locked charge forces voltage V and energy U = Q²/2C down by factor K.',
+    'Empty Air Capacitor': 'Baseline air gap capacitance with K = 1.',
+    'Dipole Equipotential Map': 'Perpendicular E = −∇V field lines cross closed equipotential rings.',
+  },
+  'class12-current-electricity': {
+    'Balanced Bridge (l=40cm)': 'Ratio l/(100−l) matches R/S, dropping galvanometer needle to zero.',
+    'Hot Metal High Resistance': 'Violent ion vibrations slash τ and slow electron drift velocity.',
+    'Max Power Transfer (R=r)': 'Load power peaks when external resistance matches cell internal resistance r.',
+    'RC Charging Curve': 'Reaches 63.2% of full charge at one time constant τ = RC.',
+  },
+  'class12-magnetism-lorentz': {
+    'Pure Magnetic Helix': 'Symplectic Boris Pusher maintains exact kinetic energy across every turn.',
+    'Closed Circle (90°)': 'Perpendicular entry traces a closed Larmor circle with zero pitch.',
+    'E×B Cycloid Drift': 'Crossed E and B fields superimpose steady E/B drift perpendicular to both.',
+    'Antimatter Reverse Curve': 'Flipping sign of q/m curves the helix opposite under the same B field.',
+  },
+  'class12-magnetism-matter': {
+    'Aligned Ferromagnet': 'Microscopic domains snap parallel to external field H below T_C.',
+    'Above Curie Temp (Disorder!)': 'Thermal agitation above 770°C destroys ferromagnetic domain alignment.',
+    'Soft Iron Transformer Core': 'Narrow B–H hysteresis loop minimizes AC heat loss per cycle.',
+    'Hard Steel Permanent Magnet': 'Wide loop provides strong retentivity and coercivity.',
+  },
+  'class12-induction-lenz': {
+    'Rapid Lenz Repulsion': 'Faster plunging speed drives larger opposing EMF ε = −N dΦ/dt.',
+    'Gentle Flux Sweep': 'Slow magnet motion induces weak smooth voltage.',
+    'High-Turn Solenoid': 'Doubling coil turns N doubles induced Faraday EMF.',
+    'Plastic Tube Free Drop': 'Non-conductive plastic produces zero eddy-current braking.',
+  },
+  'class12-ac-circuits': {
+    'Exact LCR Resonance (cos φ=1)': 'X_L cancels X_C so impedance hits R and power factor equals 1.',
+    'Inductive Lagging (XL > XC)': 'Current lags behind voltage phasor at high drive frequency.',
+    'Capacitive Leading (XC > XL)': 'Current leads ahead of voltage phasor at low drive frequency.',
+    'Sharp High-Q Resonance': 'Low resistance creates a tall, narrow resonance peak.',
+  },
+  'class12-em-waves': {
+    'Vacuum Linear Polarized': 'E and B oscillate orthogonally in phase carrying Poynting flux S.',
+    'Circularly Polarized Helix': '90°-shifted Ey and Ez trace a rotating helical field envelope.',
+    'Slowed in Glass (n = 1.5)': 'Speed slows to c/1.5 and wavelength compresses proportionally.',
+    'Diamond Compression (n = 2.2)': 'Dense medium cuts wave speed under half of vacuum c.',
+  },
+  'class12-ray-optics': {
+    'Glass Lens in Air (f > 0)': 'Standard converging behavior when n_lens > n_air.',
+    'Glass in CS₂ (Flips Diverging!)': 'Higher surrounding index inverts Lens Maker sign to concave.',
+    '60° Prism δ_m U-Curve': 'Minimum deviation occurs symmetrically when i = e.',
+    'High-Power Telescope (18×)': 'Long objective f_o divided by short eyepiece f_e yields 18× magnification.',
+  },
+  'class12-wave-optics': {
+    'Missing Order (d/a = 3)': 'Every 3rd bright fringe vanishes under single-slit diffraction zeros.',
+    'Single-Slit Diffraction': 'Wide central maximum flanked by decaying secondary bands.',
+    '45° Polarizer Restores Light!': 'Inserting 45° middle polarizer between crossed filters unlocks 12.5% light.',
+    'Crossed Blocked (θ₂ = 0°)': 'Orthogonal polarizers extinguish transmitted intensity completely.',
+  },
+  'class12-photoelectric': {
+    'UV on Cesium (High K_max)': 'Short UV photons far exceed Cesium’s 2.14 eV work function.',
+    'Red Light Below Threshold': 'Zero electrons escape zinc regardless of intensity when hν < φ₀.',
+    'Sodium Visible Emission': 'Violet/blue photons easily liberate electrons from sodium.',
+    '100 V Electron (1.23 Å)': 'Accelerated electron exhibits X-ray scale de Broglie wavelength.',
+  },
+  'class12-atoms-spectra': {
+    'Balmer H-α Red (3 → 2)': 'Famous visible red emission line near 656 nm.',
+    'Balmer H-β Cyan (4 → 2)': 'Visible cyan-blue spectral transition near 486 nm.',
+    'Lyman UV Jump (2 → 1)': 'High-energy ultraviolet drop down to ground state.',
+    'Quantized n = 4 Standing Wave': 'Exact integer 4 cycles constructively reinforce around 2πr.',
+  },
+  'class12-nuclei': {
+    'Iron-56 Stability Peak': 'Highest measured BE/A = 8.79 MeV divides fusion and fission zones.',
+    'Critical Steady Core (k=1)': 'Control rods absorb excess neutrons to sustain steady power.',
+    'Supercritical Surge!': 'Withdrawing rods pushes k > 1 for growing chain reactions.',
+    '400-Nuclei Exponential Decay': 'Follows N₀e^(−λt) with constant half-life T½ = ln 2 / λ.',
+  },
+  'class12-semiconductors': {
+    'Silicon Forward Surge (0.8 V)': 'Past 0.7 V knee voltage, Shockley current rises exponentially.',
+    'Reverse Bias Depletion (−3 V)': 'Reverse bias widens barrier and blocks majority carriers.',
+    'Smoothed Full-Wave Bridge': 'Filter capacitor bridges rectified half-cycles into low-ripple DC.',
+    'XOR Digital Gate': 'Outputs HIGH whenever inputs A and B differ.',
+  },
 };
 
 function parseNum(str) {
@@ -872,6 +956,20 @@ export const LAB_CHALLENGES = {
   'class11-kinetic-theory': { title: 'Push He v_rms Past 1400 m/s', goal: 'Select Monoatomic He and heat above 400 K.', check(p, t) { const v = getMetricNum(t, /rms/i); const ok = Number.isFinite(v) && v >= 1400; return { passed: ok, statusText: `v_rms=${Number.isFinite(v) ? v.toFixed(0) : 0}`, progress: clamp01((v || 0) / 1400) }; } },
   'class11-oscillations-shm': { title: 'Hit Critical Damping (ζ ≈ 1)', goal: 'In Damped mode tune b ≈ 2√(mk) (around 8.0 for k=16, m=1).', check(p, t) { const z = getMetricNum(t, /damping/i); const ok = Number.isFinite(z) && Math.abs(z - 1) <= 0.12; return { passed: ok, statusText: `ζ=${Number.isFinite(z) ? z.toFixed(2) : 0}`, progress: ok ? 1 : 0.3 }; } },
   'class11-waves-acoustics': { title: 'Break the Sound Barrier (M > 1)', goal: 'Push Doppler source speed past Mach 1.0 to form a shock cone.', check(p) { const ok = p.mode === 'doppler' && p.machRatio > 1.0; return { passed: ok, statusText: `M=${p.machRatio.toFixed(2)}`, progress: clamp01(p.machRatio / 1.0) }; } },
+  'class12-electrostatics-gauss': { title: 'Zero Net Flux (Outside Charge)', goal: 'Slide charge offset beyond shell radius R to verify Φ_net = 0.', check(p) { const ok = p.mode === 'gauss' && Math.abs(p.chargeOffset) >= p.shellRadius; return { passed: ok, statusText: ok ? 'Outside (Φ=0)' : 'Move Charge Out', progress: ok ? 1 : 0.3 }; } },
+  'class12-potential-capacitance': { title: 'Drop Energy With Dielectric', goal: 'Disconnect battery (Q fixed) and slide dielectric slab inside.', check(p) { const ok = !p.batteryConnected && p.insertFrac >= 0.8 && p.dielectricK >= 3; return { passed: ok, statusText: ok ? 'U Dropped!' : 'Disconnect & Slide In', progress: ok ? 1 : 0.3 }; } },
+  'class12-current-electricity': { title: 'Zero the Meter Bridge', goal: 'Slide jockey l until galvanometer reads ZERO (Null).', check(p, t) { const ok = String(t?.metrics?.[1]?.value || '').includes('ZERO'); return { passed: ok, statusText: ok ? 'Balanced!' : 'Adjust Jockey l', progress: ok ? 1 : 0.35 }; } },
+  'class12-magnetism-lorentz': { title: 'Trace an E×B Cycloid', goal: 'Set non-zero E_z with 90° pitch angle to drift sideways.', check(p) { const ok = Math.abs(p.fieldE) >= 0.4 && p.pitchDeg >= 85; return { passed: ok, statusText: `E=${p.fieldE}`, progress: ok ? 1 : 0.3 }; } },
+  'class12-magnetism-matter': { title: 'Cross Curie Temperature', goal: 'Heat above 770°C to scramble magnetic domains.', check(p) { const ok = p.tempC >= 770; return { passed: ok, statusText: `T=${p.tempC}°C`, progress: clamp01(p.tempC / 770) }; } },
+  'class12-induction-lenz': { title: 'Spike Induced EMF > 10 V', goal: 'Raise turns N and speed ω to generate strong Lenz opposition.', check(p, t) { const e = Math.abs(getMetricNum(t, /emf/i)); const ok = Number.isFinite(e) && e >= 10; return { passed: ok, statusText: `|ε|=${Number.isFinite(e) ? e.toFixed(1) : 0} V`, progress: clamp01((e || 0) / 10) }; } },
+  'class12-ac-circuits': { title: 'Hit Unity Power Factor', goal: 'Tune f, L, C until cos φ ≥ 0.98 (exact resonance).', check(p, t) { const pf = getMetricNum(t, /power factor/i); const ok = Number.isFinite(pf) && pf >= 0.98; return { passed: ok, statusText: `cos φ=${Number.isFinite(pf) ? pf.toFixed(2) : 0}`, progress: clamp01(pf || 0) }; } },
+  'class12-em-waves': { title: 'Circularly Polarize in Glass', goal: 'Enable Circular Polarization and raise n ≥ 1.5.', check(p) { const ok = Boolean(p.circularPol) && p.refractiveN >= 1.5; return { passed: ok, statusText: `n=${p.refractiveN}`, progress: ok ? 1 : 0.35 }; } },
+  'class12-ray-optics': { title: 'Flip Convex Lens Diverging', goal: 'Raise n_med above n_lens so focal length f turns negative!', check(p, t) { const ok = String(t?.metrics?.[1]?.value || '').includes('Diverging'); return { passed: ok, statusText: ok ? 'Diverging!' : 'Set n_med > n_lens', progress: ok ? 1 : 0.3 }; } },
+  'class12-wave-optics': { title: 'Restore Light With 45° Filter', goal: 'Open Malus mode and angle middle polarizer to 45°.', check(p) { const ok = p.mode === 'malus' && Math.abs(p.midAngleDeg - 45) <= 5; return { passed: ok, statusText: `θ₂=${p.midAngleDeg}°`, progress: ok ? 1 : 0.3 }; } },
+  'class12-photoelectric': { title: 'Exceed Work Function φ₀', goal: 'Shorten λ until electrons eject with K_max > 1.5 eV.', check(p, t) { const k = getMetricNum(t, /k_max/i); const ok = Number.isFinite(k) && k > 1.5; return { passed: ok, statusText: `K_max=${Number.isFinite(k) ? k.toFixed(2) : 0} eV`, progress: clamp01((k || 0) / 1.5) }; } },
+  'class12-atoms-spectra': { title: 'Emit Visible Balmer Line', goal: 'Set n_f = 2 and n_i ≥ 3 to emit a visible photon.', check(p) { const ok = p.mode === 'spectra' && p.nFinal === 2 && p.nInit >= 3; return { passed: ok, statusText: `${p.nInit}→${p.nFinal}`, progress: ok ? 1 : 0.3 }; } },
+  'class12-nuclei': { title: 'Hold Reactor Critical (k≈1)', goal: 'Adjust control rods so multiplication factor sits near 1.0.', check(p, t) { const k = getMetricNum(t, /reactor/i); const ok = Number.isFinite(k) && Math.abs(k - 1) <= 0.08; return { passed: ok, statusText: `k=${Number.isFinite(k) ? k.toFixed(2) : 0}`, progress: ok ? 1 : 0.3 }; } },
+  'class12-semiconductors': { title: 'Forward-Bias Past Knee', goal: 'Slide bias voltage past 0.7 V (Si) to trigger exponential surge.', check(p) { const ok = p.mode === 'iv' && p.biasV >= 0.75; return { passed: ok, statusText: `V=${p.biasV.toFixed(2)} V`, progress: clamp01((p.biasV + 1) / 1.75) }; } },
 };
 
 /**
@@ -1652,6 +1750,20 @@ const SOLVER_BADGE_OVERRIDES = {
   'class11-kinetic-theory': ['Maxwell–Boltzmann', 'Equipartition f', 'Live Histogram'],
   'class11-oscillations-shm': ['Shared rk4Step()', 'Phase Portrait (x,v)', 'Resonance A(ω_d)'],
   'class11-waves-acoustics': ['Harmonic Superpos.', 'Beats 2A cos(Δωt/2)', 'Mach Shock Cone'],
+  'class12-electrostatics-gauss': ['Flux Quadrature', 'Φ = q_enc / ε₀', 'Dipole τ = p × E'],
+  'class12-potential-capacitance': ['Analytical Cap.', 'V-Const vs Q-Const', 'Dielectric K = 1–10'],
+  'class12-current-electricity': ['Drude + Bridge', 'v_d = eEτ/m', 'RC Transient q(t)'],
+  'class12-magnetism-lorentz': ['Boris Pusher', 'Symplectic KE Exact', 'Helix & E×B Drift'],
+  'class12-magnetism-matter': ['Ising Domain Grid', 'Curie T_C = 770°C', 'B–H Hysteresis'],
+  'class12-induction-lenz': ['Faraday dΦ/dt', 'Eddy Tube Drag', 'LR Growth'],
+  'class12-ac-circuits': ['acPhasor.js', 'Complex Z & cos φ', 'Q-Factor Resonance'],
+  'class12-em-waves': ['Maxwell Plane Wave', 'E ⊥ B ⊥ S', 'Linear / Circular'],
+  'class12-ray-optics': ['Lens Maker', 'n_med > n_lens Flip', 'δ–i Prism Curve'],
+  'class12-wave-optics': ['Fraunhofer Kernel', 'YDSE + Sinc² Env.', 'Malus 3-Polarizer'],
+  'class12-photoelectric': ['Einstein Emission', 'hν − φ₀ = eV₀', 'de Broglie λ_e'],
+  'class12-atoms-spectra': ['Rydberg Exact', 'Lyman/Balmer/Paschen', '2πr = nλ Wave'],
+  'class12-nuclei': ['Measured BE/A', 'Control Rods (k)', 'N₀ e^(−λt) Decay'],
+  'class12-semiconductors': ['Shockley Diode', 'Bridge + Cap Filter', 'Boolean Gates'],
 };
 
 /**
