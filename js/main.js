@@ -7,6 +7,7 @@ import { initAmbientMotion } from './core/ambientMotion.js?v=44';
 import { initHeroSandbox } from './core/heroSandbox.js?v=44';
 import { applyUrlParamsToModule, buildSetupUrl } from './core/labStorage.js?v=28';
 import { registerAllSimulations } from './simulations/index.js?v=40';
+import { initAuthUI } from './core/authUI.js?v=1';
 
 const ALLOW_SPATIAL_CLICK_MODULES = new Set([
   'relativity-spacetime-geodesics',
@@ -98,6 +99,9 @@ class PhysicsPlatformApp {
     });
 
     this.recorder.refreshLibrary();
+    this.auth = initAuthUI({
+      onToast: (msg, isErr) => this.ui?.showToast(msg, isErr),
+    });
 
     // Wire direct 3D canvas click ONLY for explicit spatial probe / planet picker labs
     this.sceneManager.setCanvasClickHandler((raycaster, ndc, event) => {
